@@ -7,7 +7,8 @@ import { Menu, X, Search, ShoppingCart } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { siteConfig } from "@/lib/config";
 import AnnouncementBar from "@/components/AnnouncementBar";
-import SeasonalBanner from "@/components/SeasonalBanner";
+import OfferCard from "@/components/OfferCard";
+import ExitOfferCard from "@/components/ExitOfferCard";
 
 const navLinks = [
   { href: "/", label: "الرئيسية" },
@@ -31,9 +32,9 @@ export default function Header() {
   const pathname = usePathname();
 
   return (
+    <>
     <header className="sticky top-0 z-50 border-b border-navy/10 bg-white/95 backdrop-blur">
       <AnnouncementBar />
-      <SeasonalBanner />
 
       <div className="container-app flex h-20 items-center justify-between gap-2 sm:gap-4">
         <Link href="/" className="flex min-w-0 items-center gap-2 xl:shrink-0">
@@ -124,5 +125,8 @@ export default function Header() {
         </div>
       )}
     </header>
+    <OfferCard />
+    <ExitOfferCard />
+    </>
   );
 }
