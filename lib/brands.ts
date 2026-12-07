@@ -79,6 +79,8 @@ export interface CheaperAlternative {
   sizeLabel: string;
   heightLabel: string;
   differences: string[]; // اختلافات معلنة صراحة
+  // بديل وندر لاند بنفس الارتفاع ونفس نوع السوست: بيتعرض الأول في القائمة
+  isWonderlandMatch: boolean;
 }
 
 export function findCheaperAlternatives(
@@ -112,6 +114,8 @@ export function findCheaperAlternatives(
     const differences: string[] = [];
 
     const candidateBrand = getProductBrandId(candidate.name);
+    const isWonderlandMatch =
+      candidateBrand === "wonderland" && !!candidate.springType && candidate.springType === current.springType;
     if (candidateBrand !== currentBrand) {
       const cName = candidateBrand ? getBrandById(candidateBrand).name : "ماركة أخرى";
       const pName = currentBrand ? getBrandById(currentBrand).name : "ماركة أخرى";
@@ -146,10 +150,17 @@ export function findCheaperAlternatives(
       sizeLabel,
       heightLabel,
       differences,
+      isWonderlandMatch,
     });
   }
 
-  return results.sort((a, b) => a.variant.price - b.variant.price).slice(0, max);
+  // ترتيب صاحب الموقع: بديل وندر لاند المطابق للمواصفات الأول، وبعده الباقي زي ما هو (الأرخص أولًا)
+  return results
+    .sort((a, b) => {
+      if (a.isWonderlandMatch !== b.isWonderlandMatch) return a.isWonderlandMatch ? -1 : 1;
+      return a.variant.price - b.variant.price;
+    })
+    .slice(0, max);
 }
 
 // تصنيف المرتبة حسب التصنيع: يُشتق فقط من نوع السوست الموثق في الكتالوج وما يذكره اسم المنتج صراحة (ميموري فوم / طبي).
