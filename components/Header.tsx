@@ -7,9 +7,11 @@ import { Menu, X, Search, ShoppingCart } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { siteConfig } from "@/lib/config";
 import AnnouncementBar from "@/components/AnnouncementBar";
+import SeasonalBanner from "@/components/SeasonalBanner";
 
 const navLinks = [
   { href: "/", label: "الرئيسية" },
+  { href: "/offers", label: "العروض" },
   { href: "/shop?category=mattresses", label: "مراتب" },
   { href: "/shop?category=toppers", label: "طبقات تطرية" },
   { href: "/shop?category=pillows", label: "مخدات" },
@@ -31,6 +33,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-navy/10 bg-white/95 backdrop-blur">
       <AnnouncementBar />
+      <SeasonalBanner />
 
       <div className="container-app flex h-20 items-center justify-between gap-2 sm:gap-4">
         <Link href="/" className="flex min-w-0 items-center gap-2 xl:shrink-0">
