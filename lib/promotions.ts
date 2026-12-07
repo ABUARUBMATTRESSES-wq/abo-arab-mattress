@@ -17,7 +17,9 @@ export type PromoCategoryId =
   | "jansen-connected"
   | "jansen-pocket"
   | "englander-connected"
-  | "englander-pocket";
+  | "englander-pocket"
+  | "taki-mattresses"
+  | "englander-foam";
 
 export interface PromoCategory {
   id: PromoCategoryId;
@@ -78,6 +80,20 @@ export const promoCategories: PromoCategory[] = [
     shopHref: "/shop?category=mattresses&brand=englander",
   },
   {
+    id: "taki-mattresses",
+    title: "مراتب تاكي",
+    rate: 15,
+    scope: "كل موديلات مراتب تاكي",
+    shopHref: "/shop?category=mattresses&brand=taki",
+  },
+  {
+    id: "englander-foam",
+    title: "مراتب انجلندر فوم (سيتى)",
+    rate: 15,
+    scope: "موديلات انجلندر سيتى الفوم",
+    shopHref: "/shop?category=mattresses&brand=englander",
+  },
+  {
     id: "englander-pocket",
     title: "مراتب انجلندر سوست منفصلة",
     rate: 15,
@@ -125,6 +141,8 @@ export function promoCategoryFor(product: Product): PromoCategory | undefined {
   if ((kind === "pillow" || kind === "cushion") && (name.includes("ميموري") || name.includes("ميكرو")))
     return byId("memory-microfiber");
   if (product.category === "mattresses" && brand === "فوربد") return byId("forbed-mattresses");
+  if (product.category === "mattresses" && brand === "تاكي") return byId("taki-mattresses");
+  if (product.category === "mattresses" && brand === "انجلندر" && spring === "فوم") return byId("englander-foam");
   if (brand === "يانسن" && spring === "سوست متصلة") return byId("jansen-connected");
   if (brand === "يانسن" && spring === "سوست منفصلة") return byId("jansen-pocket");
   if (brand === "انجلندر" && spring === "سوست متصلة") return byId("englander-connected");
