@@ -353,6 +353,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     <Link href={`/product/${alt.product.slug}?size=${sizeId}&height=${heightId}`} className="font-extrabold text-navy hover:text-gold-dark">
                       {alt.product.name}
                     </Link>
+                    {alt.isWonderlandMatch && (
+                      <span className="badge-gold self-start">نفس المواصفات من وندر لاند</span>
+                    )}
                     <p className="text-xs text-navy/60">
                       متوفر بنفس الاختيار: {alt.sizeLabel} / {alt.heightLabel}
                     </p>
