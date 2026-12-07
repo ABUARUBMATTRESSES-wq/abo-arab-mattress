@@ -363,8 +363,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                       <span className="font-extrabold text-navy">{formatPrice(alt.variant.price)} ج.م</span>
                     </p>
                     <p className="text-xs leading-5 text-navy/60">
-                      أقل بـ {formatPrice(alt.currentPrice - alt.variant.price)} ج.م من سعر هذا المنتج (
-                      {formatPrice(alt.currentPrice)} ج.م) لنفس المقاس والارتفاع.
+                      {formatPrice(alt.variant.price)} ج.م بدل {formatPrice(alt.currentPrice)} ج.م لنفس المقاس
+                      والارتفاع ({alt.sizeLabel} / {alt.heightLabel}) — توفير{" "}
+                      {formatPrice(alt.currentPrice - alt.variant.price)} ج.م.
                     </p>
                     {alt.differences.length > 0 && (
                       <div className="rounded-xl bg-paper p-3">
