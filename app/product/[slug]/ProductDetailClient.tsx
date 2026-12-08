@@ -178,13 +178,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             <div className="my-5 flex flex-wrap items-center gap-3">
               <PriceTag price={variant.price} originalPrice={variant.originalPrice} size="lg" />
             </div>
-            {discountPercent > 0 && (
-              <p className="mb-5 -mt-3 text-sm font-bold text-emerald-600">
-                خصم {discountPercent}% على السعر الأصلي {formatPrice(variant.originalPrice)} {siteConfig.currency} — سعرك{" "}
-                {formatPrice(variant.price)} {siteConfig.currency} (توفير{" "}
-                {formatPrice(variant.originalPrice - variant.price)} {siteConfig.currency})
-              </p>
-            )}
 
             {/* المقاس / الاختيار */}
             {product.sizes.length > 1 && (
