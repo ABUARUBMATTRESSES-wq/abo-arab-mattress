@@ -2,115 +2,143 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { products } from "@/lib/products";
+import { products, getDefaultVariant } from "@/lib/products";
 import { formatPrice } from "@/lib/catalog-helpers";
-import { isPromoActive, promoCategories, promoCategoryFor } from "@/lib/promotions";
+import { isPromoActive, promoCategoryFor } from "@/lib/promotions";
 import { siteConfig } from "@/lib/config";
+import { productImageAtWidth, productImageSrcSet } from "@/lib/product-images";
 
 export const metadata: Metadata = {
   title: `عروض آخر السنة | ${siteConfig.brandNameAr}`,
-  description: "خصومات آخر السنة على مراتب ومخدات مختارة من أبو عرب، لحد ٧ يناير ٢٠٢٧.",
+  description: "خصومات آخر السنة على مراتب ومخدات وطبقات تطرية مختارة من أبو عرب، لحد ٧ يناير ٢٠٢٧.",
   alternates: { canonical: "/offers" },
 };
 
-type Card = {
-  id: string;
-  title: string;
+type Item = {
+  slug: string;
+  name: string;
+  image: string;
+  sizeLabel: string;
+  price: number;
+  originalPrice: number;
   rate: number;
-  scope: string;
-  shopHref: string;
-  count: number;
-  minPrice: number;
 };
 
-function buildCards(): Card[] {
-  const cards: Card[] = [];
-  for (const cat of promoCategories) {
-    const items = products.filter((p) => promoCategoryFor(p)?.id === cat.id);
-    if (!items.length) continue;
-    const prices = items.flatMap((p) => p.variantPrices.map((v) => v.price)).filter((n) => n > 0);
-    cards.push({
-      id: cat.id,
-      title: cat.title,
-      rate: cat.rate,
-      scope: cat.scope,
-      shopHref: cat.shopHref,
-      count: items.length,
-      minPrice: prices.length ? Math.min(...prices) : 0,
+const sections: { title: string; category: string }[] = [
+  { title: "مراتب", category: "mattresses" },
+  { title: "مخدات", category: "pillows" },
+  { title: "طبقات تطرية", category: "toppers" },
+];
+
+function buildSection(category: string): Item[] {
+  const items: Item[] = [];
+  for (const p of products) {
+    if (p.category !== category) continue;
+    const promo = promoCategoryFor(p);
+    if (!promo) continue;
+    const variant = getDefaultVariant(p);
+    if (!variant || variant.price <= 0 || variant.originalPrice <= variant.price) continue;
+    const size = p.sizes.find((s) => s.id === variant.sizeId);
+    const height = p.heights.find((h) => h.id === variant.heightId);
+    const sizeLabel = [size?.label, height?.label].filter(Boolean).join(" / ");
+    items.push({
+      slug: p.slug,
+      name: p.name,
+      image: p.images[0],
+      sizeLabel,
+      price: variant.price,
+      originalPrice: variant.originalPrice,
+      rate: promo.rate,
     });
   }
-  return cards.sort((a, b) => b.rate - a.rate || b.count - a.count);
+  return items.sort((a, b) => b.rate - a.rate || a.price - b.price);
+}
+
+function ProductTile({ item }: { item: Item }) {
+  const href = `/product/${item.slug}`;
+  return (
+    <div className="flex flex-col overflow-hidden rounded-xl border border-navy/10 bg-white">
+      <Link href={href} className="block aspect-square overflow-hidden bg-navy/5">
+        <img
+          src={productImageAtWidth(item.image, 400)}
+          srcSet={productImageSrcSet(item.image)}
+          sizes="(min-width: 1024px) 240px, 45vw"
+          alt={item.name}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover"
+        />
+      </Link>
+      <div className="flex flex-1 flex-col gap-1 p-3">
+        <Link href={href} className="text-sm font-extrabold leading-6 text-navy hover:text-gold-dark">
+          {item.name}
+        </Link>
+        {item.sizeLabel && <p className="text-xs text-navy/60">{item.sizeLabel}</p>}
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span className="text-base font-extrabold text-navy">
+            {formatPrice(item.price)} {siteConfig.currency}
+          </span>
+          <span className="text-xs text-navy/40 line-through">
+            {formatPrice(item.originalPrice)} {siteConfig.currency}
+          </span>
+        </p>
+        <span className="badge-gold mt-1 self-start text-[11px]">خصم {item.rate.toLocaleString("ar-EG")}٪</span>
+        <Link
+          href={href}
+          className="mt-2 inline-flex items-center justify-center rounded-lg bg-navy px-3 py-2 text-xs font-bold text-gold transition hover:bg-navy/90"
+        >
+          شوف المقاسات
+        </Link>
+      </div>
+    </div>
+  );
 }
 
 export default function OffersPage() {
   const active = isPromoActive();
-  const cards = active ? buildCards() : [];
+  const groups = active ? sections.map((s) => ({ ...s, items: buildSection(s.category) })) : [];
 
   return (
     <>
       <Header />
-      <main>
-        <section className="bg-navy py-10 text-white sm:py-14">
-          <div className="container-app">
-            <p className="mb-2 text-sm font-bold text-gold">حملة آخر السنة</p>
-            <h1 className="text-2xl font-extrabold leading-snug sm:text-3xl">
-              {active ? "خصومات لحد ٧ يناير على مراتب ومخدات مختارة" : "مفيش عروض شغالة دلوقتي"}
+      <main className="pb-14">
+        <section className="border-b border-navy/10 bg-paper">
+          <div className="container-app py-6 sm:py-8">
+            <h1 className="text-xl font-extrabold leading-snug text-navy sm:text-2xl">
+              {active ? "خصومات آخر السنة لحد ٧ يناير" : "مفيش عرض شغال حالياً"}
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-white/80 sm:text-base">
+            <p className="mt-1 text-sm text-navy/70">
               {active
-                ? "خصومات على فئات مختارة من المراتب والمخدات، سارية لحد ٧ يناير ٢٠٢٧. السعر بعد الخصم ظاهر على صفحة كل منتج، والسعر القديم مشطوب جنبه."
-                : "تابع صفحة العروض، أول ما ينزل عرض جديد هتلاقيه هنا."}
+                ? "السعر بعد الخصم بيظهر على كل مقاس، والسعر القديم مشطوب جنبه."
+                : "أول ما ينزل عرض جديد هتلاقيه هنا."}
             </p>
           </div>
         </section>
 
-        {active && (
-          <section className="container-app py-8 sm:py-12">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {cards.map((c) => (
-                <div key={c.id} className="flex flex-col rounded-2xl border border-navy/10 bg-white p-5 shadow-sm">
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <h2 className="text-base font-extrabold text-navy sm:text-lg">{c.title}</h2>
-                    <span className="badge-gold shrink-0">خصم {c.rate.toLocaleString("ar-EG")}٪</span>
-                  </div>
-                  <p className="mb-4 text-sm leading-6 text-navy/70">{c.scope}</p>
-                  <p className="mb-4 text-sm font-bold text-navy/80">
-                    {c.count.toLocaleString("ar-EG")} موديل
-                    {c.minPrice > 0 && (
-                      <>
-                        {" · "}من {formatPrice(c.minPrice)} {siteConfig.currency}
-                      </>
-                    )}
-                  </p>
-                  <Link
-                    href={c.shopHref}
-                    className="mt-auto inline-flex items-center justify-center rounded-xl bg-navy px-4 py-2.5 text-sm font-bold text-gold transition hover:bg-navy/90"
-                  >
-                    شوف المنتجات
-                  </Link>
+        {active &&
+          groups.map((group) => (
+            <section key={group.title} className="container-app pt-8">
+              <div className="mb-3 flex items-baseline justify-between gap-3">
+                <h2 className="text-lg font-extrabold text-navy sm:text-xl">{group.title}</h2>
+                <span className="text-xs font-bold text-navy/60">
+                  {group.items.length > 0
+                    ? `${group.items.length.toLocaleString("ar-EG")} منتج`
+                    : "مفيش خصم في العرض ده"}
+                </span>
+              </div>
+              {group.items.length > 0 ? (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                  {group.items.map((item) => (
+                    <ProductTile key={item.slug} item={item} />
+                  ))}
                 </div>
-              ))}
-            </div>
-
-            <div className="mt-8 rounded-2xl bg-navy/5 p-5 text-sm leading-7 text-navy/80">
-              <p className="font-bold text-navy">ملاحظات على العرض</p>
-              <ul className="mt-2 list-inside list-disc space-y-1">
-                <li>الخصم بيتطبق على السعر المعروض للمنتج بكل مقاساته وارتفاعاته، والسعر الأصلي مشطوب جنبه.</li>
-                <li>العرض ساري لحد ٧ يناير ٢٠٢٧.</li>
-                <li>المنتجات اللي مش داخلة في العرض بتفضل بسعرها العادي.</li>
-              </ul>
-            </div>
-
-            <div className="mt-8 text-center">
-              <Link
-                href="/shop"
-                className="inline-flex items-center justify-center rounded-xl bg-gold px-6 py-3 text-sm font-extrabold text-navy transition hover:bg-gold/90"
-              >
-                اتفرج على كل المتجر
-              </Link>
-            </div>
-          </section>
-        )}
+              ) : (
+                <p className="rounded-xl border border-navy/10 bg-white p-4 text-sm text-navy/60">
+                  مفيش خصم على {group.title} في عرض آخر السنة.
+                </p>
+              )}
+            </section>
+          ))}
       </main>
       <Footer />
     </>
