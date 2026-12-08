@@ -11,7 +11,7 @@ import { photoBandFor } from "@/lib/image-crop";
 
 export const metadata: Metadata = {
   title: `عروض آخر السنة | ${siteConfig.brandNameAr}`,
-  description: "خصومات آخر السنة وبداية السنة الجديدة على مراتب ومخدات وطبقات تطرية مختارة من أبو عرب.",
+  description: "عروض الشتاء على مراتب ومخدات وطبقات تطرية مختارة من أبو عرب.",
   alternates: { canonical: "/offers" },
 };
 
@@ -108,7 +108,7 @@ export default function OffersPage() {
         <section className="border-b border-navy/10 bg-paper">
           <div className="container-app py-6 sm:py-8">
             <h1 className="text-xl font-extrabold leading-snug text-navy sm:text-2xl">
-              {active ? "خصومات آخر السنة وبداية السنة الجديدة" : "مفيش عرض شغال حالياً"}
+              {active ? "عروض الشتاء" : "مفيش عرض شغال حالياً"}
             </h1>
             <p className="mt-1 text-sm text-navy/70">
               {active
