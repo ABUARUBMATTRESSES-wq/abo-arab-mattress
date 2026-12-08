@@ -10,7 +10,7 @@ import { productImageAtWidth, productImageSrcSet } from "@/lib/product-images";
 import { photoBandFor } from "@/lib/image-crop";
 
 export const metadata: Metadata = {
-  title: `عروض آخر السنة | ${siteConfig.brandNameAr}`,
+  title: `عروض الشتاء | ${siteConfig.brandNameAr}`,
   description: "عروض الشتاء على مراتب ومخدات وطبقات تطرية مختارة من أبو عرب.",
   alternates: { canonical: "/offers" },
 };
