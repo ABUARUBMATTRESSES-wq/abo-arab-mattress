@@ -74,13 +74,11 @@ function ProductTile({ item }: { item: Item }) {
           {item.name}
         </Link>
         {item.sizeLabel && <p className="text-xs text-navy/60">{item.sizeLabel}</p>}
-        <p className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="text-base font-extrabold text-navy">
+        <p className="mt-1 flex items-baseline gap-1.5 whitespace-nowrap">
+          <span className="text-sm font-extrabold text-navy sm:text-base">
             {formatPrice(item.price)} {siteConfig.currency}
           </span>
-          <span className="text-xs text-navy/40 line-through">
-            {formatPrice(item.originalPrice)} {siteConfig.currency}
-          </span>
+          <span className="text-[11px] text-navy/40 line-through">{formatPrice(item.originalPrice)}</span>
         </p>
         <span className="badge-gold mt-1 self-start text-[11px]">خصم {item.rate.toLocaleString("ar-EG")}٪</span>
         <Link
