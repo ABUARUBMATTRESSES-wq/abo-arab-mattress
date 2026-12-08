@@ -19,7 +19,8 @@ export type PromoCategoryId =
   | "englander-connected"
   | "englander-pocket"
   | "taki-mattresses"
-  | "englander-foam";
+  | "englander-foam"
+  | "toppers";
 
 export interface PromoCategory {
   id: PromoCategoryId;
@@ -100,6 +101,13 @@ export const promoCategories: PromoCategory[] = [
     scope: "موديلات انجلندر بالسوست المنفصلة (بوكيت)",
     shopHref: "/shop?category=mattresses&brand=englander",
   },
+  {
+    id: "toppers",
+    title: "طبقات تطرية",
+    rate: 10,
+    scope: "كل الطبقات التطرية بكل مقاساتها وارتفاعاتها",
+    shopHref: "/shop?category=toppers",
+  },
 ];
 
 export function isPromoActive(now: Date = new Date()): boolean {
@@ -135,6 +143,7 @@ export function promoCategoryFor(product: Product): PromoCategory | undefined {
   const name = product.name;
   const spring = product.springType;
 
+  if (product.category === "toppers") return byId("toppers");
   if (product.category === "mattresses" && brand === "وندر لاند") return byId("wonderland-mattresses");
   if ((kind === "pillow" || kind === "cushion") && brand === "وندر لاند" && name.includes("فايبر") && !name.includes("ميكرو"))
     return byId("wonderland-fiber-pillows");
