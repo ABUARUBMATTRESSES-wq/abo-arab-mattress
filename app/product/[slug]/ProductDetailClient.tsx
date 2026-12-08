@@ -180,7 +180,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             </div>
             {discountPercent > 0 && (
               <p className="mb-5 -mt-3 text-sm font-bold text-emerald-600">
-                وفرت {formatPrice(variant.originalPrice - variant.price)} {siteConfig.currency} ({discountPercent}%)
+                خصم {discountPercent}% على السعر الأصلي {formatPrice(variant.originalPrice)} {siteConfig.currency} — سعرك{" "}
+                {formatPrice(variant.price)} {siteConfig.currency} (توفير{" "}
+                {formatPrice(variant.originalPrice - variant.price)} {siteConfig.currency})
               </p>
             )}
 
@@ -360,12 +362,14 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                       متوفر بنفس الاختيار: {alt.sizeLabel} / {alt.heightLabel}
                     </p>
                     <p className="text-sm">
-                      <span className="font-extrabold text-navy">{formatPrice(alt.variant.price)} ج.م</span>
+                      <span className="font-extrabold text-navy">{formatPrice(alt.variant.price)} ج.م</span>{" "}
+                      <span className="text-xs text-navy/50">سعر {alt.product.name}</span>
                     </p>
                     <p className="text-xs leading-5 text-navy/60">
-                      {formatPrice(alt.variant.price)} ج.م بدل {formatPrice(alt.currentPrice)} ج.م لنفس المقاس
-                      والارتفاع ({alt.sizeLabel} / {alt.heightLabel}) — توفير{" "}
-                      {formatPrice(alt.currentPrice - alt.variant.price)} ج.م.
+                      سعر {alt.product.name} هو {formatPrice(alt.variant.price)} ج.م، مقابل{" "}
+                      {formatPrice(alt.currentPrice)} ج.م لـ {product.name} (المنتج اللي بتشوفه) لنفس المقاس
+                      والارتفاع {alt.sizeLabel} / {alt.heightLabel} — توفير{" "}
+                      {formatPrice(alt.currentPrice - alt.variant.price)} ج.م لو اخترت البديل.
                     </p>
                     {alt.differences.length > 0 && (
                       <div className="rounded-xl bg-paper p-3">
