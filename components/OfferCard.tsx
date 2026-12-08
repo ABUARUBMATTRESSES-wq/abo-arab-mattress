@@ -46,7 +46,7 @@ export default function OfferCard() {
     <div className="container-app pt-3">
       <div className="flex items-start gap-3 rounded-2xl border border-gold/50 bg-navy p-4 text-white">
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-extrabold text-gold sm:text-base">خصومات آخر السنة لحد ٧ يناير</p>
+          <p className="text-sm font-extrabold text-gold sm:text-base">خصومات آخر السنة وبداية السنة الجديدة</p>
           <p className="mt-1 text-xs leading-6 text-white/80 sm:text-sm">
             لحد {maxRate.toLocaleString("ar-EG")}٪ على مراتب ومخدات مختارة من أبو عرب.
           </p>
