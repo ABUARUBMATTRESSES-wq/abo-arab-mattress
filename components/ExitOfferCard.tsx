@@ -128,7 +128,7 @@ export default function ExitOfferCard() {
       <div className="min-w-0 flex-1">
         <p className="text-sm font-extrabold text-gold sm:text-base">استنى، لسه فيه خصم لحد {rateLabel}٪</p>
         <p className="mt-1 text-xs leading-6 text-white/80 sm:text-sm">
-          عروض آخر السنة شغالة لحد ٧ يناير على مراتب ومخدات مختارة. تحب نلحقها؟
+          عروض آخر السنة وبداية السنة الجديدة على مراتب ومخدات مختارة. تحب نلحقها؟
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Link
