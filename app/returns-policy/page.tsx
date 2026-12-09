@@ -50,6 +50,10 @@ export default function ReturnsPolicyPage() {
               أو اتصل على{" "}
               <a href="tel:01551600820" className="font-bold text-[#85691a] underline underline-offset-4">
                 ٠١٥٥١٦٠٠٨٢٠
+              </a>{" "}
+              أو{" "}
+              <a href="tel:01002405715" className="font-bold text-[#85691a] underline underline-offset-4">
+                ٠١٠٠٢٤٠٥٧١٥
               </a>
               ، مع ذكر رقم الطلب.
             </p>
