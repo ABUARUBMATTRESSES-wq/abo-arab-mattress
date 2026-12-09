@@ -34,6 +34,10 @@ export default function AboutPage() {
               </li>
               <li>
                 هاتف:{" "}
+                <a href="tel:01551600820" className={linkClass}>
+                  01551600820
+                </a>
+                {" "}أو{" "}
                 <a href="tel:01002405715" className={linkClass}>
                   01002405715
                 </a>
