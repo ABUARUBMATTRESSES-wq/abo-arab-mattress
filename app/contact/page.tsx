@@ -30,13 +30,16 @@ export default function ContactPage() {
             <p className="text-sm text-navy/60">للاستفسارات والطلبات</p>
           </a>
 
-          <a href={`tel:${siteConfig.phoneDisplay}`} className="card flex flex-col items-center gap-3 p-6 text-center transition hover:-translate-y-1">
+          <div className="card flex flex-col items-center gap-3 p-6 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-navy/5 text-navy">
               <Phone size={26} />
             </span>
             <p className="font-extrabold text-navy">اتصل بنا</p>
-            <p className="text-sm text-navy/60">{siteConfig.phoneDisplay}</p>
-          </a>
+            <p className="text-sm text-navy/60">
+              <a href={`tel:${siteConfig.phoneDisplay}`} dir="ltr" className="block hover:text-[#85691a] hover:underline">{siteConfig.phoneDisplay}</a>
+              <a href={`tel:${siteConfig.phonePersonal}`} dir="ltr" className="block hover:text-[#85691a] hover:underline">{siteConfig.phonePersonal}</a>
+            </p>
+          </div>
 
           <a href={siteConfig.mapsUrl} target="_blank" rel="noreferrer" className="card flex flex-col items-center gap-3 p-6 text-center transition hover:-translate-y-1">
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-navy/5 text-navy">
