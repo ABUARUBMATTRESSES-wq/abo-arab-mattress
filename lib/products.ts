@@ -1,4 +1,5 @@
 export { getVariant, computeDiscountPercent, formatPrice, faqs, getDefaultVariant } from "./catalog-helpers";
+import { sleepHighProducts } from "./sleep-high";
 import { readableDescriptions } from "./readable-descriptions";
 import {
   CategorySlug,
@@ -76,3 +77,6 @@ products.forEach((p) => {
 });
 
 export const testimonials: { name: string; location: string; rating: number; comment: string }[] = [];
+
+// سليب هاي: منتجات مضافة من كتالوج المصنع، بدون أسعار لحد ما تبعت أسعار البيع
+products.push(...sleepHighProducts);
