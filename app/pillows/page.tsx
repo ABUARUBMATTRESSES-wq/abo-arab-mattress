@@ -7,8 +7,8 @@ import { products } from "@/lib/products";
 import { absUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "مخدات وخداديات",
-  description: "مخدات وخداديات بمقاسات وأوزان مختلفة وأسعار حسب المقاس، من أبو عرب للمراتب في مدينة نصر.",
+  title: "مخدات",
+  description: "مخدات بمقاسات وأوزان مختلفة وأسعار حسب المقاس، من أبو عرب للمراتب في مدينة نصر.",
   alternates: { canonical: "/pillows" },
 };
 
@@ -35,9 +35,9 @@ export default function PillowsPage() {
           <span className="mx-2">/</span>
           <span>مخدات</span>
         </nav>
-        <h1 className="section-title mb-3">مخدات وخداديات</h1>
+        <h1 className="section-title mb-3">مخدات</h1>
         <p className="mx-auto mb-8 max-w-2xl text-center leading-8 text-navy/70">
-          {items.length} مخدة وخدادية متاحة بمقاسات وأوزان مختلفة، والسعر بيتغير حسب المقاس.
+          {items.length} مخدة متاحة بمقاسات وأوزان مختلفة، والسعر بيتغير حسب المقاس.
         </p>
         <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {items.map((p) => <ProductCard key={p.id} product={p} />)}
