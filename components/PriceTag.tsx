@@ -16,6 +16,15 @@ export default function PriceTag({
   const priceClass = size === "lg" ? "text-3xl" : size === "md" ? "text-xl" : "text-base";
   const originalClass = size === "lg" ? "text-base" : "text-sm";
 
+  // منتج بدون سعر محدد: نعرض «السعر عند الطلب» بدل صفر
+  if (price <= 0) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={`font-extrabold text-navy ${priceClass}`}>السعر عند الطلب</span>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className={`font-extrabold text-navy ${priceClass}`}>
