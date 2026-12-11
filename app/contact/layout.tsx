@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "تواصل معنا | مراتب و مفروشات أبو عرب",
+  title: "تواصل معنا",
   description: "تواصل معنا للاستفسار عن المنتجات والطلبات.",
   alternates: { canonical: "/contact" },
 };
