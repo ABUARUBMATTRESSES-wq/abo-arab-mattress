@@ -17,7 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/toppers`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/pillows`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/medical-mattresses`, changeFrequency: "monthly", priority: 0.7 },
-    ...[90, 100, 120, 140, 150, 160, 180, 190].map((w) => ({ url: `${SITE_URL}/size/${w}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+    ...[80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200].map((w) => ({ url: `${SITE_URL}/size/${w}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...brands.map((b) => ({ url: `${SITE_URL}/brand/${b.id}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE_URL}/returns-policy`, changeFrequency: "yearly", priority: 0.3 },
