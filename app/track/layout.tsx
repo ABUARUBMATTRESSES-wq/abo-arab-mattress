@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "تتبع طلبك | مراتب و مفروشات أبو عرب",
+  title: "تتبع طلبك",
   robots: { index: false, follow: true },
 };
 
