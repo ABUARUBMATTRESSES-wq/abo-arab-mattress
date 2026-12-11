@@ -34,10 +34,14 @@ const catalogProducts: Product[] = catalogSeeds.map(({variants, sizes, heights, 
 
 import { sleepHighPricedProducts } from "./sleep-high-priced";
 
-export const products: Product[] = [...catalogProducts, ...sleepHighPricedProducts];
+// منتجات موقوفة عن العرض مؤقتًا (مخفية من المتجر والأقسام والبحث والـsitemap وllms.txt) — البيانات موجودة زي ما هي، والرجوع بسطر واحد.
+const HIDDEN_PRODUCT_IDS = new Set<string>(["pillow-soft", "pillow-medical-super-orange", "pillow-medical-super-soft", "silky-long-pillow-1", "long-pillows-fluffy", "pillows", "pillows-silky", "pillows-flexi", "pillows-fluffy", "pillows-soft", "pillows-hard", "standard-latex-pillow-1", "contour-latex-pillow-1", "tpe-honeycomb-pillow", "pupple-latex-pillow"]);
+
+export const allProducts: Product[] = [...catalogProducts, ...sleepHighPricedProducts];
+export const products: Product[] = allProducts.filter((p) => !HIDDEN_PRODUCT_IDS.has(p.id));
 
 export function getProductBySlug(slug: string): Product | undefined {
-  return products.find((p) => p.slug === slug);
+  return allProducts.find((p) => p.slug === slug);
 }
 
 export function getProductsByCategory(category: CategorySlug): Product[] {
