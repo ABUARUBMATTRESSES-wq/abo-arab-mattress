@@ -22,11 +22,20 @@ export default function Footer() {
           <p className="mb-4 font-extrabold text-gold">تسوق</p>
           <ul className="space-y-2 text-sm text-white/70">
             <li><Link href="/shop?category=mattresses" className="hover:text-white">مراتب</Link></li>
-            <li><Link href="/shop?category=pillows" className="hover:text-white">مخدات</Link></li>
+            <li><Link href="/medical-mattresses" className="hover:text-white">مراتب طبية</Link></li>
+            <li><Link href="/pillows" className="hover:text-white">مخدات</Link></li>
             <li><Link href="/shop?category=protectors" className="hover:text-white">واقي مرتبة</Link></li>
-            <li><Link href="/shop?category=toppers" className="hover:text-white">طبقات تطرية</Link></li>
+            <li><Link href="/toppers" className="hover:text-white">طبقات تطرية</Link></li>
             <li><Link href="/accessories" className="hover:text-white">الإكسسوارات</Link></li>
             <li><Link href="/shop?compare=1" className="hover:text-white">مقارنة الموديلات</Link></li>
+            <li className="pt-2">
+              <span className="mb-1 block font-bold text-white/80">مراتب بمقاس العرض</span>
+              <span className="flex flex-wrap gap-x-3 gap-y-1">
+                {[80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200].map((w) => (
+                  <Link key={w} href={`/size/${w}`} className="hover:text-white">{w} سم</Link>
+                ))}
+              </span>
+            </li>
           </ul>
         </div>
 
