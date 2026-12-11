@@ -22,7 +22,7 @@ export default function Hero() {
             <span className="block text-gold">يليق بيك</span>
           </h1>
           <p className="mx-auto mt-5 max-w-lg text-base leading-8 text-white/80 lg:mx-0">
-            مراتب ومفروشات أبو عرب. تصفح المراتب والمخدات والخداديات وواقي المرتبة وطبقات التطرية، واختار الموديل والمقاس المناسب ليك.
+            مراتب ومفروشات أبو عرب. تصفح المراتب والمخدات وواقي المرتبة وطبقات التطرية، واختار الموديل والمقاس المناسب ليك.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
             <Link href="/shop" className="btn-gold w-full sm:w-auto">
