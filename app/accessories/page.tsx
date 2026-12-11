@@ -30,7 +30,15 @@ export default function AccessoriesPage() {
           return (
             <section key={s.slug} className="mb-12">
               <div className="mb-4 flex items-center justify-between gap-3">
-                <h2 className="text-xl font-extrabold text-navy">{s.title} ({items.length})</h2>
+                <h2 className="text-xl font-extrabold text-navy">
+                  {s.slug === "toppers" ? (
+                    <Link href="/toppers" className="hover:underline">{s.title} ({items.length})</Link>
+                  ) : s.slug === "pillows" ? (
+                    <Link href="/pillows" className="hover:underline">{s.title} ({items.length})</Link>
+                  ) : (
+                    <>{s.title} ({items.length})</>
+                  )}
+                </h2>
                 <Link href={`/shop?category=${s.slug}`} className="text-sm font-bold text-[#85691a] underline underline-offset-4">عرض الكل</Link>
               </div>
               <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
