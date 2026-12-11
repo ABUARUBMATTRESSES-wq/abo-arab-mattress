@@ -9,6 +9,8 @@ import FeaturedProducts from "@/components/FeaturedProducts";
 import Testimonials from "@/components/Testimonials";
 import FaqSection from "@/components/FaqSection";
 import { siteConfig } from "@/lib/config";
+import { faqs } from "@/lib/catalog-helpers";
+import { absUrl, SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -17,11 +19,21 @@ export const metadata: Metadata = {
 // بيانات منظّمة للمعرض: كلها من إعدادات الموقع المنشورة أصلًا (العنوان، الهاتف، السوشيال) ومواعيد العمل المؤكدة (١٢ ظهرًا حتى ١٠ مساءً يوميًا).
 const localBusinessJsonLd = {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
+  "@type": ["MattressStore", "FurnitureStore"],
+  "@id": `${SITE_URL}/#business`,
   name: siteConfig.brandNameAr,
-  url: "https://abo-arab-mattress.pages.dev",
+  url: SITE_URL,
+  logo: absUrl("/brand-mark.svg"),
+  image: [absUrl("/1-og-share.png")],
   telephone: "+2" + siteConfig.phoneDisplay,
-  address: { "@type": "PostalAddress", streetAddress: siteConfig.address, addressCountry: "EG" },
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: siteConfig.address,
+    addressLocality: "مدينة نصر",
+    addressRegion: "القاهرة",
+    addressCountry: "EG",
+  },
+  areaServed: { "@type": "Country", name: "مصر" },
   hasMap: siteConfig.mapsUrl,
   openingHoursSpecification: [
     {
@@ -34,10 +46,30 @@ const localBusinessJsonLd = {
   sameAs: [siteConfig.social.facebook, siteConfig.social.instagram, siteConfig.social.tiktok],
 };
 
+// نفس الأسئلة المعروضة في قسم «الأسئلة الشائعة» بالصفحة — من غير أي سؤال أو إجابة إضافية.
+const faqItems = [
+  {
+    question: "بتنفذوا مقاسات خاصة؟",
+    answer: "أيوه، بننفّذ مقاسات خاصة حسب الطلب. تواصل معانا على واتساب وهنوضحلك التفاصيل",
+  },
+  ...faqs,
+];
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqItems.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: { "@type": "Answer", text: item.answer },
+  })),
+};
+
 export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
       <Header />
       <main>
         <Hero />
