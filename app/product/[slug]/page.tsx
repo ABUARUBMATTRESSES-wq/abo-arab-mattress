@@ -1,25 +1,52 @@
 import { notFound } from "next/navigation";
 import { getProductBySlug, products } from "@/lib/products";
+import { getProductBrand } from "@/lib/brands";
 import { getCardSummary } from "@/lib/card-summary";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { absUrl, BRAND_NAME, productMetaDescription, type Crumb } from "@/lib/seo";
 import ProductDetailClient from "./ProductDetailClient";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
 }
 
+// وصف الكارت لكل منتج، محسوب مرة واحدة عشان نعرف الأوصاف المكررة بين المنتجات.
+const summaryBySlug = new Map<string, string>();
+const summaryCounts = new Map<string, number>();
+for (const item of products) {
+  const summary = getCardSummary(item);
+  const value = summary && summary !== item.name ? summary : item.shortDescription;
+  summaryBySlug.set(item.slug, value);
+  summaryCounts.set(value, (summaryCounts.get(value) ?? 0) + 1);
+}
+
+// وصف الميتا: وصف الكارت لو طويل ومش مكرر، وإلا وصف من حقائق الكتالوج.
+function metaDescription(product: (typeof products)[number]): string {
+  const base = summaryBySlug.get(product.slug) ?? product.shortDescription;
+  const duplicated = (summaryCounts.get(base) ?? 0) > 1;
+  if (base.trim().length < 70 || duplicated) return productMetaDescription(product, base);
+  return base;
+}
+
 export function generateMetadata({ params }: { params: { slug: string } }) {
   const product = getProductBySlug(params.slug);
   if (!product) return {};
-  const summary = getCardSummary(product);
-  const description = summary && summary !== product.name ? summary : product.shortDescription;
+  const description = metaDescription(product);
+  const image = product.images[0] ? absUrl(product.images[0]) : undefined;
   return {
-    title: `${product.name} | مراتب و مفروشات أبو عرب`,
+    title: `${product.name} | ${BRAND_NAME}`,
     description,
     alternates: { canonical: `/product/${product.slug}` },
     openGraph: {
       title: product.name,
-      description: product.shortDescription,
-      images: product.images[0] ? [{ url: product.images[0], alt: product.name }] : undefined,
+      description,
+      images: image ? [{ url: image, alt: product.name }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description,
+      images: image ? [image] : undefined,
     },
   };
 }
@@ -28,6 +55,8 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
   const product = getProductBySlug(params.slug);
   if (!product) notFound();
   const prices = product.variantPrices.map((v) => v.price).filter((n) => Number.isFinite(n) && n > 0);
+  const brand = getProductBrand(product.name);
+  const productUrl = absUrl(`/product/${product.slug}`);
   const jsonLd =
     prices.length > 0
       ? {
@@ -35,22 +64,30 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
           "@type": "Product",
           name: product.name,
           description: product.shortDescription,
-          image: product.images.slice(0, 1),
-          url: `https://abo-arab-mattress.pages.dev/product/${product.slug}`,
+          image: product.images.slice(0, 3).map((src) => absUrl(src)),
+          sku: product.id,
+          ...(brand ? { brand: { "@type": "Brand", name: brand.name } } : {}),
+          url: productUrl,
           offers: {
             "@type": "AggregateOffer",
             priceCurrency: "EGP",
             lowPrice: Math.min(...prices),
             highPrice: Math.max(...prices),
             offerCount: prices.length,
+            url: productUrl,
+            itemCondition: "https://schema.org/NewCondition",
           },
         }
       : null;
+  const crumbs: Crumb[] = [{ name: "الرئيسية", path: "/" }, { name: "المتجر", path: "/shop" }];
+  if (brand) crumbs.push({ name: brand.name, path: `/brand/${brand.id}` });
+  crumbs.push({ name: product.name, path: `/product/${product.slug}` });
   return (
     <>
       {jsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       )}
+      <Breadcrumbs items={crumbs} />
       <ProductDetailClient product={product} />
     </>
   );
