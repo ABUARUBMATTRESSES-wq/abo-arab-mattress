@@ -3,6 +3,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { products } from "@/lib/products";
 
 export const metadata: Metadata = {
@@ -22,6 +23,13 @@ export default function AccessoriesPage() {
     <>
       <Header />
       <main className="container-app py-10">
+        <Breadcrumbs
+          items={[
+            { name: "الرئيسية", path: "/" },
+            { name: "المتجر", path: "/shop" },
+            { name: "الإكسسوارات", path: "/accessories" },
+          ]}
+        />
         <div className="mb-10 text-center">
           <h1 className="section-title">الإكسسوارات</h1>
         </div>
