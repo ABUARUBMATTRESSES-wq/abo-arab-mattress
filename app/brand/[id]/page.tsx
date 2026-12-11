@@ -3,7 +3,6 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
-import Breadcrumbs from "@/components/Breadcrumbs";
 import { products } from "@/lib/products";
 import {
   brands,
@@ -43,13 +42,6 @@ export default function BrandPage({ params }: { params: { id: string } }) {
     <>
       <Header />
       <main className="container-app py-10">
-        <Breadcrumbs
-          items={[
-            { name: "الرئيسية", path: "/" },
-            { name: "المتجر", path: "/shop" },
-            { name: brand.name, path: `/brand/${brand.id}` },
-          ]}
-        />
         <div className="mb-8 text-center">
           <img src={brand.logo} alt={`شعار ${brand.name}`} className="mx-auto mb-4 h-16 w-auto max-w-[220px] object-contain" />
           <h1 className="section-title">{brand.name}</h1>
