@@ -238,7 +238,7 @@ export const readableDescriptions: Record<string, { intro: string; points: strin
   "city-15": {
     "intro": "الحشو: إسفنج ريبوند كثافة 90.",
     "points": [
-      "الارتفاعات المتاحة: 15 سم / 25 سم.",
+      "الارتفاعات المتاحة: 15 سم / 20 سم / 25 سم.",
       "القماش: دبل نت.",
       "الاستخدام: على الوجهين."
     ]
