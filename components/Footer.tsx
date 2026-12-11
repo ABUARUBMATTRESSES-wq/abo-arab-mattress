@@ -13,7 +13,7 @@ export default function Footer() {
             <p className="text-lg font-extrabold">{siteConfig.brandNameAr}</p>
           </div>
           <p className="text-sm leading-7 text-white/70">
-            تصفح المراتب والمخدات والخداديات وواقي المرتبة وطبقات التطرية من أبو عرب.
+            تصفح المراتب والمخدات وواقي المرتبة وطبقات التطرية من أبو عرب.
           </p>
           <div className="mt-4"><SocialLinks dark /></div>
         </div>
