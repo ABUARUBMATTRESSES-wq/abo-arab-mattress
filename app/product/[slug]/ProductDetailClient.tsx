@@ -91,6 +91,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   if (!variant || !selectedSize || !selectedHeight) return null;
 
   const discountPercent = computeDiscountPercent(variant.originalPrice, variant.price);
+  const hasPrice = variant.price > 0;
 
   const handleAddToCart = () => {
     addItem({
@@ -119,7 +120,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     setTimeout(() => setAddedMessage(false), 2500);
   };
 
-  const whatsappMessage = `السلام عليكم، حابب أطلب:\n\n🛏️ ${product.name}\nالمقاس: ${selectedSize.label}\nالارتفاع: ${selectedHeight.label}\nالكمية: ${quantity}\nالسعر: ${formatPrice(variant.price * quantity)} ${siteConfig.currency}\n\nمنتظر ردكم 🙏`;
+  const whatsappMessage = hasPrice
+    ? `السلام عليكم، حابب أطلب:\n\n🛏️ ${product.name}\nالمقاس: ${selectedSize.label}\nالارتفاع: ${selectedHeight.label}\nالكمية: ${quantity}\nالسعر: ${formatPrice(variant.price * quantity)} ${siteConfig.currency}\n\nمنتظر ردكم 🙏`
+    : `السلام عليكم، حابب أستفسر عن:\n\n🛏️ ${product.name}\nالمقاس: ${selectedSize.label}\nالارتفاع: ${selectedHeight.label}\nالكمية: ${quantity}\n\nممكن تبعتولي السعر؟ 🙏`;
 
   const handleWhatsappClick = () => {
     trackEvent("InitiateCheckout", {
@@ -259,10 +262,18 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </div>
             </div>
 
+            {!hasPrice && (
+              <p className="mb-4 rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm font-bold text-navy">
+                السعر لسه مش متحدد على الموقع — اطلب على واتساب ونبعتلك السعر.
+              </p>
+            )}
+
             <div className="flex flex-col gap-3 sm:flex-row">
-              <button onClick={handleAddToCart} className="btn-primary w-full sm:w-auto">
-                <ShoppingCart size={20} /> أضف إلى السلة
-              </button>
+              {hasPrice && (
+                <button onClick={handleAddToCart} className="btn-primary w-full sm:w-auto">
+                  <ShoppingCart size={20} /> أضف إلى السلة
+                </button>
+              )}
               <a
                 href={buildWhatsappLink(whatsappMessage)}
                 target="_blank"
@@ -275,6 +286,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             </div>
 
             {/* شريط ثابت على الموبايل: السعر الإجمالي وزر الإضافة للسلة (نفس الدالة والتتبع الموجودين) */}
+            {hasPrice && (
             <div className="fixed inset-x-0 bottom-14 z-40 flex items-center justify-between gap-3 border-t border-navy/10 bg-white px-4 py-2 shadow-luxury md:hidden">
               <div className="min-w-0">
                 <p className="text-xs font-bold text-navy/60">الإجمالي</p>
@@ -286,6 +298,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 <ShoppingCart size={18} /> أضف إلى السلة
               </button>
             </div>
+            )}
 
             {addedMessage && (
               <p className="mt-3 flex items-center gap-2 text-sm font-bold text-emerald-600">
