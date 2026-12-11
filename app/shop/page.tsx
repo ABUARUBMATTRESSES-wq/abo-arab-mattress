@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import ShopPageClient from "./ShopPageClient";
 
 export const metadata = {
-  title: "المتجر | مراتب و مفروشات أبو عرب",
-  description: "تصفح كل المراتب والمخدات وواقي المرتبة وطبقات التطرية في أبو عرب، وفلتر بالماركة والمقاس.",
+  title: "المتجر",
+  description: "كل المراتب والمخدات وواقي المرتبة وطبقات التطرية: تاكي، فوربد، وندر لاند، انجلندر ويانسن، بمقاسات وأسعار مختلفة وفلاتر بالماركة والمقاس.",
   alternates: { canonical: "/shop" },
 };
 
