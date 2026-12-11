@@ -2,8 +2,7 @@ import { notFound } from "next/navigation";
 import { getProductBySlug, products } from "@/lib/products";
 import { getProductBrand } from "@/lib/brands";
 import { getCardSummary } from "@/lib/card-summary";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import { absUrl, BRAND_NAME, productMetaDescription, type Crumb } from "@/lib/seo";
+import { absUrl, productMetaDescription, type Crumb } from "@/lib/seo";
 import ProductDetailClient from "./ProductDetailClient";
 
 export function generateStaticParams() {
@@ -34,7 +33,7 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
   const description = metaDescription(product);
   const image = product.images[0] ? absUrl(product.images[0]) : undefined;
   return {
-    title: `${product.name} | ${BRAND_NAME}`,
+    title: product.name,
     description,
     alternates: { canonical: `/product/${product.slug}` },
     openGraph: {
@@ -87,7 +86,11 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
       {jsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       )}
-      <Breadcrumbs items={crumbs} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: absUrl(c.path) })),
+      }).replace(/</g, "\\u003c") }} />
       <ProductDetailClient product={product} />
     </>
   );
