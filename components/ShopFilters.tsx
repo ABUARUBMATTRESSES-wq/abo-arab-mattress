@@ -2,7 +2,7 @@
 
 import { SlidersHorizontal, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { categories, springTypesList, firmnessList, allHeightsList, allSizesList } from "@/lib/products";
+import { categories, firmnessList, allHeightsList, allSizesList } from "@/lib/products";
 import { CategorySlug, Firmness, SpringType } from "@/lib/types";
 import { brands, BrandId, constructionClassesList, constructionClassLabels, ConstructionClass } from "@/lib/brands";
 
@@ -71,24 +71,8 @@ export default function ShopFilters({
         </div>
       </div>
 
-      {springTypesList.length > 0 && (
       <div>
         <p className="mb-2 text-sm font-extrabold text-navy">نوع السوست</p>
-        <div className="flex flex-wrap gap-2">
-          <FilterChip active={filters.springType === "all"} onClick={() => update({ springType: "all" })}>
-            الكل
-          </FilterChip>
-          {springTypesList.map((s) => (
-            <FilterChip key={s} active={filters.springType === s} onClick={() => update({ springType: s })}>
-              {s}
-            </FilterChip>
-          ))}
-        </div>
-      </div>
-      )}
-
-      <div>
-        <p className="mb-2 text-sm font-extrabold text-navy">التصنيف حسب التصنيع</p>
         <div className="flex flex-wrap gap-2">
           <FilterChip active={filters.construction === "all"} onClick={() => update({ construction: "all" })}>
             الكل
