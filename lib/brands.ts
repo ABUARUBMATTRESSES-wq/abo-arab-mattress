@@ -105,7 +105,7 @@ export function findCheaperAlternatives(
     }
 
     const cv = candidate.variantPrices.find((v) => v.sizeId === sizeId && v.heightId === heightId);
-    if (!cv || cv.price >= currentVariant.price) continue;
+    if (!cv || cv.price <= 0 || cv.price >= currentVariant.price) continue;
 
     const sizeLabel = candidate.sizes.find((s) => s.id === sizeId)?.label ?? sizeId;
     const heightLabel = candidate.heights.find((h) => h.id === heightId)?.label ?? heightId;
