@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import ShopPageClient from "./ShopPageClient";
+import Breadcrumbs from "@/components/Breadcrumbs";
 
 export const metadata = {
   title: "المتجر | مراتب و مفروشات أبو عرب",
@@ -27,8 +28,11 @@ function ShopSkeleton() {
 
 export default function ShopPage() {
   return (
-    <Suspense fallback={<ShopSkeleton />}>
-      <ShopPageClient />
-    </Suspense>
+    <>
+      <Breadcrumbs items={[{ name: "الرئيسية", path: "/" }, { name: "المتجر", path: "/shop" }]} />
+      <Suspense fallback={<ShopSkeleton />}>
+        <ShopPageClient />
+      </Suspense>
+    </>
   );
 }
