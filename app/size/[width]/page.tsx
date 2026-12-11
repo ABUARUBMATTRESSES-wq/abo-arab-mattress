@@ -8,7 +8,7 @@ import { products } from "@/lib/products";
 import { getProductBrand } from "@/lib/brands";
 import { absUrl } from "@/lib/seo";
 
-const WIDTHS = [90, 100, 120, 140, 150, 160, 180, 190];
+const WIDTHS = [80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200];
 
 type SizeItem = {
   product: (typeof products)[number];
