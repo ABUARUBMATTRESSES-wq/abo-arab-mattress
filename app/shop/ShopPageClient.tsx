@@ -10,6 +10,7 @@ import CompareTable from "@/components/CompareTable";
 import ShopFilters, { defaultFilters, FilterState } from "@/components/ShopFilters";
 import { products, getDefaultVariant } from "@/lib/products";
 import { getProductBrandId, BrandId, getConstructionClass, ConstructionClass } from "@/lib/brands";
+import { sectionOf, type SectionSlug } from "@/lib/taxonomy";
 
 const PAGE_SIZE = 24;
 
@@ -37,6 +38,10 @@ export default function ShopPageClient() {
     }
     if (brand) {
       setFilters((prev) => ({ ...prev, brand: brand as BrandId }));
+    }
+    const section = searchParams.get("section");
+    if (section) {
+      setFilters((prev) => ({ ...prev, section: section as SectionSlug }));
     }
     const construction = searchParams.get("construction");
     if (construction) {
@@ -78,6 +83,7 @@ export default function ShopPageClient() {
     };
     setOrDelete("category", filters.category, "all");
     setOrDelete("brand", filters.brand, "all");
+    setOrDelete("section", filters.section, "all");
     setOrDelete("construction", filters.construction, "all");
     setOrDelete("spring", filters.springType, "all");
     setOrDelete("firmness", filters.firmness, "all");
@@ -98,6 +104,7 @@ export default function ShopPageClient() {
       if (filters.category !== "all" && p.category !== filters.category) return false;
       if (filters.brand !== "all" && getProductBrandId(p.name) !== filters.brand) return false;
       if (filters.springType !== "all" && p.springType !== filters.springType) return false;
+      if (filters.section !== "all" && sectionOf(p) !== filters.section) return false;
       if (filters.construction !== "all" && getConstructionClass(p) !== filters.construction) return false;
       if (filters.firmness !== "all" && p.firmness !== filters.firmness) return false;
       if (!p.variantPrices.some((v) =>
