@@ -2,12 +2,14 @@
 
 import { SlidersHorizontal, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { categories, firmnessList, allHeightsList, allSizesList } from "@/lib/products";
+import { firmnessList, allHeightsList, allSizesList } from "@/lib/products";
+import { sections, type SectionSlug } from "@/lib/taxonomy";
 import { CategorySlug, Firmness, SpringType } from "@/lib/types";
 import { brands, BrandId, constructionClassesList, constructionClassLabels, ConstructionClass } from "@/lib/brands";
 
 export interface FilterState {
   category: CategorySlug | "all";
+  section: SectionSlug | "all";
   brand: BrandId | "all";
   springType: SpringType | "all";
   construction: ConstructionClass | "all";
@@ -18,6 +20,7 @@ export interface FilterState {
 
 export const defaultFilters: FilterState = {
   category: "all",
+  section: "all",
   brand: "all",
   springType: "all",
   construction: "all",
@@ -46,11 +49,11 @@ export default function ShopFilters({
       <div>
         <p className="mb-2 text-sm font-extrabold text-navy">القسم</p>
         <div className="flex flex-wrap gap-2">
-          <FilterChip active={filters.category === "all"} onClick={() => update({ category: "all" })}>
+          <FilterChip active={filters.section === "all"} onClick={() => update({ section: "all" })}>
             الكل
           </FilterChip>
-          {categories.map((c) => (
-            <FilterChip key={c.slug} active={filters.category === c.slug} onClick={() => update({ category: c.slug })}>
+          {sections.map((c) => (
+            <FilterChip key={c.slug} active={filters.section === c.slug} onClick={() => update({ section: c.slug })}>
               {c.name}
             </FilterChip>
           ))}
