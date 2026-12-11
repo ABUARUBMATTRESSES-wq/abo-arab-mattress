@@ -47,7 +47,7 @@ export function sectionOf(p: Product): SectionSlug | null {
   if (p.category === "protectors") return "protectors";
   if (p.category === "pillows") {
     if (memory) return "memory-pillows";
-    if (/ميكرو\s*فيبر|ميكروفيبر/.test(t)) return "microfiber-pillows";
+    if (/ميكرو\s*فيبر|ميكروفيبر|ريش نعام/.test(t)) return "microfiber-pillows";
     if (/فايبر|فيبر|فيرجن/.test(t)) return "fiber-pillows";
     return null;
   }
