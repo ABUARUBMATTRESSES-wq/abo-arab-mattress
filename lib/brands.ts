@@ -105,7 +105,7 @@ export function findCheaperAlternatives(
     }
 
     const cv = candidate.variantPrices.find((v) => v.sizeId === sizeId && v.heightId === heightId);
-    if (!cv || cv.price >= currentVariant.price) continue;
+    if (!cv || cv.price <= 0 || cv.price >= currentVariant.price) continue;
 
     const sizeLabel = candidate.sizes.find((s) => s.id === sizeId)?.label ?? sizeId;
     const heightLabel = candidate.heights.find((h) => h.id === heightId)?.label ?? heightId;
@@ -154,13 +154,12 @@ export function findCheaperAlternatives(
 
 // تصنيف المرتبة حسب التصنيع: يُشتق فقط من نوع السوست الموثق في الكتالوج وما يذكره اسم المنتج صراحة (ميموري فوم / طبي).
 // المنتجات غير الموثقة التصنيع لا تُصنَّف (null) بدلاً من التخمين.
-export type ConstructionClass = "connected" | "pocket" | "medical-no-springs" | "pocket-memory-foam";
+export type ConstructionClass = "connected" | "pocket" | "medical-no-springs";
 
 export const constructionClassLabels: Record<ConstructionClass, string> = {
   connected: "سوست متصلة",
   pocket: "سوست منفصلة",
-  "medical-no-springs": "طبي بدون سوست",
-  "pocket-memory-foam": "سوست منفصلة بطبقة ميموري فوم",
+  "medical-no-springs": "بدون سوست",
 };
 
 // موديلات أكد المالك (23 نوفمبر 2026) إنها طبية بدون سوست؛ الاسم مبيقولش "طبي" فمحتاجة تحديد صريح.
@@ -169,19 +168,18 @@ const ownerConfirmedMedicalNoSpring = ["comfy", "new-marriott-15-cm", "new-marri
 export function getConstructionClass(p: Product): ConstructionClass | null {
   if (p.category !== "mattresses") return null;
   if (ownerConfirmedMedicalNoSpring.includes(p.id)) return "medical-no-springs";
-  const memoryFoam = /ميمور[يى]/.test(p.name) || /ميمور[يى]/.test(p.shortDescription);
   const medical = p.name.includes("طبي");
   const existingMedicalNoSprings = /بدون سوست/.test(p.name) && p.specs.some((x) => x.label === "النوع" && /طبي/.test(x.value));
   const s = p.springType;
   if (s === "سوست متصلة" || s === "مراتب متصلة (أمريكي)" || s === "مراتب متصلة ألماني") return "connected";
-  if (s === "سوست منفصلة" || s === "مراتب منفصلة(بوكيت)") return memoryFoam ? "pocket-memory-foam" : "pocket";
+  if (s === "سوست منفصلة" || s === "مراتب منفصلة(بوكيت)") return "pocket";
   if (existingMedicalNoSprings) return "medical-no-springs";
   if ((s === "مراتب بدون سوست" || s === "فوم" || s === "مراتب رول") && medical) return "medical-no-springs";
   // استرجاع من نص الكتالوج نفسه: عبارات صريحة عن التصنيع في الاسم/الوصف/المواصفات (بدون استنتاج).
   const text = p.name + " " + p.shortDescription + " " + p.specs.map((x) => x.label + " " + x.value).join(" ");
-  if (/سوست منفصل[ةه]|بوكيت|بوكت/.test(text)) return memoryFoam ? "pocket-memory-foam" : "pocket";
+  if (/سوست منفصل[ةه]|بوكيت|بوكت/.test(text)) return "pocket";
   if (/سوست متصل[ةه]/.test(text)) return "connected";
   return null;
 }
 
-export const constructionClassesList: ConstructionClass[] = ["connected", "pocket", "medical-no-springs", "pocket-memory-foam"];
+export const constructionClassesList: ConstructionClass[] = ["connected", "pocket", "medical-no-springs"];
