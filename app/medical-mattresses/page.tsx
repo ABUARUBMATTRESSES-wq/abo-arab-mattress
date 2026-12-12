@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 function isMedical(p: (typeof products)[number]) {
   if (p.category !== "mattresses") return false;
   const blob = [p.name, p.shortDescription, ...p.specs.map((s) => `${s.label} ${s.value}`)].join(" ");
-  return blob.includes("طبي");
+  return /طبي(?!ع)/.test(blob);
 }
 
 export default function MedicalPage() {
