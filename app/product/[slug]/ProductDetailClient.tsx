@@ -55,12 +55,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     [product, sizeId, heightId]
   );
 
-  // Only offer sizes that exist for the selected height: a pair with no price is not a real option.
-  const availableSizes = useMemo(
-    () => product.sizes.filter((s) => getVariant(product, s.id, heightId)),
-    [product, heightId]
-  );
-
   const selectedSize = product.sizes.find((s) => s.id === sizeId);
   const selectedHeight = product.heights.find((h) => h.id === heightId);
   const cheaperAlternatives = useMemo(
@@ -197,11 +191,12 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 {product.category === "mattresses" || product.category === "toppers" ? "المقاس (سم)" : "الاختيار"}
               </p>
               <div className="flex flex-wrap gap-2">
-                {availableSizes.map((s) => (
+                {product.sizes.map((s) => (
                   <button
                     key={s.id}
+                    disabled={!getVariant(product, s.id, heightId)}
                     onClick={() => setSizeId(s.id)}
-                    className={`rounded-xl border px-4 py-2 text-sm font-bold transition ${
+                    className={`rounded-xl border px-4 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-30 ${
                       sizeId === s.id ? "border-gold bg-gold-gradient text-navy shadow-gold" : "border-navy/15 text-navy/70"
                     }`}
                   >
