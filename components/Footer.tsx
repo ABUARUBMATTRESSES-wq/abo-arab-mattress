@@ -22,6 +22,7 @@ export default function Footer() {
           <p className="mb-4 font-extrabold text-gold">تسوق</p>
           <ul className="space-y-2 text-sm text-white/70">
             <li><Link href="/shop?category=mattresses" className="hover:text-white">مراتب</Link></li>
+            <li><Link href="/mattress-guide" className="hover:text-white">دليل شراء المراتب</Link></li>
             <li><Link href="/medical-mattresses" className="hover:text-white">مراتب طبية</Link></li>
             <li><Link href="/pillows" className="hover:text-white">مخدات</Link></li>
             <li><Link href="/shop?category=protectors" className="hover:text-white">واقي مرتبة</Link></li>
