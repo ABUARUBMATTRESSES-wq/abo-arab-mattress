@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { products } from "@/lib/products";
 import { brands } from "@/lib/brands";
+import { guides } from "@/lib/mattress-guides";
 
 export const dynamic = "force-static";
 
@@ -10,6 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE_URL}/shop`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${SITE_URL}/mattress-guide`, changeFrequency: "monthly", priority: 0.7 },
+    ...guides.map((g) => ({ url: `${SITE_URL}/mattress-guide/${g.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/advisor`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/size-guide`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/showroom`, changeFrequency: "yearly", priority: 0.5 },
