@@ -19,8 +19,18 @@ function isMedical(p: (typeof products)[number]) {
   return /طبي(?!ع)/.test(blob);
 }
 
+const medicalDisplayNames: Record<string, string> = {
+  "marriott-17": "مرتبة يانسن ماريوت 17 - بدون سوست",
+  "marriott-22": "مرتبة يانسن ماريوت 22 - بدون سوست",
+  "marriott-cotton-17": "مرتبة يانسن ماريوت قطن 17 - بدون سوست",
+  "marriott-cotton-22": "مرتبة يانسن ماريوت قطن 22 - بدون سوست",
+};
+
 export default function MedicalPage() {
-  const items = products.filter(isMedical);
+  const items = products.filter(isMedical).map((product) => {
+    const name = medicalDisplayNames[product.slug];
+    return name && name !== product.name ? { ...product, name } : product;
+  });
   const brandOrder = ["يانسن", "تاكي", "انجلندر", "فوربد", "وندر لاند"];
   const groups = brandOrder
     .map((name) => ({ name, items: items.filter((p) => (getProductBrand(p.name)?.name ?? "") === name) }))
