@@ -6,16 +6,15 @@
 /img/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Fonts and brand logos change rarely; keep them on repeat visits without
-# pinning a name that may be replaced later.
+# Fonts and brand logos change rarely; 30 days keeps them cached on repeat visits.
 /fonts/*
   Cache-Control: public, max-age=2592000
 
 /brands/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=2592000
 
 /favicon.ico
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=2592000
 
 /1-og-share.png
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=2592000
