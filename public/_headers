@@ -5,3 +5,17 @@
 # Product image filenames carry content hashes. Keep them on repeat visits.
 /img/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Fonts and brand logos change rarely; keep them on repeat visits without
+# pinning a name that may be replaced later.
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/brands/*
+  Cache-Control: public, max-age=604800
+
+/favicon.ico
+  Cache-Control: public, max-age=604800
+
+/1-og-share.png
+  Cache-Control: public, max-age=604800
