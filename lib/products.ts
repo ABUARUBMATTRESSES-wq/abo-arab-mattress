@@ -35,7 +35,7 @@ const catalogProducts: Product[] = catalogSeeds.map(({variants, sizes, heights, 
 import { sleepHighPricedProducts } from "./sleep-high-priced";
 
 // منتجات موقوفة عن العرض مؤقتًا (مخفية من المتجر والأقسام والبحث والـsitemap وllms.txt) — البيانات موجودة زي ما هي، والرجوع بسطر واحد.
-const HIDDEN_PRODUCT_IDS = new Set<string>(["pillow-soft", "pillow-medical-super-orange", "pillow-medical-super-soft", "silky-long-pillow-1", "long-pillows-fluffy", "pillows", "pillows-silky", "pillows-flexi", "pillows-fluffy", "pillows-soft", "pillows-hard", "standard-latex-pillow-1", "contour-latex-pillow-1", "tpe-honeycomb-pillow", "pupple-latex-pillow", "pillow-relax", "relax-long-4090-cm", "luxury-long-pillow", "pillows-luxury"]);
+const HIDDEN_PRODUCT_IDS = new Set<string>(["pillow-soft", "pillow-medical-super-orange", "pillow-medical-super-soft", "silky-long-pillow-1", "long-pillows-fluffy", "pillows", "pillows-silky", "pillows-flexi", "pillows-fluffy", "pillows-soft", "pillows-hard", "standard-latex-pillow-1", "contour-latex-pillow-1", "tpe-honeycomb-pillow", "pupple-latex-pillow", "pillow-relax", "relax-long-4090-cm", "luxury-long-pillow", "pillows-luxury", "pillow-fiber-4040-cm", "microfiber-pillow-3", "pillow-fiber-625-gm-2", "pillow-fiber-kabetonih-900-gm", "pillow-fiber-long-40100-cm", "pillow-memory-foam", "pillows-medical-memory", "long-pillow-fiber", "long-microfiber-pillow", "long-fiber-pillow-2", "micro-fiber-pillow", "fiber-pillow-3", "memory-foam-cooling-gel-pillow-2", "memory-foam-contour", "memory-foam-pillow-2"]);
 
 export const allProducts: Product[] = [...catalogProducts, ...sleepHighPricedProducts];
 export const products: Product[] = allProducts.filter((p) => !HIDDEN_PRODUCT_IDS.has(p.id));
