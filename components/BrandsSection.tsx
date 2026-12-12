@@ -5,11 +5,11 @@ import { products } from "@/lib/products";
 
 // أبعاد الشعارات الأصلية (لتثبيت المساحة قبل التحميل)
 const logoSize: Record<string, { w: number; h: number }> = {
-  "/brands/taki.png": { w: 400, h: 135 },
-  "/brands/1-forbed.png": { w: 200, h: 136 },
-  "/brands/janssen.png": { w: 240, h: 72 },
-  "/brands/englander.jpg": { w: 400, h: 209 },
-  "/brands/wonderland.png": { w: 382, h: 93 },
+  "/brands/3-taki.webp": { w: 376, h: 126 },
+  "/brands/1-1-forbed.webp": { w: 200, h: 136 },
+  "/brands/2-janssen.webp": { w: 240, h: 72 },
+  "/brands/4-englander.webp": { w: 376, h: 196 },
+  "/brands/5-wonderland.webp": { w: 376, h: 91 },
 };
 
 export default function BrandsSection() {
