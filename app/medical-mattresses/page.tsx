@@ -26,10 +26,22 @@ const medicalDisplayNames: Record<string, string> = {
   "marriott-cotton-22": "مرتبة يانسن ماريوت قطن 22 - بدون سوست",
 };
 
+const medicalDisplayImages: Record<string, string> = {
+  "marriott-17": "/img/branded/1-marriott-spacing-220.webp",
+  "marriott-cotton-17": "/img/branded/2-marriott-spacing-226.webp",
+  "marriott-cotton-22": "/img/branded/3-marriott-spacing-230.webp",
+};
+
 export default function MedicalPage() {
   const items = products.filter(isMedical).map((product) => {
     const name = medicalDisplayNames[product.slug];
-    return name && name !== product.name ? { ...product, name } : product;
+    const image = medicalDisplayImages[product.slug];
+    if (!name && !image) return product;
+    return {
+      ...product,
+      name: name ?? product.name,
+      images: image ? [image, ...product.images.slice(1)] : product.images,
+    };
   });
   const brandOrder = ["يانسن", "تاكي", "انجلندر", "فوربد", "وندر لاند"];
   const groups = brandOrder
