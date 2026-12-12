@@ -49,10 +49,12 @@ export default function Hero() {
           <div className="absolute inset-0 rounded-[2.5rem] bg-gold-gradient opacity-20 blur-3xl" />
           <div className="relative flex h-full items-center justify-center rounded-[2.5rem] border border-white/10 bg-white/5 p-6 backdrop-blur">
             <img
-              src="/img/5-hero-bedroom.webp"
+              src="/img/15-5-hero-bedroom-600.webp"
+              srcSet="/img/15-5-hero-bedroom-600.webp 600w, /img/5-hero-bedroom.webp 900w"
+              sizes="(min-width: 1024px) 512px, 100vw"
               alt="غرفة نوم"
-              width={900}
-              height={600}
+              width={600}
+              height={400}
               fetchPriority="high"
               decoding="async"
               className="h-full w-full rounded-3xl object-cover shadow-luxury"
