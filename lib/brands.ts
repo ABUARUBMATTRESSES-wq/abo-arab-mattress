@@ -18,31 +18,31 @@ export const brands: Brand[] = [
   {
     id: "taki",
     name: "تاكي",
-    logo: "/brands/taki.png",
+    logo: "/brands/3-taki.webp",
     keywords: ["تاكي"],
   },
   {
     id: "forbed",
     name: "فوربد",
-    logo: "/brands/1-forbed.png",
+    logo: "/brands/1-1-forbed.webp",
     keywords: ["فوربد"],
   },
   {
     id: "janssen",
     name: "يانسن",
-    logo: "/brands/janssen.png",
+    logo: "/brands/2-janssen.webp",
     keywords: ["يانسن"],
   },
   {
     id: "englander",
     name: "انجلندر",
-    logo: "/brands/englander.jpg",
+    logo: "/brands/4-englander.webp",
     keywords: ["انجلندر"],
   },
   {
     id: "wonderland",
     name: "وندر لاند",
-    logo: "/brands/wonderland.png",
+    logo: "/brands/5-wonderland.webp",
     keywords: ["وندر لاند", "وندرلاند"],
   },
 ];
