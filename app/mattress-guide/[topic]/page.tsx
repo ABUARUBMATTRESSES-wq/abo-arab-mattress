@@ -9,6 +9,7 @@ import { breadcrumbJsonLd } from "@/lib/seo";
 import { siteConfig } from "@/lib/config";
 import type { Product } from "@/lib/types";
 
+const displayDimensions = (text: string) => text.replace(/\d+ × \d+/g, (size) => `\u2066${size}\u2069`);
 const linkClass = "font-bold text-[#795f19] underline underline-offset-4";
 const list: Record<string, string[]> = {
   examples: ["almany", "on-bed-mattress", "pocket-cotton-27"],
@@ -66,13 +67,13 @@ export default function MattressGuide({params}: {params: {topic: string}}) {
       <div className="rounded-3xl bg-navy px-5 py-8 text-white sm:px-9 sm:py-10">
         <p className="mb-3 text-sm font-extrabold text-gold">دليل أبو عرب للمراتب</p>
         <h1 className="max-w-3xl text-2xl font-extrabold leading-relaxed sm:text-4xl sm:leading-relaxed">{guide.title}</h1>
-        <p className="mt-3 max-w-3xl text-base leading-8 text-white/90">{guide.intro}</p>
+        <p className="mt-3 max-w-3xl text-base leading-8 text-white/90">{displayDimensions(guide.intro)}</p>
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        {guide.sections.map(([heading, text]) => <section key={heading} className="card p-5 sm:p-6"><h2 className="text-lg font-extrabold text-navy">{heading}</h2><p className="mt-2 leading-8 text-navy/80">{guide.slug === "cairo-delivery" && heading === "التوصيل بيتحسب إزاي؟" ? text.replace("500", String(siteConfig.shippingFee)).replace("20,000", siteConfig.freeShippingThreshold.toLocaleString("en-EG")) : text}</p></section>)}
+        {guide.sections.map(([heading, text]) => <section key={heading} className="card p-5 sm:p-6"><h2 className="text-lg font-extrabold text-navy">{heading}</h2><p className="mt-2 leading-8 text-navy/80">{displayDimensions(guide.slug === "cairo-delivery" && heading === "التوصيل بيتحسب إزاي؟" ? text.replace("500", String(siteConfig.shippingFee)).replace("20,000", siteConfig.freeShippingThreshold.toLocaleString("en-EG")) : text)}</p></section>)}
       </div>
       {guide.groups?.map(([name, key]) => { const rows = items(key, guide); return rows.length > 0 && <section className="mt-10" key={key}>
-        <h2 className="mb-3 text-xl font-extrabold text-navy">{name}</h2>
+        <h2 className="mb-3 text-xl font-extrabold text-navy">{displayDimensions(name)}</h2>
         {guide.prices && <p className="mb-4 text-sm leading-7 text-navy/75">الأسعار من الكتالوج للاختيار الموضح، من غير الشحن.</p>}
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rows.map(({p, best, sizes, heights, href, type}) => <li key={p.id} className="card p-4">
           <Link href={href} className="flex items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
