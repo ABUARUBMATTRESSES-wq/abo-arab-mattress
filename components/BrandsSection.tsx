@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { LayoutGrid } from "lucide-react";
-import { brands, getConstructionClass, constructionClassLabels, constructionClassesList } from "@/lib/brands";
-import { products } from "@/lib/products";
+import { brands } from "@/lib/brands";
 
 // أبعاد الشعارات الأصلية (لتثبيت المساحة قبل التحميل)
 const logoSize: Record<string, { w: number; h: number }> = {
@@ -10,20 +9,17 @@ const logoSize: Record<string, { w: number; h: number }> = {
   "/brands/2-janssen.webp": { w: 240, h: 72 },
   "/brands/4-englander.webp": { w: 376, h: 196 },
   "/brands/5-wonderland.webp": { w: 376, h: 91 },
+  "/brands/6-sleep-high.webp": { w: 600, h: 208 },
 };
 
 export default function BrandsSection() {
-  const mattresses = products.filter((p) => p.category === "mattresses");
-  const types = constructionClassesList
-    .map((c) => ({ c, n: mattresses.filter((p) => getConstructionClass(p) === c).length }))
-    .filter((t) => t.n > 0);
   return (
     <section className="container-app py-14">
       <div className="mb-8 text-center">
         <h2 className="section-title">تسوق حسب الماركة</h2>
         <p className="mt-2 text-navy/60">اختار ماركتك المفضلة أو تصفح كل الماركات</p>
       </div>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {brands.map((brand) => (
           <Link
             key={brand.id}
@@ -54,23 +50,6 @@ export default function BrandsSection() {
           </span>
           <span className="font-extrabold text-navy">كل الماركات</span>
         </Link>
-      </div>
-      <div className="mt-12 text-center">
-        <h2 className="section-title">تسوق حسب نوع المرتبة</h2>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          {types.map(({ c, n }) => (
-            <Link
-              key={c}
-              href={`/shop?category=mattresses&construction=${c}`}
-              className="card px-5 py-3 text-sm font-extrabold text-navy transition hover:-translate-y-1 hover:border-gold"
-            >
-              {constructionClassLabels[c]} ({n})
-            </Link>
-          ))}
-          <Link href="/accessories" className="card px-5 py-3 text-sm font-extrabold text-navy transition hover:-translate-y-1 hover:border-gold">
-            الإكسسوارات
-          </Link>
-        </div>
       </div>
     </section>
   );
