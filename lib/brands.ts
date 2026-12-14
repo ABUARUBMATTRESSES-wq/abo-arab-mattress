@@ -5,7 +5,7 @@ import { Product, VariantPrice } from "./types";
 // الشعارات محفوظة محليًا في public/brands (مصدرها المواقع الرسمية)
 // ============================================================
 
-export type BrandId = "taki" | "forbed" | "janssen" | "englander" | "wonderland";
+export type BrandId = "taki" | "forbed" | "janssen" | "englander" | "wonderland" | "sleephigh";
 
 export interface Brand {
   id: BrandId;
@@ -44,6 +44,12 @@ export const brands: Brand[] = [
     name: "وندر لاند",
     logo: "/brands/5-wonderland.webp",
     keywords: ["وندر لاند", "وندرلاند"],
+  },
+  {
+    id: "sleephigh",
+    name: "سليب هاي",
+    logo: "/brands/6-sleep-high.webp",
+    keywords: ["سليب هاي", "سليبهاي"],
   },
 ];
 
