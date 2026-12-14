@@ -9,7 +9,7 @@ const logoSize: Record<string, { w: number; h: number }> = {
   "/brands/2-janssen.webp": { w: 240, h: 72 },
   "/brands/4-englander.webp": { w: 376, h: 196 },
   "/brands/5-wonderland.webp": { w: 376, h: 91 },
-  "/brands/6-sleep-high.webp": { w: 600, h: 208 },
+  "/brands/6-sleep-high.svg": { w: 600, h: 208 },
 };
 
 export default function BrandsSection() {
