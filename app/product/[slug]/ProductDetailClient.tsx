@@ -6,6 +6,7 @@ import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check } from "lu
 import { Product } from "@/lib/types";
 import { getVariant, formatPrice, computeDiscountPercent, products } from "@/lib/products";
 import { findCheaperAlternatives } from "@/lib/brands";
+import { sectionOf, sections } from "@/lib/taxonomy";
 import { buildWhatsappLink, siteConfig } from "@/lib/config";
 import { useCart } from "@/context/CartContext";
 import { trackEvent } from "@/lib/pixel";
@@ -63,6 +64,43 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
   const selectedSize = product.sizes.find((s) => s.id === sizeId);
   const selectedHeight = product.heights.find((h) => h.id === heightId);
+
+  // القسم اللي المنتج تابع له في المتجر (نفس قاعدة الفلترة) + سطر حقائق تحت الاسم
+  const sectionSlug = sectionOf(product);
+  const sectionName = sections.find((s) => s.slug === sectionSlug)?.name ?? null;
+  const brandName = product.specs.find((sp) => sp.label === "الماركة")?.value ?? null;
+  const factsLine = [
+    brandName,
+    product.springType,
+    product.heights.length ? `الارتفاعات: ${product.heights.map((h) => h.label).join(" / ")}` : null,
+    product.warrantyYears > 0 ? `ضمان ${product.warrantyYears} سنوات` : null,
+  ].filter(Boolean).join(" · ");
+
+  // اختيار العرض لوحده واختيار الطول لوحده، والاختيارات المتاحة بتتحسب من البيانات
+  const selectedWidth = selectedSize?.widthCm;
+  const selectedLength = selectedSize?.lengthCm;
+  const availableWidths = useMemo(
+    () => [...new Set(availableSizes.map((s) => s.widthCm ?? 0))].sort((a, b) => a - b),
+    [availableSizes]
+  );
+  const availableLengths = useMemo(
+    () =>
+      [...new Set(availableSizes.filter((s) => s.widthCm === selectedWidth).map((s) => s.lengthCm ?? 0))].sort(
+        (a, b) => a - b
+      ),
+    [availableSizes, selectedWidth]
+  );
+  const pickSize = (width?: number, length?: number) => {
+    const matches = (s: Product["sizes"][number]) =>
+      (width === undefined || s.widthCm === width) && (length === undefined || s.lengthCm === length);
+    const exact = product.sizes.find((s) => matches(s) && getVariant(product, s.id, heightId));
+    if (exact) return exact;
+    // مفيش سعر للتركيبة دي: نجيب أول طول متاح لنفس العرض (أو أول عرض متاح لنفس الطول)
+    return (
+      product.sizes.find((s) => (width !== undefined ? s.widthCm === width : s.lengthCm === length) && getVariant(product, s.id, heightId)) ??
+      product.sizes.find((s) => getVariant(product, s.id, heightId))
+    );
+  };
   const cheaperAlternatives = useMemo(
     () => findCheaperAlternatives(product, products, sizeId, heightId),
     [product, sizeId, heightId]
@@ -141,7 +179,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   return (
     <>
       <Header />
-      <main className="container-app py-10">
+      <main className="container-app pt-10 pb-28 md:pb-10">
         <div className="grid gap-10 lg:grid-cols-2">
           {/* معرض الصور */}
           <div className="min-w-0">
@@ -179,7 +217,15 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               )}
             </div>
             <h1 className="text-2xl font-extrabold text-navy sm:text-3xl">{product.name}</h1>
-            <p className="mt-2 text-navy/80">{product.shortDescription}</p>
+            {factsLine && <p className="mt-2 text-sm font-bold text-navy/70">{factsLine}</p>}
+            {sectionName && sectionSlug && (
+              <Link
+                href={`/shop?section=${sectionSlug}`}
+                className="mt-3 inline-flex items-center gap-1 rounded-full bg-navy/5 px-3 py-1 text-xs font-extrabold text-navy hover:bg-gold/20"
+              >
+                القسم: {sectionName}
+              </Link>
+            )}
 
             <div className="my-5 flex flex-wrap items-center gap-3">
               <PriceTag price={variant.price} originalPrice={variant.originalPrice} size="lg" />
@@ -188,28 +234,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               <p className="mb-5 -mt-3 text-sm font-bold text-emerald-600">
                 وفرت {formatPrice(variant.originalPrice - variant.price)} {siteConfig.currency} ({discountPercent}%)
               </p>
-            )}
-
-            {/* المقاس / الاختيار */}
-            {product.sizes.length > 1 && (
-            <div className="mb-5">
-              <p className="mb-2 text-sm font-extrabold text-navy">
-                {product.category === "mattresses" || product.category === "toppers" ? "المقاس (سم)" : "الاختيار"}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {availableSizes.map((s) => (
-                  <button
-                    key={s.id}
-                    onClick={() => setSizeId(s.id)}
-                    className={`rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                      sizeId === s.id ? "border-gold bg-gold-gradient text-navy shadow-gold" : "border-navy/15 text-navy/70"
-                    }`}
-                  >
-                    {s.label}
-                  </button>
-                ))}
-              </div>
-            </div>
             )}
 
             {/* الارتفاع */}
@@ -232,11 +256,68 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     }`}
                   >
                     {h.label}
+                    {getVariant(product, sizeId, h.id) && (
+                      <span className="mr-2 font-normal text-navy/60">
+                        {formatPrice(getVariant(product, sizeId, h.id)!.price)} {siteConfig.currency}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
             </div>
 
+            )}
+
+            {selectedSize && (
+              <p className="mb-3 text-sm font-bold text-gold-dark">
+                المقاس المختار: {selectedSize.widthCm} × {selectedSize.lengthCm} سم — {formatPrice(variant.price)} {siteConfig.currency}
+              </p>
+            )}
+
+            {/* العرض */}
+            {availableWidths.length > 1 && (
+            <div className="mb-5">
+              <p className="mb-2 text-sm font-extrabold text-navy">العرض (سم)</p>
+              <div className="flex flex-wrap gap-2">
+                {availableWidths.map((w) => (
+                  <button
+                    key={w}
+                    onClick={() => {
+                      const next = pickSize(w, selectedLength);
+                      if (next) setSizeId(next.id);
+                    }}
+                    className={`rounded-xl border px-4 py-2 text-sm font-bold transition ${
+                      selectedWidth === w ? "border-gold bg-gold-gradient text-navy shadow-gold" : "border-navy/15 text-navy/70"
+                    }`}
+                  >
+                    {w}
+                  </button>
+                ))}
+              </div>
+            </div>
+            )}
+
+            {/* الطول */}
+            {availableLengths.length > 1 && (
+            <div className="mb-5">
+              <p className="mb-2 text-sm font-extrabold text-navy">الطول (سم)</p>
+              <div className="flex flex-wrap gap-2">
+                {availableLengths.map((l) => (
+                  <button
+                    key={l}
+                    onClick={() => {
+                      const next = pickSize(selectedWidth, l);
+                      if (next) setSizeId(next.id);
+                    }}
+                    className={`rounded-xl border px-4 py-2 text-sm font-bold transition ${
+                      selectedLength === l ? "border-gold bg-gold-gradient text-navy shadow-gold" : "border-navy/15 text-navy/70"
+                    }`}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </div>
             )}
 
             {/* مقاسات خاصة */}
@@ -389,6 +470,14 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         <section className="mt-16 max-w-2xl">
           <h2 className="section-title mb-6">المواصفات التفصيلية</h2>
           <div className="card overflow-hidden">
+            {sectionName && sectionSlug && (
+              <div className="flex items-center justify-between bg-white p-4 text-sm">
+                <span className="font-bold text-navy/60">القسم</span>
+                <Link href={`/shop?section=${sectionSlug}`} className="font-extrabold text-navy hover:text-gold-dark">
+                  {sectionName}
+                </Link>
+              </div>
+            )}
             {product.specs.map((spec, i) => (
               <div
                 key={spec.label}
