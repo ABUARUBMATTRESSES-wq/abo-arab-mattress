@@ -7,6 +7,7 @@ export type SectionSlug =
   | "spring-pocket"
   | "medical"
   | "pocket-memory"
+  | "roll-mattresses"
   | "toppers"
   | "fiber-pillows"
   | "microfiber-pillows"
@@ -23,8 +24,9 @@ export const sections: Section[] = [
   { slug: "spring-pocket", name: "مراتب سوست منفصلة" },
   { slug: "medical", name: "مراتب طبي" },
   { slug: "pocket-memory", name: "مراتب سوست منفصلة بطبقة ميموري فوم (فندقية)" },
+  { slug: "roll-mattresses", name: "مراتب رول" },
   { slug: "toppers", name: "مراتب تطرية" },
-  { slug: "fiber-pillows", name: "مخدات فيبر" },
+  { slug: "fiber-pillows", name: "مخدات وخدادات فيبر" },
   { slug: "microfiber-pillows", name: "مخدات وخدادات ميكروفايبر بديل ريش النعام (فندقية)" },
   { slug: "memory-pillows", name: "مخدات وخدادات ميموري فوم (طبية)" },
   { slug: "protectors", name: "واقي مراتبة" },
@@ -41,6 +43,7 @@ export function sectionOf(p: Product): SectionSlug | null {
     const s = p.springType;
     if (s === "سوست متصلة" || s === "مراتب متصلة ألماني" || s === "مراتب متصلة (أمريكي)") return "spring-connected";
     if (s === "سوست منفصلة" || s === "مراتب منفصلة(بوكيت)") return memory ? "pocket-memory" : "spring-pocket";
+    if (s === "مراتب رول") return "roll-mattresses";
     return "medical";
   }
   if (p.category === "toppers") return "toppers";
