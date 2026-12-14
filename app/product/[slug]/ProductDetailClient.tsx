@@ -227,15 +227,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </Link>
             )}
 
-            <div className="my-5 flex flex-wrap items-center gap-3">
-              <PriceTag price={variant.price} originalPrice={variant.originalPrice} size="lg" />
-            </div>
-            {discountPercent > 0 && (
-              <p className="mb-5 -mt-3 text-sm font-bold text-emerald-600">
-                وفرت {formatPrice(variant.originalPrice - variant.price)} {siteConfig.currency} ({discountPercent}%)
-              </p>
-            )}
-
             {/* الارتفاع */}
             {product.heights.length > 1 && (
             <div className="mb-6">
@@ -266,12 +257,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </div>
             </div>
 
-            )}
-
-            {selectedSize && (
-              <p className="mb-3 text-sm font-bold text-gold-dark">
-                المقاس المختار: {selectedSize.widthCm} × {selectedSize.lengthCm} سم — {formatPrice(variant.price)} {siteConfig.currency}
-              </p>
             )}
 
             {/* العرض */}
@@ -319,6 +304,21 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </div>
             </div>
             )}
+
+            {/* السعر بيظهر بعد ما المقاس يتحدد */}
+            {selectedSize && (
+              <p className="mb-1 mt-5 text-sm font-bold text-navy/60">
+                المقاس المختار: {selectedSize.widthCm} × {selectedSize.lengthCm} سم
+              </p>
+            )}
+            <div className="mb-2 flex flex-wrap items-baseline gap-3">
+              <PriceTag price={variant.price} originalPrice={variant.originalPrice} size="lg" />
+              {discountPercent > 0 && (
+                <span className="text-sm font-bold text-emerald-600">
+                  وفرت {formatPrice(variant.originalPrice - variant.price)} {siteConfig.currency} ({discountPercent}%)
+                </span>
+              )}
+            </div>
 
             {/* مقاسات خاصة */}
             <p className="mb-6 rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm font-bold text-navy">
