@@ -5,18 +5,19 @@ import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
 import { products } from "@/lib/products";
 import { getProductBrand } from "@/lib/brands";
+import { sectionOf } from "@/lib/taxonomy";
 import { absUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "مراتب طبية",
-  description: "كل الموديلات اللي الكتالوج بيسجلها أو بيسميها «طبي» عند أبو عرب للمراتب في مدينة نصر: نوع السوست والارتفاعات والمقاسات المسجلة لكل موديل.",
+  description: "كل المراتب اللي بدون سوست عند أبو عرب للمراتب في مدينة نصر: نوع السوست والارتفاعات والمقاسات المسجلة لكل موديل.",
   alternates: { canonical: "/medical-mattresses" },
 };
 
+// الصفحة بتستخدم نفس قاعدة التصنيف بتاعة المتجر: قسم «مراتب طبي» = مرتبة بدون سوست.
+// كده الصفحة والفلتر بيعرضوا نفس المجموعة بدل قاعدتين مختلفتين.
 function isMedical(p: (typeof products)[number]) {
-  if (p.category !== "mattresses") return false;
-  const blob = [p.name, p.shortDescription, ...p.specs.map((s) => `${s.label} ${s.value}`)].join(" ");
-  return /طبي(?!ع)/.test(blob);
+  return sectionOf(p) === "medical";
 }
 
 export default function MedicalPage() {
@@ -48,7 +49,7 @@ export default function MedicalPage() {
         </nav>
         <h1 className="section-title mb-3">مراتب طبية</h1>
         <p className="mx-auto mb-8 max-w-3xl text-center leading-8 text-navy/70">
-          {items.length} موديل من {groups.length} ماركات، ودي الموديلات اللي الكتالوج بيسجلها أو بيسميها «طبي».
+          {items.length} موديل من {groups.length} ماركات، ودي كل المراتب اللي بدون سوست في الكتالوج (إسفنج مضغوط أو ريبوند).
           تحت كل موديل نوع السوست والارتفاعات والمقاسات زي ما هي مسجلة في الكتالوج بالظبط. الصفحة دي بتعرض بيانات الكتالوج، ومفيش فيها أي وعد طبي أو علاجي.
         </p>
         <div className="mb-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
