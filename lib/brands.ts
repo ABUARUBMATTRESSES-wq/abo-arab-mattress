@@ -48,7 +48,7 @@ export const brands: Brand[] = [
   {
     id: "sleephigh",
     name: "سليب هاي",
-    logo: "/brands/6-sleep-high.webp",
+    logo: "/brands/6-sleep-high.svg",
     keywords: ["سليب هاي", "سليبهاي"],
   },
 ];
