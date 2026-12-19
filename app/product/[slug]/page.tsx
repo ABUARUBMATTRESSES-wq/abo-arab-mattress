@@ -81,6 +81,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
             shippingDetails: {
               "@type": "OfferShippingDetails",
               shippingRate: { "@type": "MonetaryAmount", value: siteConfig.shippingFee, currency: "EGP" },
+              description: `الشحن ${siteConfig.shippingFee} ج.م للقاهرة والجيزة، ومجاني للطلبات من ${siteConfig.freeShippingThreshold} ج.م، و٣٠٠ ج.م لكل مرتبة في باقي المحافظات.`,
               shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG" },
               deliveryTime: {
                 "@type": "ShippingDeliveryTime",
