@@ -18,18 +18,23 @@ export default function AnnouncementBar() {
   const row = (copy: number) => (
     <ul className="flex shrink-0 items-center" aria-hidden={copy === 1 ? true : undefined}>
       {items.map((it, i) => (
-        <li key={`${copy}-${i}`} className="px-6">
-          <Link href={it.href} tabIndex={copy === 1 ? -1 : undefined} className="whitespace-nowrap hover:underline">
+        <li key={`${copy}-${i}`} className="flex items-center">
+          <Link
+            href={it.href}
+            tabIndex={copy === 1 ? -1 : undefined}
+            className="whitespace-nowrap px-4 text-[12px] font-bold text-navy/80 hover:text-navy sm:px-5 sm:text-[13px]"
+          >
             {it.text}
           </Link>
+          <span aria-hidden="true" className="h-1 w-1 shrink-0 rounded-full bg-gold" />
         </li>
       ))}
     </ul>
   );
   return (
-    <div className="announce bg-navy py-2 text-sm font-bold text-gold sm:text-base" role="region" aria-label="إعلانات المعرض">
-      <div dir="ltr" className="overflow-hidden">
-        <div dir="rtl" className="announce-track flex w-max">
+    <div className="announce border-b border-navy/10 bg-[#F6F1E6]" role="region" aria-label="إعلانات المعرض">
+      <div dir="ltr" className="announce-fade overflow-hidden">
+        <div dir="rtl" className="announce-track flex w-max items-center py-2">
           {row(0)}
           {row(1)}
         </div>

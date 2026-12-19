@@ -174,19 +174,20 @@ export default function ShopPageClient() {
   return (
     <>
       <Header />
-      <main className="container-app py-10">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <main className="container-app py-8 sm:py-10">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-navy/10 pb-5">
           <div>
-            <h1 className="section-title">المتجر</h1>
-            <p className="mt-1 text-sm text-navy/60">{filteredProducts.length} منتج</p>
+            <p className="section-kicker">كل المنتجات</p>
+            <h1 className="section-title mt-2">المتجر</h1>
+            <p className="mt-1 text-[13px] font-bold text-navy/55">{filteredProducts.length} منتج</p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-sm font-bold text-navy">
+          <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-2 text-[13px] font-bold text-navy/70">
             <span>ترتيب</span>
             <select
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as "default" | "asc" | "desc")}
-              className="rounded-xl border border-navy/15 bg-white px-3 py-2.5 text-sm font-bold text-navy"
+              className="rounded-full border border-navy/15 bg-white px-4 py-2.5 text-[13px] font-bold text-navy"
             >
               <option value="default">الترتيب الافتراضي</option>
               <option value="asc">السعر: الأرخص أولاً</option>
@@ -197,7 +198,7 @@ export default function ShopPageClient() {
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+        <div className="grid gap-6 lg:grid-cols-[250px_1fr] lg:gap-8">
           <ShopFilters filters={filters} onChange={setFilters} resultCount={filteredProducts.length} mobileExtra={compareButton} />
 
           <div>
@@ -209,7 +210,7 @@ export default function ShopPageClient() {
             {filteredProducts.length === 0 ? (
               <div className="card p-10 text-center text-navy/60">لا توجد منتجات مطابقة لهذه الفلاتر</div>
             ) : (
-              <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
                 {visibleProducts.map((p, i) => (
                   <ProductCard
                     key={p.id}

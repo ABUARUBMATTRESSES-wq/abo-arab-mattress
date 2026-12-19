@@ -189,7 +189,7 @@ function FilterChip({
     <button
       onClick={onClick}
       className={`rounded-full border px-3 py-1.5 text-xs font-bold transition ${
-        active ? "border-gold bg-gold-gradient text-navy shadow-gold" : "border-navy/15 text-navy/70 hover:border-navy/30"
+        active ? "border-navy bg-navy text-white" : "border-navy/15 text-navy/70 hover:border-navy/40"
       }`}
     >
       {children}

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check } from "lucide-react";
+import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler } from "lucide-react";
 import { Product } from "@/lib/types";
 import { getVariant, formatPrice, computeDiscountPercent, products } from "@/lib/products";
 import { findCheaperAlternatives } from "@/lib/brands";
@@ -49,6 +49,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   }, [product.id]);
   const [quantity, setQuantity] = useState(1);
   const [addedMessage, setAddedMessage] = useState(false);
+  // الشريط الثابت على الموبايل بيظهر بس بعد ما أزرار الشراء تطلع من الشاشة، عشان ميتغطاش عنوان المنتج أول ما الصفحة تفتح
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const [showSticky, setShowSticky] = useState(false);
   const { addItem } = useCart();
 
   const variant = useMemo(
@@ -132,6 +135,14 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product.id]);
 
+  useEffect(() => {
+    const el = ctaRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setShowSticky(entry.boundingClientRect.bottom <= 0), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   if (!variant || !selectedSize || !selectedHeight) return null;
 
   const discountPercent = computeDiscountPercent(variant.originalPrice, variant.price);
@@ -179,28 +190,30 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   return (
     <>
       <Header />
-      <main className="container-app pt-10 pb-28 md:pb-10">
-        <div className="grid gap-10 lg:grid-cols-2">
+      <main className="container-app pt-6 pb-28 md:pb-12">
+        <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
           {/* معرض الصور */}
-          <div className="min-w-0">
-            <div className="card relative mb-3 aspect-square overflow-hidden">
-              <img src={productImageAtWidth(product.images[activeImage], 960)} srcSet={productImageSrcSet(product.images[activeImage])} sizes="(min-width: 1024px) 560px, 100vw" decoding="async" fetchPriority="high" alt={product.name} className="h-full w-full object-cover" />
+          <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <div className="relative overflow-hidden rounded-2xl border border-navy/10 bg-white">
+              <div className="aspect-square">
+                <img src={productImageAtWidth(product.images[activeImage], 960)} srcSet={productImageSrcSet(product.images[activeImage])} sizes="(min-width: 1024px) 560px, 100vw" decoding="async" fetchPriority="high" alt={product.name} className="h-full w-full object-cover" />
+              </div>
               {product.imageNote && (
-                <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-navy/80 shadow">
+                <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-navy/80">
                   {product.imageNote}
                 </span>
               )}
             </div>
             {product.images.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto">
+              <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
                 {product.images.map((img, i) => (
                   <button
                     type="button"
                     aria-label={`صورة ${i + 1} لمنتج ${product.name}`}
                     key={img}
                     onClick={() => setActiveImage(i)}
-                    className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${
-                      activeImage === i ? "border-gold" : "border-transparent"
+                    className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border transition ${
+                      activeImage === i ? "border-gold" : "border-navy/10 hover:border-navy/30"
                     }`}
                   >
                     <img src={productImageAtWidth(img, 160)} loading="lazy" decoding="async" alt="" className="h-full w-full object-cover" />
@@ -211,147 +224,142 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </div>
 
           {/* تفاصيل المنتج */}
-          <div>
+          <div className="min-w-0">
             <div className="mb-2 flex items-center gap-2">
-              {product.isNew && <span className="badge-navy">جديد</span>}
+              {product.isNew && <span className="badge-gold">جديد</span>}
               {product.reviewsCount > 0 && (
-                <span className="flex items-center gap-1 text-sm text-navy/60">
-                  <Star size={16} className="fill-gold text-gold" />
+                <span className="flex items-center gap-1 text-[13px] text-navy/60">
+                  <Star size={15} className="fill-gold text-gold" />
                   <span className="font-bold text-navy">{product.rating}</span> ({product.reviewsCount} تقييم)
                 </span>
               )}
             </div>
-            <h1 className="text-2xl font-extrabold text-navy sm:text-3xl">{product.name}</h1>
-            {factsLine && <p className="mt-2 text-sm font-bold text-navy/70">{factsLine}</p>}
+            <h1 className="text-[24px] font-extrabold leading-snug text-navy sm:text-[30px]">{product.name}</h1>
+            {factsLine && <p className="mt-2 text-[13px] font-bold leading-6 text-navy/60">{factsLine}</p>}
             {sectionName && sectionSlug && (
               <Link
                 href={`/shop?section=${sectionSlug}`}
-                className="mt-3 inline-flex items-center gap-1 rounded-full bg-navy/5 px-3 py-1 text-xs font-extrabold text-navy hover:bg-gold/20"
+                className="mt-3 inline-flex items-center gap-1 rounded-full bg-navy/[0.05] px-3 py-1 text-[12px] font-extrabold text-navy transition hover:bg-gold/20"
               >
                 القسم: {sectionName}
               </Link>
             )}
 
-            {/* الارتفاع */}
-            {product.heights.length > 1 && (
-            <div className="mb-6">
-              <p className="mb-2 text-sm font-extrabold text-navy">الارتفاع</p>
-              <div className="flex flex-wrap gap-2">
-                {product.heights.map((h) => (
-                  <button
-                    key={h.id}
-                    onClick={() => {
-                      setHeightId(h.id);
-                      if (!getVariant(product, sizeId, h.id)) {
-                        const available = product.variantPrices.find((v) => v.heightId === h.id);
-                        if (available) setSizeId(available.sizeId);
-                      }
-                    }}
-                    className={`rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                      heightId === h.id ? "border-gold bg-gold-gradient text-navy shadow-gold" : "border-navy/15 text-navy/70"
-                    }`}
-                  >
-                    {h.label}
-                    {getVariant(product, sizeId, h.id) && (
-                      <span className="mr-2 font-normal text-navy/60">
-                        {formatPrice(getVariant(product, sizeId, h.id)!.price)} {siteConfig.currency}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <div className="mt-5 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+              {/* الارتفاع */}
+              {product.heights.length > 1 && (
+                <div className="flex items-start gap-3 border-b border-navy/[0.07] px-4 py-3">
+                  <p className="w-20 shrink-0 pt-3 text-[13px] font-extrabold text-navy">الارتفاع</p>
+                  <div className="grid flex-1 grid-cols-4 gap-2 sm:grid-cols-6">
+                    {product.heights.map((h) => (
+                      <button
+                        key={h.id}
+                        onClick={() => {
+                          setHeightId(h.id);
+                          if (!getVariant(product, sizeId, h.id)) {
+                            const available = product.variantPrices.find((v) => v.heightId === h.id);
+                            if (available) setSizeId(available.sizeId);
+                          }
+                        }}
+                        className={`size-chip !min-w-0 ${heightId === h.id ? "size-chip-active" : ""}`}
+                      >
+                        {h.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-            )}
+              {/* العرض */}
+              {availableWidths.length > 1 && (
+                <div className="flex items-start gap-3 border-b border-navy/[0.07] px-4 py-3">
+                  <p className="w-20 shrink-0 pt-3 text-[13px] font-extrabold text-navy">العرض</p>
+                  <div className="grid flex-1 grid-cols-4 gap-2 sm:grid-cols-6">
+                    {availableWidths.map((w) => (
+                      <button
+                        key={w}
+                        onClick={() => {
+                          const next = pickSize(w, selectedLength);
+                          if (next) setSizeId(next.id);
+                        }}
+                        className={`size-chip !min-w-0 ${selectedWidth === w ? "size-chip-active" : ""}`}
+                      >
+                        {w}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-            {/* العرض */}
-            {availableWidths.length > 1 && (
-            <div className="mb-5">
-              <p className="mb-2 text-sm font-extrabold text-navy">العرض (سم)</p>
-              <div className="flex flex-wrap gap-2">
-                {availableWidths.map((w) => (
-                  <button
-                    key={w}
-                    onClick={() => {
-                      const next = pickSize(w, selectedLength);
-                      if (next) setSizeId(next.id);
-                    }}
-                    className={`rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                      selectedWidth === w ? "border-gold bg-gold-gradient text-navy shadow-gold" : "border-navy/15 text-navy/70"
-                    }`}
-                  >
-                    {w}
-                  </button>
-                ))}
-              </div>
+              {/* الطول */}
+              {availableLengths.length > 1 && (
+                <div className="flex items-start gap-3 px-4 py-3">
+                  <p className="w-20 shrink-0 pt-3 text-[13px] font-extrabold text-navy">الطول</p>
+                  <div className="grid flex-1 grid-cols-4 gap-2 sm:grid-cols-6">
+                    {availableLengths.map((l) => (
+                      <button
+                        key={l}
+                        onClick={() => {
+                          const next = pickSize(selectedWidth, l);
+                          if (next) setSizeId(next.id);
+                        }}
+                        className={`size-chip !min-w-0 ${selectedLength === l ? "size-chip-active" : ""}`}
+                      >
+                        {l}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-            )}
-
-            {/* الطول */}
-            {availableLengths.length > 1 && (
-            <div className="mb-5">
-              <p className="mb-2 text-sm font-extrabold text-navy">الطول (سم)</p>
-              <div className="flex flex-wrap gap-2">
-                {availableLengths.map((l) => (
-                  <button
-                    key={l}
-                    onClick={() => {
-                      const next = pickSize(selectedWidth, l);
-                      if (next) setSizeId(next.id);
-                    }}
-                    className={`rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                      selectedLength === l ? "border-gold bg-gold-gradient text-navy shadow-gold" : "border-navy/15 text-navy/70"
-                    }`}
-                  >
-                    {l}
-                  </button>
-                ))}
-              </div>
-            </div>
-            )}
 
             {/* السعر بيظهر بعد ما المقاس يتحدد */}
-            {selectedSize && (
-              <p className="mb-1 mt-5 text-sm font-bold text-navy/60">
-                المقاس المختار: {selectedSize.widthCm} × {selectedSize.lengthCm} سم
-              </p>
-            )}
-            <div className="mb-2 flex flex-wrap items-baseline gap-3">
-              <PriceTag price={variant.price} originalPrice={variant.originalPrice} size="lg" />
+            <div className="mt-5 border-t border-navy/10 pt-5">
+              {selectedSize && (
+                <p className="mb-1 text-[13px] font-bold text-navy/55">
+                  المقاس المختار: {selectedSize.widthCm} × {selectedSize.lengthCm} سم
+                </p>
+              )}
+              <div className="flex flex-wrap items-baseline gap-3">
+                <PriceTag price={variant.price} originalPrice={variant.originalPrice} size="lg" />
+              </div>
               {discountPercent > 0 && (
-                <span className="text-sm font-bold text-emerald-600">
+                <p className="mt-1.5 text-[13px] font-bold text-emerald-700">
                   وفرت {formatPrice(variant.originalPrice - variant.price)} {siteConfig.currency} ({discountPercent}%)
-                </span>
+                </p>
               )}
             </div>
 
             {/* مقاسات خاصة */}
-            <p className="mb-6 rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm font-bold text-navy">
+            <p className="mt-4 flex items-start gap-2 text-[13px] font-bold leading-6 text-navy/60">
+              <Ruler size={16} className="mt-1 shrink-0 text-gold-dark" aria-hidden="true" />
               بنفّذ مقاسات خاصة حسب الطلب، تواصل معانا لمعرفة التفاصيل
             </p>
 
             {/* الكمية */}
-            <div className="mb-6 flex items-center gap-3">
-              <p className="text-sm font-extrabold text-navy">الكمية</p>
-              <div className="flex items-center overflow-hidden rounded-xl border border-navy/15">
+            <div className="mt-5 flex items-center gap-3">
+              <p className="text-[13px] font-extrabold text-navy">الكمية</p>
+              <div className="flex items-center overflow-hidden rounded-full border border-navy/15">
                 <button
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="px-4 py-2 font-bold text-navy hover:bg-navy/5"
+                  aria-label="تقليل الكمية"
+                  className="flex h-11 w-11 items-center justify-center font-bold text-navy transition hover:bg-navy/5"
                 >
                   −
                 </button>
                 <span className="w-10 text-center font-bold text-navy">{quantity}</span>
                 <button
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="px-4 py-2 font-bold text-navy hover:bg-navy/5"
+                  aria-label="زيادة الكمية"
+                  className="flex h-11 w-11 items-center justify-center font-bold text-navy transition hover:bg-navy/5"
                 >
                   +
                 </button>
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <button onClick={handleAddToCart} className="btn-primary w-full sm:w-auto">
+            <div ref={ctaRef} className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+              <button onClick={handleAddToCart} className="btn-primary w-full sm:flex-1">
                 <ShoppingCart size={20} /> أضف إلى السلة
               </button>
               <a
@@ -359,21 +367,21 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 target="_blank"
                 rel="noreferrer"
                 onClick={handleWhatsappClick}
-                className="btn-whatsapp w-full sm:w-auto"
+                className="btn-whatsapp w-full sm:flex-1"
               >
                 <MessageCircle size={20} /> طلب سريع عبر واتساب
               </a>
             </div>
 
             {/* شريط ثابت على الموبايل: السعر الإجمالي وزر الإضافة للسلة (نفس الدالة والتتبع الموجودين) */}
-            <div className="fixed inset-x-0 bottom-14 z-40 flex items-center justify-between gap-3 border-t border-navy/10 bg-white px-4 py-2 shadow-luxury md:hidden">
+            <div className={`fixed inset-x-0 bottom-14 z-40 flex items-center justify-between gap-3 border-t border-navy/10 bg-white px-4 py-2 transition-transform md:hidden ${showSticky ? "translate-y-0" : "pointer-events-none translate-y-full"}`}>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-navy/60">الإجمالي</p>
                 <p className="truncate text-lg font-extrabold text-navy">
                   {formatPrice(variant.price * quantity)} {siteConfig.currency}
                 </p>
               </div>
-              <button onClick={handleAddToCart} className="btn-primary !py-2.5 whitespace-nowrap">
+              <button onClick={handleAddToCart} className="btn-primary !min-h-[44px] whitespace-nowrap !px-5">
                 <ShoppingCart size={18} /> أضف إلى السلة
               </button>
             </div>
@@ -384,14 +392,14 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </p>
             )}
 
-            <div className="mt-6 grid grid-cols-2 gap-3 text-xs font-bold text-navy/70">
+            <div className="mt-5 grid grid-cols-2 gap-2 text-[12px] font-bold text-navy/70">
               {product.warrantyYears > 0 && (
-                <div className="flex items-center gap-2 rounded-xl bg-navy/5 p-3">
-                  <ShieldCheck size={18} className="text-gold-dark" /> ضمان {product.warrantyYears} سنوات
+                <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
+                  <ShieldCheck size={16} className="shrink-0 text-gold-dark" /> ضمان {product.warrantyYears} سنوات
                 </div>
               )}
-              <div className="flex items-center gap-2 rounded-xl bg-navy/5 p-3">
-                <Truck size={18} className="text-gold-dark" /> توصيل لكل المحافظات
+              <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
+                <Truck size={16} className="shrink-0 text-gold-dark" /> توصيل لكل المحافظات
               </div>
             </div>
           </div>
@@ -429,14 +437,14 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {cheaperAlternatives.map((alt) => (
                 <div key={alt.product.id} className="card flex flex-col overflow-hidden">
-                  <Link href={`/product/${alt.product.slug}?size=${sizeId}&height=${heightId}`} className="relative block aspect-square overflow-hidden bg-navy/5">
+                  <Link href={`/product/${alt.product.slug}?size=${sizeId}&height=${heightId}`} className="relative block aspect-[4/3] overflow-hidden bg-white">
                     <img
                       src={productImageAtWidth(alt.product.images[0], 640)}
                       srcSet={productImageSrcSet(alt.product.images[0])}
                       sizes="(min-width: 1024px) 360px, 50vw"
                       decoding="async"
                       alt={alt.product.name}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover object-bottom"
                       loading="lazy"
                     />
                   </Link>

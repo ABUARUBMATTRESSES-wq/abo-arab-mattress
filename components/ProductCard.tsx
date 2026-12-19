@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Star, Scale, Sparkles } from "lucide-react";
+import { Star, Scale } from "lucide-react";
 import { Product } from "@/lib/types";
 import { getDefaultVariant } from "@/lib/catalog-helpers";
 import { getCardSummary } from "@/lib/card-summary";
@@ -26,8 +26,8 @@ export default function ProductCard({
   const cardSummary = getCardSummary(product);
 
   return (
-    <div className="card group relative flex flex-col overflow-hidden transition hover:-translate-y-1 hover:border-gold">
-      <Link href={`/product/${product.slug}`} className="relative block aspect-square overflow-hidden bg-navy/5">
+    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white transition hover:border-gold">
+      <Link href={`/product/${product.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-white">
         <img
           src={productImageAtWidth(product.images[0], 640)}
           srcSet={productImageSrcSet(product.images[0])}
@@ -35,21 +35,8 @@ export default function ProductCard({
           alt={product.name}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover object-bottom transition duration-500 group-hover:scale-[1.03]"
         />
-        <div className="absolute top-3 right-3 flex flex-col gap-2">
-          {product.isNew && <span className="badge-navy">جديد</span>}
-          {defaultVariant && defaultVariant.originalPrice > defaultVariant.price && (
-            <span className="badge-gold">
-              <Sparkles size={12} /> خصم {Math.round(((defaultVariant.originalPrice - defaultVariant.price) / defaultVariant.originalPrice) * 100)}%
-            </span>
-          )}
-        </div>
-        {product.imageNote && (
-          <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-navy/80 shadow">
-            {product.imageNote}
-          </span>
-        )}
         {compareMode && (
           <button
             type="button"
@@ -57,8 +44,8 @@ export default function ProductCard({
               e.preventDefault();
               onToggleCompare?.(product.id);
             }}
-            className={`absolute top-3 left-3 flex h-9 w-9 items-center justify-center rounded-full shadow-luxury transition ${
-              isComparing ? "bg-gold-gradient text-navy" : "bg-white text-navy/60"
+            className={`absolute top-2.5 left-2.5 flex h-9 w-9 items-center justify-center rounded-full border transition ${
+              isComparing ? "border-navy bg-navy text-white" : "border-navy/10 bg-white/95 text-navy/60"
             }`}
             aria-label="إضافة للمقارنة"
           >
@@ -67,26 +54,28 @@ export default function ProductCard({
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
+      <div className="flex flex-1 flex-col gap-1.5 border-t border-navy/[0.07] p-3.5 sm:p-4">
+        {product.isNew && <span className="text-[11px] font-extrabold text-gold-dark">جديد</span>}
         <Link href={`/product/${product.slug}`}>
-          <h2 className="text-[15px] font-extrabold text-navy line-clamp-2 leading-6 sm:text-base">{product.name}</h2>
+          <h2 className="line-clamp-2 text-[14px] font-extrabold leading-6 text-navy sm:text-[15px]">{product.name}</h2>
         </Link>
         {cardSummary && cardSummary !== product.name && (
-          <p className="line-clamp-2 text-xs text-navy/60 sm:text-sm">{cardSummary}</p>
+          <p className="line-clamp-2 text-[12px] leading-5 text-navy/60 sm:text-[13px]">{cardSummary}</p>
         )}
         {product.reviewsCount > 0 && (
-          <div className="mt-1 flex items-center gap-1 text-xs text-navy/60">
-            <Star size={14} className="fill-gold text-gold" />
+          <div className="flex items-center gap-1 text-[11px] text-navy/60">
+            <Star size={13} className="fill-gold text-gold" />
             <span className="font-bold text-navy">{product.rating}</span>
             <span>({product.reviewsCount} تقييم)</span>
           </div>
         )}
-        {defaultVariant && (
-          <div className="mt-auto pt-3">
-            <PriceTag price={defaultVariant.price} originalPrice={defaultVariant.originalPrice} />
-          </div>
-        )}
-        <Link href={`/product/${product.slug}`} className="btn-primary mt-3 w-full !py-2.5 !px-2 text-sm whitespace-nowrap">
+        <div className="mt-auto pt-2.5">
+          {defaultVariant && <PriceTag price={defaultVariant.price} originalPrice={defaultVariant.originalPrice} />}
+        </div>
+        <Link
+          href={`/product/${product.slug}`}
+          className="mt-2.5 flex min-h-[40px] w-full items-center justify-center rounded-full border border-navy/15 text-[13px] font-bold text-navy transition group-hover:border-navy group-hover:bg-navy group-hover:text-white"
+        >
           عرض التفاصيل
         </Link>
       </div>

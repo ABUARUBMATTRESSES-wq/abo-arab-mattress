@@ -13,18 +13,18 @@ export default function PriceTag({
   const hasDiscount = originalPrice > price;
   const discountPercent = computeDiscountPercent(originalPrice, price);
 
-  const priceClass = size === "lg" ? "text-3xl" : size === "md" ? "text-xl" : "text-base";
-  const originalClass = size === "lg" ? "text-base" : "text-sm";
+  const priceClass = size === "lg" ? "text-[34px] leading-none" : size === "md" ? "text-[19px] leading-none" : "text-base";
+  const originalClass = size === "lg" ? "text-base" : "text-[13px]";
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className={`font-extrabold text-navy ${priceClass}`}>
-        {formatPrice(price)} <span className="text-sm font-bold text-navy/60">{siteConfig.currency}</span>
+    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+      <span className={`whitespace-nowrap font-extrabold text-navy ${priceClass}`}>
+        {formatPrice(price)} <span className="text-xs font-bold text-navy/50">{siteConfig.currency}</span>
       </span>
       {hasDiscount && (
         <>
-          <span className={`text-navy/40 line-through ${originalClass}`}>{formatPrice(originalPrice)}</span>
-          <span className="badge-gold">خصم {discountPercent}%</span>
+          <span className={`whitespace-nowrap font-semibold text-navy/35 line-through ${originalClass}`}>{formatPrice(originalPrice)}</span>
+          <span className="whitespace-nowrap text-[11px] font-extrabold text-gold-dark">خصم {discountPercent}%</span>
         </>
       )}
     </div>

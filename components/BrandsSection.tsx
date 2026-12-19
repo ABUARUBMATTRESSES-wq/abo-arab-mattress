@@ -14,42 +14,45 @@ const logoSize: Record<string, { w: number; h: number }> = {
 
 export default function BrandsSection() {
   return (
-    <section className="container-app py-14">
-      <div className="mb-8 text-center">
-        <h2 className="section-title">تسوق حسب الماركة</h2>
-        <p className="mt-2 text-navy/60">اختار ماركتك المفضلة أو تصفح كل الماركات</p>
-      </div>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-        {brands.map((brand) => (
+    <section className="border-y border-navy/10 bg-white py-14 sm:py-16">
+      <div className="container-app">
+        <div className="mb-8">
+          <p className="section-kicker">الماركات</p>
+          <h2 className="section-title mt-2">تسوق حسب الماركة</h2>
+          <p className="section-sub">اختار ماركتك المفضلة أو تصفح كل الماركات</p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+          {brands.map((brand) => (
+            <Link
+              key={brand.id}
+              href={`/brand/${brand.id}`}
+              className="group flex flex-col items-center gap-3 rounded-2xl border border-navy/10 bg-white px-4 py-6 text-center transition hover:border-gold"
+            >
+              <span className="flex h-14 w-full items-center justify-center">
+                <img
+                  src={brand.logo}
+                  alt={`شعار ${brand.name}`}
+                  width={logoSize[brand.logo]?.w}
+                  height={logoSize[brand.logo]?.h}
+                  className="max-h-12 w-auto max-w-full object-contain"
+                  loading="lazy"
+                />
+              </span>
+              <span className="text-sm font-extrabold text-navy">{brand.name}</span>
+            </Link>
+          ))}
           <Link
-            key={brand.id}
-            href={`/brand/${brand.id}`}
-            className="card group flex flex-col items-center gap-4 p-5 text-center transition hover:-translate-y-1 hover:border-gold"
+            href="/shop"
+            className="group flex flex-col items-center gap-3 rounded-2xl border border-navy/10 bg-white px-4 py-6 text-center transition hover:border-gold"
           >
-            <span className="flex h-20 w-full items-center justify-center">
-              <img
-                src={brand.logo}
-                alt={`شعار ${brand.name}`}
-                width={logoSize[brand.logo]?.w}
-                height={logoSize[brand.logo]?.h}
-                className="max-h-16 w-auto max-w-full object-contain transition group-hover:scale-105"
-                loading="lazy"
-              />
+            <span className="flex h-14 w-full items-center justify-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F6F1E6] text-gold-dark">
+                <LayoutGrid size={22} />
+              </span>
             </span>
-            <span className="font-extrabold text-navy">{brand.name}</span>
+            <span className="text-sm font-extrabold text-navy">كل الماركات</span>
           </Link>
-        ))}
-        <Link
-          href="/shop"
-          className="card group flex flex-col items-center gap-4 p-5 text-center transition hover:-translate-y-1 hover:border-gold"
-        >
-          <span className="flex h-20 w-full items-center justify-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-royal-gradient text-gold transition group-hover:scale-110">
-              <LayoutGrid size={28} />
-            </span>
-          </span>
-          <span className="font-extrabold text-navy">كل الماركات</span>
-        </Link>
+        </div>
       </div>
     </section>
   );
