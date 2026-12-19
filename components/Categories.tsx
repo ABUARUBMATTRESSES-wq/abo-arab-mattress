@@ -18,11 +18,21 @@ const cardImages: Record<string, string> = {
   "/img/branded/465-waterproof-cotton-mattress-protector-1.webp": "/img/cards/cat-465-waterproof-cotton-mattress-protector-1.webp",
 };
 
+// صور مقاطع (cutaway) بتوضح البناء من جوه — بتاخد الأولوية على صورة المنتج في كارت القسم
+const sectionImages: Record<string, string> = {
+  "spring-connected": "/img/cards/section-spring-connected.webp",
+  "spring-pocket": "/img/cards/section-spring-pocket.webp",
+  "pocket-memory": "/img/cards/section-pocket-memory.webp",
+  "medical": "/img/cards/section-medical.webp",
+};
+
 export default function Categories() {
   const cards = sections.map((s) => {
     const items = products.filter((p) => sectionOf(p) === s.slug);
     const withImage = items.find((p) => p.images && p.images.length);
-    return { ...s, count: items.length, image: withImage ? withImage.images[0] : null };
+    const productImage = withImage ? withImage.images[0] : null;
+    const image = sectionImages[s.slug] ?? (productImage ? cardImages[productImage] ?? productImage : null);
+    return { ...s, count: items.length, image };
   });
   return (
     <section className="container-app py-14">
@@ -40,15 +50,11 @@ export default function Categories() {
             <span className="block aspect-[4/3] overflow-hidden bg-navy/5">
               {cat.image ? (
                 <img
-                  src={cardImages[cat.image] ?? cat.image}
-                  srcSet={
-                    cardImages[cat.image]
-                      ? `${cardImages[cat.image].replace(".webp", "-400.webp")} 400w, ${cardImages[cat.image]} 800w`
-                      : undefined
-                  }
+                  src={cat.image}
+                  srcSet={`${cat.image.replace(".webp", "-400.webp")} 400w, ${cat.image} 800w`}
                   sizes="(min-width: 1024px) 380px, 50vw"
                   alt={cat.name}
-                  className="h-full w-full object-cover transition group-hover:scale-105"
+                  className={`h-full w-full ${sectionImages[cat.slug] ? "object-contain" : "object-cover"} transition group-hover:scale-105`}
                   loading="lazy"
                 />
               ) : null}

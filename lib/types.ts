@@ -51,6 +51,7 @@ export interface Product {
   description: string;
   readableDescription?: { intro: string; points: string[] };
   images: string[]; // روابط الصور (placeholders)
+  imageNote?: string; // ملاحظة تظهر على الصورة (مثال: صورة توضيحية للنوع)
   springType?: SpringType; // يملأ فقط عندما يكون موثقاً في الكتالوج
   firmness?: Firmness;
   warrantyYears: number;

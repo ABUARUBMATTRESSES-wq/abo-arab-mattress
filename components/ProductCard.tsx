@@ -45,6 +45,11 @@ export default function ProductCard({
             </span>
           )}
         </div>
+        {product.imageNote && (
+          <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-navy/80 shadow">
+            {product.imageNote}
+          </span>
+        )}
         {compareMode && (
           <button
             type="button"

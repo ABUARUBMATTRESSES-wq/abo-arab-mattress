@@ -183,8 +183,13 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         <div className="grid gap-10 lg:grid-cols-2">
           {/* معرض الصور */}
           <div className="min-w-0">
-            <div className="card mb-3 aspect-square overflow-hidden">
+            <div className="card relative mb-3 aspect-square overflow-hidden">
               <img src={productImageAtWidth(product.images[activeImage], 960)} srcSet={productImageSrcSet(product.images[activeImage])} sizes="(min-width: 1024px) 560px, 100vw" decoding="async" fetchPriority="high" alt={product.name} className="h-full w-full object-cover" />
+              {product.imageNote && (
+                <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-navy/80 shadow">
+                  {product.imageNote}
+                </span>
+              )}
             </div>
             {product.images.length > 1 && (
               <div className="flex gap-2 overflow-x-auto">
