@@ -195,7 +195,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           {/* معرض الصور */}
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <div className="relative overflow-hidden rounded-2xl border border-navy/10 bg-white">
-              <div className="aspect-square">
+              <div className="aspect-[4/3]">
                 <img src={productImageAtWidth(product.images[activeImage], 960)} srcSet={productImageSrcSet(product.images[activeImage])} sizes="(min-width: 1024px) 560px, 100vw" decoding="async" fetchPriority="high" alt={product.name} className="h-full w-full object-cover" />
               </div>
               {product.imageNote && (
@@ -212,7 +212,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     aria-label={`صورة ${i + 1} لمنتج ${product.name}`}
                     key={img}
                     onClick={() => setActiveImage(i)}
-                    className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border transition ${
+                    className={`aspect-[4/3] w-20 shrink-0 overflow-hidden rounded-xl border transition ${
                       activeImage === i ? "border-gold" : "border-navy/10 hover:border-navy/30"
                     }`}
                   >

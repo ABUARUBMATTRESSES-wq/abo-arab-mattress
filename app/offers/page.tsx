@@ -62,7 +62,7 @@ function ProductTile({ item }: { item: Item }) {
   const band = raw ? { scale: 1 / (raw[1] - raw[0]), originY: ((raw[0] + raw[1]) / 2) * 100 } : undefined;
   return (
     <div className="flex flex-col overflow-hidden rounded-xl border border-navy/10 bg-white">
-      <Link href={href} className="relative block aspect-square overflow-hidden bg-navy/5">
+      <Link href={href} className="relative block aspect-[4/3] overflow-hidden bg-white">
         <img
           src={productImageAtWidth(item.image, 400)}
           srcSet={productImageSrcSet(item.image)}
