@@ -196,7 +196,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <div className="relative overflow-hidden rounded-2xl border border-navy/10 bg-white">
               <div className="aspect-[4/3]">
-                <img src={productImageAtWidth(product.images[activeImage], 960)} srcSet={productImageSrcSet(product.images[activeImage])} sizes="(min-width: 1024px) 560px, 100vw" decoding="async" fetchPriority="high" alt={product.name} className="h-full w-full object-cover" />
+                <img src={productImageAtWidth(product.images[activeImage], 960)} srcSet={productImageSrcSet(product.images[activeImage])} sizes="(min-width: 1024px) 560px, 100vw" decoding="async" fetchPriority="high" alt={product.name} className="h-full w-full object-contain" />
               </div>
               {product.imageNote && (
                 <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-navy/80">
