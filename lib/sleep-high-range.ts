@@ -183,9 +183,8 @@ export function sleepHighProduct(
     shortDescription: `مرتبة سليب هاي بارتفاع ${m.heightCm} سم، ${m.springType}، بعروض من 90 إلى 200 سم وأطوال 190 و195 و200 سم.`,
     description: `مرتبة سليب هاي ${m.name.replace("مرتبة سليب هاي ", "")}، ارتفاع ${m.heightCm} سم، ${m.springType}.${
       m.note === "ميموري فوم" ? " وبها طبقة ميموري فوم." : ""
-    } متاحة بعروض من 90 إلى 200 سم وبأطوال 190 و195 و200 سم، بضمان 10 سنوات.`,
+    } الطبقات الداخلية من الإسفنج بتختلف حسب الارتفاع: كل ما الارتفاع يزيد تزيد طبقات الإسفنج جوه المرتبة. متاحة بعروض من 90 إلى 200 سم وبأطوال 190 و195 و200 سم، بضمان 10 سنوات.`,
     images,
-    imageNote: m.group === "pocket" ? "صورة توضيحية للنوع" : undefined,
     springType: m.springType,
     warrantyYears: 10,
     sizes: SIZES,
@@ -211,12 +210,12 @@ export function sleepHighProduct(
 }
 
 // الصور: رسمة القطع الرسمية للنوع (من كتالوج سليب هاي) مؤقتاً — مفيش صورة موديل مخترعة.
-const POCKET_IMAGE = "/img/products/sh-pocket-cutaway.webp";
-// صور السوست المتصلة الحقيقية اللي صاحب المتجر بعتها (8 صور، نفس التصميم لكل الموديلات).
+// صور صاحب المتجر الحقيقية لكل نوع: الثمان صور بتتكرر على كل موديل في نفس النوع.
+const POCKET_IMAGES = Array.from({ length: 8 }, (_, i) => `/img/products/pocket/pocket-${i + 1}.webp`);
 const CONNECTED_IMAGES = Array.from({ length: 8 }, (_, i) => `/img/products/connected/connected-${i + 1}.webp`);
 
 export const sleepHighRangeProducts: Product[] = sleepHighRange.map((m) => {
-  const product = sleepHighProduct(m, m.group === "pocket" ? [POCKET_IMAGE] : CONNECTED_IMAGES);
+  const product = sleepHighProduct(m, m.group === "pocket" ? POCKET_IMAGES : CONNECTED_IMAGES);
   if (m.slug === "sleephigh-ivy-comfort") product.isNew = true;
   return product;
 });
