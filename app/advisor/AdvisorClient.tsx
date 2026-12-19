@@ -8,6 +8,7 @@ import { getVariant } from "@/lib/catalog-helpers";
 import { buildWhatsappLink } from "@/lib/config";
 import CompareTable from "@/components/CompareTable";
 import type { Product } from "@/lib/types";
+import { versionedImage } from "@/lib/product-images";
 
 const mattresses = products.filter((p) => p.category === "mattresses");
 const widths = Array.from(new Set(mattresses.flatMap((p) => p.sizes.map((s) => s.widthCm ?? 0)).filter(Boolean))).sort((a, b) => a - b);
@@ -101,7 +102,7 @@ export default function AdvisorClient() {
               return (
                 <li key={p.id} className="card flex flex-col p-4">
                   <div className="flex gap-3">
-                    <img src={p.images[0]} alt={p.name} loading="lazy" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
+                    <img src={versionedImage(p.images[0])} alt={p.name} loading="lazy" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
                     <div className="min-w-0">
                       <Link href={`/product/${p.slug}?size=${sizeId}`} className="font-extrabold text-navy hover:text-gold-dark">{p.name}</Link>
                       <p className="mt-1 text-xs text-navy/70">{[brand, p.springType].filter(Boolean).join(" · ")}</p>

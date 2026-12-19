@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Product } from "@/lib/types";
 import { getDefaultVariant, getVariant } from "@/lib/catalog-helpers";
 import PriceTag from "./PriceTag";
+import { versionedImage } from "@/lib/product-images";
 
 export default function CompareTable({ items, sizeId: forcedSizeId }: { items: Product[]; sizeId?: string }) {
   // Sizes that every compared product really offers, so the same-size comparison never invents a price.
@@ -75,7 +76,7 @@ export default function CompareTable({ items, sizeId: forcedSizeId }: { items: P
             {items.map((p) => (
               <th key={p.id} className="p-4 text-right">
                 <div className="flex flex-col items-start gap-2">
-                  <img src={p.images[0]} alt={p.name} className="h-16 w-16 rounded-lg object-cover" />
+                  <img src={versionedImage(p.images[0])} alt={p.name} className="h-16 w-16 rounded-lg object-cover" />
                   <span className="font-extrabold">{p.name}</span>
                 </div>
               </th>

@@ -14,6 +14,7 @@ import { CATALOG_IDS } from "@/lib/catalog-ids";
 import { saveLead } from "@/lib/leads";
 import { CustomerInfo } from "@/lib/types";
 import { calculateShipping, isCairoOrGiza } from "@/lib/shipping";
+import { versionedImage } from "@/lib/product-images";
 
 const TURNSTILE_SITE_KEY = "0x4AAAAAAGNxoLS_4jeZj30N";
 
@@ -322,7 +323,7 @@ export default function CartPage() {
                     key={`${item.productId}-${item.sizeLabel}-${item.heightLabel}`}
                     className="card flex gap-4 p-4"
                   >
-                    <img src={item.image} alt={item.productName} className="h-24 w-24 shrink-0 rounded-xl object-cover" />
+                    <img src={versionedImage(item.image)} alt={item.productName} className="h-24 w-24 shrink-0 rounded-xl object-cover" />
                     <div className="flex flex-1 flex-col">
                       <div className="flex items-start justify-between gap-2">
                         <Link href={`/product/${item.slug}`} className="font-extrabold text-navy hover:text-gold-dark">

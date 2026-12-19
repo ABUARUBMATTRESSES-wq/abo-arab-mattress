@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { products } from "@/lib/products";
 import { sections, sectionOf } from "@/lib/taxonomy";
+import { versionedImage } from "@/lib/product-images";
 
 // صور كروت الأقسام: مقصوصة على مساحة الصورة فقط (من غير شريط العنوان المطبوع على صورة المنتج)
 // بمقاس 4:3 بالظبط زي الكارت، فمفيش أي قص للكلام. مع نسخة 400 بكسل للأجهزة الصغيرة.
@@ -57,8 +58,8 @@ export default function Categories() {
             <span className="block aspect-[4/3] overflow-hidden bg-white">
               {cat.image ? (
                 <img
-                  src={cat.image}
-                  srcSet={`${cat.image.replace(".webp", "-400.webp")} 400w, ${cat.image} 800w`}
+                  src={versionedImage(cat.image)}
+                  srcSet={`${versionedImage(cat.image.replace(".webp", "-400.webp"))} 400w, ${versionedImage(cat.image)} 800w`}
                   sizes="(min-width: 1024px) 380px, 50vw"
                   alt={cat.name}
                   className={`h-full w-full ${sectionImages[cat.slug] ? "object-contain" : "object-cover"} transition duration-500 group-hover:scale-[1.03]`}

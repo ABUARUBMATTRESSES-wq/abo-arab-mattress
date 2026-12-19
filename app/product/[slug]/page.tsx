@@ -3,6 +3,7 @@ import { getProductBySlug, products } from "@/lib/products";
 import { getProductBrand } from "@/lib/brands";
 import { getCardSummary } from "@/lib/card-summary";
 import { absUrl, productMetaDescription, type Crumb } from "@/lib/seo";
+import { versionedImage } from "@/lib/product-images";
 import ProductDetailClient from "./ProductDetailClient";
 
 export function generateStaticParams() {
@@ -31,7 +32,7 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
   const product = getProductBySlug(params.slug);
   if (!product) return {};
   const description = metaDescription(product);
-  const image = product.images[0] ? absUrl(product.images[0]) : undefined;
+  const image = product.images[0] ? absUrl(versionedImage(product.images[0])) : undefined;
   return {
     title: product.name,
     description,
@@ -63,7 +64,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
           "@type": "Product",
           name: product.name,
           description: product.shortDescription,
-          image: product.images.slice(0, 3).map((src) => absUrl(src)),
+          image: product.images.slice(0, 3).map((src) => absUrl(versionedImage(src))),
           sku: product.id,
           ...(brand ? { brand: { "@type": "Brand", name: brand.name } } : {}),
           url: productUrl,

@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import { guides, type Guide } from "@/lib/mattress-guides";
 import { formatPrice, products } from "@/lib/products";
 import { breadcrumbJsonLd } from "@/lib/seo";
+import { versionedImage } from "@/lib/product-images";
 import { siteConfig } from "@/lib/config";
 import type { Product } from "@/lib/types";
 
@@ -77,7 +78,7 @@ export default function MattressGuide({params}: {params: {topic: string}}) {
         {guide.prices && <p className="mb-4 text-sm leading-7 text-navy/75">الأسعار من الكتالوج للاختيار الموضح، من غير الشحن.</p>}
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{rows.map(({p, best, sizes, heights, href, type}) => <li key={p.id} className="card p-4">
           <Link href={href} className="flex items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
-            {p.images[0] && <img src={p.images[0]} alt="" width={72} height={72} loading="lazy" className="h-[72px] w-[72px] shrink-0 rounded-lg bg-navy/5 object-contain" />}
+            {p.images[0] && <img src={versionedImage(p.images[0])} alt="" width={72} height={72} loading="lazy" className="h-[72px] w-[72px] shrink-0 rounded-lg bg-navy/5 object-contain" />}
             <span className={`${linkClass} leading-7`}>{p.name}</span>
           </Link>
           <p className="mt-3 text-sm leading-7 text-navy/80">{type && <span className="block">{type}</span>}{sizes.length > 0 && <span className="block">{guide.prices ? "المقاس" : "أمثلة مقاسات"}: {sizes.map((s) => <bdi key={s} className="me-2" dir="ltr">{s}</bdi>)} سم</span>}{heights.length > 0 && <span className="block">الارتفاع: {heights.join("، ")}</span>}</p>
