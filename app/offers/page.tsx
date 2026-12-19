@@ -7,7 +7,6 @@ import { formatPrice } from "@/lib/catalog-helpers";
 import { isPromoActive, promoCategoryFor } from "@/lib/promotions";
 import { siteConfig } from "@/lib/config";
 import { productImageAtWidth, productImageSrcSet } from "@/lib/product-images";
-import { photoBandFor } from "@/lib/image-crop";
 
 export const metadata: Metadata = {
   title: `عروض الشتاء | ${siteConfig.brandNameAr}`,
@@ -57,12 +56,9 @@ function buildSection(category: string): Item[] {
 
 function ProductTile({ item }: { item: Item }) {
   const href = `/product/${item.slug}`;
-  // الصور فيها شريط الاسم فوق وشريط اللوجو تحت، فبنعرض صورة المنتج بس
-  const raw = photoBandFor(item.image);
-  const band = raw ? { scale: 1 / (raw[1] - raw[0]), originY: ((raw[0] + raw[1]) / 2) * 100 } : undefined;
   return (
     <div className="flex flex-col overflow-hidden rounded-xl border border-navy/10 bg-white">
-      <Link href={href} className="relative block aspect-square overflow-hidden bg-navy/5">
+      <Link href={href} className="relative block aspect-[4/3] overflow-hidden bg-white">
         <img
           src={productImageAtWidth(item.image, 400)}
           srcSet={productImageSrcSet(item.image)}
@@ -71,7 +67,6 @@ function ProductTile({ item }: { item: Item }) {
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover"
-          style={band ? { transform: `scale(${band.scale})`, transformOrigin: `50% ${band.originY}%` } : undefined}
         />
       </Link>
       <div className="flex flex-1 flex-col gap-1 p-3">

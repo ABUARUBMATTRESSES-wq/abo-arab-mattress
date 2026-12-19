@@ -183,7 +183,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         <div className="grid gap-10 lg:grid-cols-2">
           {/* معرض الصور */}
           <div className="min-w-0">
-            <div className="card relative mb-3 aspect-square overflow-hidden">
+            <div className="card relative mb-3 aspect-[4/3] overflow-hidden bg-white">
               <img src={productImageAtWidth(product.images[activeImage], 960)} srcSet={productImageSrcSet(product.images[activeImage])} sizes="(min-width: 1024px) 560px, 100vw" decoding="async" fetchPriority="high" alt={product.name} className="h-full w-full object-cover" />
               {product.imageNote && (
                 <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-navy/80 shadow">
@@ -429,7 +429,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {cheaperAlternatives.map((alt) => (
                 <div key={alt.product.id} className="card flex flex-col overflow-hidden">
-                  <Link href={`/product/${alt.product.slug}?size=${sizeId}&height=${heightId}`} className="relative block aspect-square overflow-hidden bg-navy/5">
+                  <Link href={`/product/${alt.product.slug}?size=${sizeId}&height=${heightId}`} className="relative block aspect-[4/3] overflow-hidden bg-white">
                     <img
                       src={productImageAtWidth(alt.product.images[0], 640)}
                       srcSet={productImageSrcSet(alt.product.images[0])}
