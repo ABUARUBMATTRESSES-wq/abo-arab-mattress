@@ -997,7 +997,7 @@ export const readableDescriptions: Record<string, { intro: string; points: strin
   "elite": {
     "intro": "السوست: بوكيت منفصلة.",
     "points": [
-      "الارتفاع: 29 سم.",
+      "الارتفاع: 30 سم.",
       "طبقة ميموري فوم بسُمك 4 سم.",
       "3 طبقات قطن طبيعي.",
       "القماش: معالج ويسمح بمرور الهواء.",
