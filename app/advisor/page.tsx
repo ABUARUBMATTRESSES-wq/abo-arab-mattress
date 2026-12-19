@@ -15,7 +15,7 @@ export default function AdvisorPage() {
     <>
       <Header />
       <main className="container-app py-10">
-        <Suspense fallback={<p className="py-10 text-center text-navy/60">جاري التحميل...</p>}>
+        <Suspense fallback={<p className="py-10 text-center text-navy/70">جاري التحميل...</p>}>
           <AdvisorClient />
         </Suspense>
       </main>

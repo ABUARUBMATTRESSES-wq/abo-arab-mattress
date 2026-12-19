@@ -43,8 +43,11 @@ const HIDDEN_PRODUCT_IDS = new Set<string>(["pillow-soft", "pillow-medical-super
 export const allProducts: Product[] = [...catalogProducts, ...sleepHighPricedProducts, ...sleepHighRangeProducts, ...dromRangeProducts];
 export const products: Product[] = allProducts.filter((p) => !HIDDEN_PRODUCT_IDS.has(p.id)).map(applyPromo);
 
+// نفس السعر في الكارت وصفحة العروض وصفحة المنتج والسلة: الخصم بيتحسب هنا كمان.
+// applyPromo بيشتغل من السعر الأصلي، فتطبيقه مرتين مش بيضاعف الخصم.
 export function getProductBySlug(slug: string): Product | undefined {
-  return allProducts.find((p) => p.slug === slug);
+  const found = allProducts.find((p) => p.slug === slug);
+  return found ? applyPromo(found) : undefined;
 }
 
 export function getProductsByCategory(category: CategorySlug): Product[] {
@@ -65,13 +68,31 @@ export const firmnessList: Firmness[] = [];
 // الارتفاعات والمقاسات للفلاتر: مراتب وطبقات التطرية فقط (اختيارات الإكسسوارات لا تصلح فلاتر عامة)
 const filterProducts = products.filter((p) => p.category === "mattresses" || p.category === "toppers");
 
-export const allHeightsList = Array.from(
-  new Map(filterProducts.flatMap((p) => p.heights).map((h) => [h.id, h])).values()
-);
+// الارتفاعات للفلتر: نسخة واحدة لكل ارتفاع بالسنتيمتر، مرتبة من الأصغر للأكبر.
+// (المنتجات بترقّم الارتفاع بأكواد مختلفة، فالتجميع بالسنتيمتر نفسه مش بالكود.)
+export const allHeightsList: HeightOption[] = Array.from(
+  new Map(
+    filterProducts
+      .flatMap((p) => p.heights)
+      .filter((h) => h.cm > 0)
+      .map((h) => [h.cm, { id: `h${h.cm}`, label: `${h.cm} سم`, cm: h.cm, priceModifier: 0 } as HeightOption] as const)
+  ).values()
+).sort((a, b) => a.cm - b.cm);
 
-export const allSizesList = Array.from(
-  new Map(filterProducts.flatMap((p) => p.sizes).map((s) => [s.id, s])).values()
-);
+// المقاسات للفلتر: نسخة واحدة لكل مقاس (عرض × طول)، مرتبة بالعرض ثم الطول.
+export const allSizesList: SizeOption[] = Array.from(
+  new Map(
+    filterProducts
+      .flatMap((p) => p.sizes)
+      .map(
+        (s) =>
+          [
+            `${s.widthCm}x${s.lengthCm}`,
+            { id: `${s.widthCm}x${s.lengthCm}`, label: `${s.widthCm} × ${s.lengthCm}`, widthCm: s.widthCm, lengthCm: s.lengthCm } as SizeOption,
+          ] as const
+      )
+  ).values()
+).sort((a, b) => (a.widthCm ?? 0) - (b.widthCm ?? 0) || (a.lengthCm ?? 0) - (b.lengthCm ?? 0));
 
 // لا توجد تقييمات معروضة حالياً — لا نعرض آراء غير حقيقية
 // وصف مختصر تلقائي للمنتجات اللي وصفها كان مجرد اسمها — من حقائق الكتالوج نفسه (ماركة/نوع/ضمان) بدون أي مواصفات جديدة

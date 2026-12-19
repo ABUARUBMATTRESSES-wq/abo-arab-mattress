@@ -19,11 +19,11 @@ export default function PriceTag({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className={`font-extrabold text-navy ${priceClass}`}>
-        {formatPrice(price)} <span className="text-sm font-bold text-navy/60">{siteConfig.currency}</span>
+        {formatPrice(price)} <span className="text-sm font-bold text-navy/70">{siteConfig.currency}</span>
       </span>
       {hasDiscount && (
         <>
-          <span className={`text-navy/40 line-through ${originalClass}`}>{formatPrice(originalPrice)}</span>
+          <span className={`text-navy/70 line-through decoration-navy/50 ${originalClass}`}>{formatPrice(originalPrice)}</span>
           <span className="badge-gold">خصم {discountPercent}%</span>
         </>
       )}

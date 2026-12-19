@@ -53,7 +53,7 @@ export default function CompareBar({
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={onClear} className="text-xs font-bold text-navy/50 hover:text-navy">
+          <button onClick={onClear} className="text-xs font-bold text-navy/70 hover:text-navy">
             مسح الكل
           </button>
           <Link

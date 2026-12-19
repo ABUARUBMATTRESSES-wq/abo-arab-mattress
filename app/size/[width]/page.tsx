@@ -86,7 +86,7 @@ export default function SizePage({ params }: { params: { width: string } }) {
       <main className="container-app py-10">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }} />
-        <nav className="mb-6 text-sm text-navy/60" aria-label="مسار التنقل">
+        <nav className="mb-6 text-sm text-navy/70" aria-label="مسار التنقل">
           <Link href="/" className="hover:underline">الرئيسية</Link>
           <span className="mx-2">/</span>
           <Link href="/shop" className="hover:underline">المتجر</Link>
@@ -111,7 +111,7 @@ export default function SizePage({ params }: { params: { width: string } }) {
             ))}
           </div>
         </section>
-        <p className="text-center text-sm text-navy/60">
+        <p className="text-center text-sm text-navy/70">
           محتاج تعرف تقيس سريرك؟ <Link href="/size-guide" className="font-bold text-[#85691a] underline underline-offset-4">دليل المقاسات</Link>
           {" "}— أو شوف <Link href="/shop" className="font-bold text-[#85691a] underline underline-offset-4">كل المراتب</Link>.
         </p>

@@ -18,7 +18,7 @@ export default function BrandsSection() {
     <section className="container-app py-14">
       <div className="mb-8 text-center">
         <h2 className="section-title">تسوق حسب الماركة</h2>
-        <p className="mt-2 text-navy/60">اختار ماركتك المفضلة أو تصفح كل الماركات</p>
+        <p className="mt-2 text-navy/70">اختار ماركتك المفضلة أو تصفح كل الماركات</p>
       </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {brands.map((brand) => (
@@ -39,7 +39,7 @@ export default function BrandsSection() {
             </span>
             <span className="flex flex-col items-center gap-1">
               <span className="font-extrabold text-navy">{brand.name}</span>
-              {brand.note && <span className="text-xs text-navy/60">{brand.note}</span>}
+              {brand.note && <span className="text-xs text-navy/70">{brand.note}</span>}
             </span>
           </Link>
         ))}

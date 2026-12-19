@@ -215,7 +215,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             <div className="mb-2 flex items-center gap-2">
               {product.isNew && <span className="badge-navy">جديد</span>}
               {product.reviewsCount > 0 && (
-                <span className="flex items-center gap-1 text-sm text-navy/60">
+                <span className="flex items-center gap-1 text-sm text-navy/70">
                   <Star size={16} className="fill-gold text-gold" />
                   <span className="font-bold text-navy">{product.rating}</span> ({product.reviewsCount} تقييم)
                 </span>
@@ -253,7 +253,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                   >
                     {h.label}
                     {getVariant(product, sizeId, h.id) && (
-                      <span className="mr-2 font-normal text-navy/60">
+                      <span className="mr-2 font-normal text-navy/70">
                         {formatPrice(getVariant(product, sizeId, h.id)!.price)} {siteConfig.currency}
                       </span>
                     )}
@@ -312,7 +312,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
             {/* السعر بيظهر بعد ما المقاس يتحدد */}
             {selectedSize && (
-              <p className="mb-1 mt-5 text-sm font-bold text-navy/60">
+              <p className="mb-1 mt-5 text-sm font-bold text-navy/70">
                 المقاس المختار: {selectedSize.widthCm} × {selectedSize.lengthCm} سم
               </p>
             )}
@@ -368,7 +368,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             {/* شريط ثابت على الموبايل: السعر الإجمالي وزر الإضافة للسلة (نفس الدالة والتتبع الموجودين) */}
             <div className="fixed inset-x-0 bottom-14 z-40 flex items-center justify-between gap-3 border-t border-navy/10 bg-white px-4 py-2 shadow-luxury md:hidden">
               <div className="min-w-0">
-                <p className="text-xs font-bold text-navy/60">الإجمالي</p>
+                <p className="text-xs font-bold text-navy/70">الإجمالي</p>
                 <p className="truncate text-lg font-extrabold text-navy">
                   {formatPrice(variant.price * quantity)} {siteConfig.currency}
                 </p>
@@ -406,7 +406,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 <div key={bundle.id} className="card flex gap-4 p-5">
                   <div>
                     <p className="font-extrabold text-navy">{bundle.title}</p>
-                    <ul className="mt-1 space-y-0.5 text-xs text-navy/60">
+                    <ul className="mt-1 space-y-0.5 text-xs text-navy/70">
                       {bundle.includes.map((item) => (
                         <li key={item}>• {item}</li>
                       ))}
@@ -423,7 +423,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         {cheaperAlternatives.length > 0 && (
           <section className="mt-16">
             <h2 className="section-title mb-2">بدائل مشابهة بسعر أقل</h2>
-            <p className="mb-6 text-sm text-navy/60">
+            <p className="mb-6 text-sm text-navy/70">
               بدائل متوفرة بنفس المقاس والارتفاع بسعر أقل، مع توضيح الاختلافات بينها وبين هذا المنتج.
             </p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -447,14 +447,14 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     {alt.isWonderlandMatch && (
                       <span className="badge-gold self-start">نفس المواصفات من وندر لاند</span>
                     )}
-                    <p className="text-xs text-navy/60">
+                    <p className="text-xs text-navy/70">
                       متوفر بنفس الاختيار: {alt.sizeLabel} / {alt.heightLabel}
                     </p>
                     <p className="text-sm">
                       <span className="font-extrabold text-navy">{formatPrice(alt.variant.price)} ج.م</span>{" "}
-                      <span className="text-xs text-navy/50">سعر {alt.product.name}</span>
+                      <span className="text-xs text-navy/70">سعر {alt.product.name}</span>
                     </p>
-                    <p className="text-xs leading-5 text-navy/60">
+                    <p className="text-xs leading-5 text-navy/70">
                       سعر {alt.product.name} هو {formatPrice(alt.variant.price)} ج.م، مقابل{" "}
                       {formatPrice(alt.currentPrice)} ج.م لـ {product.name} (المنتج اللي بتشوفه) لنفس المقاس
                       والارتفاع {alt.sizeLabel} / {alt.heightLabel} — توفير{" "}
@@ -483,7 +483,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           <div className="card overflow-hidden">
             {sectionName && sectionSlug && (
               <div className="flex items-center justify-between bg-white p-4 text-sm">
-                <span className="font-bold text-navy/60">القسم</span>
+                <span className="font-bold text-navy/70">القسم</span>
                 <Link href={`/shop?section=${sectionSlug}`} className="font-extrabold text-navy hover:text-gold-dark">
                   {sectionName}
                 </Link>
@@ -494,7 +494,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 key={spec.label}
                 className={`flex items-center justify-between p-4 text-sm ${i % 2 === 0 ? "bg-white" : "bg-paper"}`}
               >
-                <span className="font-bold text-navy/60">{spec.label}</span>
+                <span className="font-bold text-navy/70">{spec.label}</span>
                 <span className="font-extrabold text-navy">{spec.value}</span>
               </div>
             ))}

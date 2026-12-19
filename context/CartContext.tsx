@@ -25,7 +25,7 @@ interface CartContextValue {
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 // The previous key may contain demo products with obsolete prices.
-const STORAGE_KEY = "abo_arab_cart_core_20261122";
+const STORAGE_KEY = "abo_arab_cart_core_20261219";
 const DISCOUNT_STORAGE_KEY = "abo_arab_discount";
 
 function itemKey(productId: string, sizeLabel: string, heightLabel: string) {

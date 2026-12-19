@@ -7,7 +7,7 @@ export default function Testimonials() {
     <section className="container-app py-16">
       <div className="mb-8 text-center">
         <h2 className="section-title">آراء عملائنا</h2>
-        <p className="mt-2 text-navy/60">تجارب حقيقية من عملاء وثقوا في أبو عرب</p>
+        <p className="mt-2 text-navy/70">تجارب حقيقية من عملاء وثقوا في أبو عرب</p>
       </div>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {testimonials.map((t) => (
@@ -17,7 +17,7 @@ export default function Testimonials() {
             <div className="mt-auto flex items-center justify-between pt-2">
               <div>
                 <p className="text-sm font-extrabold text-navy">{t.name}</p>
-                <p className="text-xs text-navy/50">{t.location}</p>
+                <p className="text-xs text-navy/70">{t.location}</p>
               </div>
               <div className="flex gap-0.5">
                 {Array.from({ length: t.rating }).map((_, i) => (

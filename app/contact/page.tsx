@@ -13,7 +13,7 @@ export default function ContactPage() {
       <main className="container-app py-14">
         <div className="mb-10 text-center">
           <h1 className="section-title">تواصل معنا</h1>
-          <p className="mt-2 text-navy/60">تواصل معنا للاستفسار عن المنتجات والطلبات.</p>
+          <p className="mt-2 text-navy/70">تواصل معنا للاستفسار عن المنتجات والطلبات.</p>
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -27,7 +27,7 @@ export default function ContactPage() {
               <MessageCircle size={26} />
             </span>
             <p className="font-extrabold text-navy">تواصل معنا عبر واتساب</p>
-            <p className="text-sm text-navy/60">للاستفسارات والطلبات</p>
+            <p className="text-sm text-navy/70">للاستفسارات والطلبات</p>
           </a>
 
           <div className="card flex flex-col items-center gap-3 p-6 text-center">
@@ -35,7 +35,7 @@ export default function ContactPage() {
               <Phone size={26} />
             </span>
             <p className="font-extrabold text-navy">اتصل بنا</p>
-            <p className="text-sm text-navy/60">
+            <p className="text-sm text-navy/70">
               <a href={`tel:${siteConfig.phoneDisplay}`} dir="ltr" className="block hover:text-[#85691a] hover:underline">{siteConfig.phoneDisplay}</a>
               <a href={`tel:${siteConfig.phonePersonal}`} dir="ltr" className="block hover:text-[#85691a] hover:underline">{siteConfig.phonePersonal}</a>
             </p>
@@ -46,8 +46,8 @@ export default function ContactPage() {
               <MapPin size={26} />
             </span>
             <p className="font-extrabold text-navy">موقعنا</p>
-            <p className="text-sm text-navy/60">{siteConfig.address}</p>
-            <p className="text-sm text-navy/60">المعرض مفتوح يوميًا من ١٢ ظهرًا حتى ١٠ مساءً</p>
+            <p className="text-sm text-navy/70">{siteConfig.address}</p>
+            <p className="text-sm text-navy/70">المعرض مفتوح يوميًا من ١٢ ظهرًا حتى ١٠ مساءً</p>
             <span className="text-sm font-bold text-[#85691a] underline underline-offset-4">الوصول للمعرض</span>
           </a>
         </div>

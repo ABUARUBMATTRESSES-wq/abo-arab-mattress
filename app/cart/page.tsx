@@ -216,17 +216,17 @@ export default function CartPage() {
               <ShoppingBag size={28} />
             </div>
             <h1 className="section-title mb-3">تم تسجيل طلبك</h1>
-            <p className="mb-3 text-navy/60">
+            <p className="mb-3 text-navy/70">
               طلبك اتسجّل ومستني تأكيد المعرض. مفيش أي دفع تم على الموقع.
             </p>
-            <p className="mb-6 text-navy/60">
+            <p className="mb-6 text-navy/70">
               فتحنا لك واتساب بتفاصيل الطلب. اضغط إرسال هناك عشان رسالتك توصلنا ونكمّل تأكيد الطلب. لو ما بعتّش الرسالة، الطلب يفضل مسجّل في الموقع، لكن رسالة واتساب مش هتوصلنا. وسلتك محفوظة وتقدر ترجعلها.
             </p>
             {trackingCode && (
               <div className="mb-6 rounded-xl border border-navy/15 bg-navy/5 p-4 text-right">
                 <p className="mb-1 font-extrabold text-navy">كود تتبع طلبك</p>
                 <p className="select-all break-all font-mono text-sm text-navy" dir="ltr">{trackingCode}</p>
-                <p className="mt-2 text-xs text-navy/60">
+                <p className="mt-2 text-xs text-navy/70">
                   احتفظ بالكود ده — تقدر تتابع بيه حالة طلبك في أي وقت من{" "}
                   <Link href="/track" className="font-bold underline">صفحة تتبع الطلب</Link>.
                 </p>
@@ -260,8 +260,8 @@ export default function CartPage() {
 
         {items.length === 0 ? (
           <div className="card flex flex-col items-center gap-4 p-14 text-center">
-            <ShoppingBag size={48} className="text-navy/20" />
-            <p className="text-navy/60">سلتك فارغة حالياً</p>
+            <ShoppingBag size={48} className="text-navy/70" />
+            <p className="text-navy/70">سلتك فارغة حالياً</p>
             <Link href="/shop" className="btn-primary">
               تصفح المنتجات
             </Link>
@@ -305,16 +305,16 @@ export default function CartPage() {
                         </Link>
                         <button
                           onClick={() => removeItem(item.productId, item.sizeLabel, item.heightLabel)}
-                          className="-m-3 inline-flex h-11 w-11 items-center justify-center text-navy/40 hover:text-red-500"
+                          className="-m-3 inline-flex h-11 w-11 items-center justify-center text-navy/70 hover:text-red-500"
                           aria-label="حذف"
                         >
                           <Trash2 size={18} />
                         </button>
                       </div>
-                      <p className="text-xs text-navy/50">
+                      <p className="text-xs text-navy/70">
                         المقاس: {item.sizeLabel} — الارتفاع: {item.heightLabel}
                       </p>
-                      <div className="mt-auto flex items-center justify-between pt-3">
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-3">
                         <div className="flex items-center overflow-hidden rounded-lg border border-navy/15">
                           <button
                             onClick={() =>
@@ -336,12 +336,12 @@ export default function CartPage() {
                             <Plus size={14} />
                           </button>
                         </div>
-                        <div className="text-right">
-                          <p className="font-extrabold text-navy">
+                        <div className="shrink-0 text-right">
+                          <p className="whitespace-nowrap font-extrabold text-navy">
                             {formatPrice(item.unitPrice * item.quantity)} {siteConfig.currency}
                           </p>
                           {item.originalUnitPrice > item.unitPrice && (
-                            <p className="text-xs text-navy/40 line-through">
+                            <p className="whitespace-nowrap text-xs text-navy/70 line-through decoration-navy/50">
                               {formatPrice(item.originalUnitPrice * item.quantity)} {siteConfig.currency}
                             </p>
                           )}
@@ -357,8 +357,8 @@ export default function CartPage() {
             <div className="h-fit space-y-5">
               <div className="card space-y-2 p-5 text-sm">
                 <div className="flex justify-between text-navy/70">
-                  <span>الإجمالي الفرعي</span>
-                  <span>{formatPrice(originalSubtotal)} {siteConfig.currency}</span>
+                  <span>{totalSavings > 0 ? "الإجمالي قبل الخصم" : "الإجمالي الفرعي"}</span>
+                  <span>{formatPrice(totalSavings > 0 ? originalSubtotal : subtotal)} {siteConfig.currency}</span>
                 </div>
                 {totalSavings > 0 && (
                   <div className="flex justify-between font-bold text-emerald-600">
@@ -402,7 +402,7 @@ export default function CartPage() {
                   type="tel"
                   className="w-full rounded-xl border border-navy/15 px-3 py-2.5 text-sm outline-none focus:border-gold"
                 />
-                <p id="phone-help" role={showPhoneError ? "alert" : undefined} className={`text-xs leading-6 ${showPhoneError ? "text-red-600" : "text-navy/50"}`}>
+                <p id="phone-help" role={showPhoneError ? "alert" : undefined} className={`text-xs leading-6 ${showPhoneError ? "text-red-600" : "text-navy/70"}`}>
                   {showPhoneError ? "رقم الهاتف غير صالح. اكتب رقمًا مصريًا صحيحًا أو رقمًا دوليًا يبدأ بـ + أو 00." : "مثال: 01012345678 أو +201012345678. الأرقام العربية مقبولة."}
                 </p>
                 <label htmlFor="customer-governorate" className="sr-only">المحافظة</label>
@@ -444,7 +444,7 @@ export default function CartPage() {
                 <MessageCircle size={20} /> {saving ? "جاري تسجيل الطلب..." : "إتمام الطلب عبر واتساب"}
               </button>
               {orderError && <p role="alert" className="text-center text-xs font-bold leading-6 text-red-600">{orderError}</p>}
-              {!canSubmit && <p className="text-center text-xs text-navy/50">من فضلك أكمل بيانات التوصيل الأساسية</p>}
+              {!canSubmit && <p className="text-center text-xs text-navy/70">من فضلك أكمل بيانات التوصيل الأساسية</p>}
             </div>
           </div>
         )}

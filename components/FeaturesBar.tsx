@@ -33,7 +33,7 @@ export default function FeaturesBar() {
                     {f.desc}
                   </Link>
                 ) : (
-                  <p className="text-xs text-navy/60">{f.desc}</p>
+                  <p className="text-xs text-navy/70">{f.desc}</p>
                 ))}
             </div>
           </div>

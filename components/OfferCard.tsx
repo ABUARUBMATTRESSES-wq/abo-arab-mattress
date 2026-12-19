@@ -43,25 +43,22 @@ export default function OfferCard() {
   const maxRate = Math.max(...promoCategories.map((c) => c.rate));
 
   return (
-    <div className="container-app pt-3">
-      <div className="flex items-start gap-3 rounded-2xl border border-gold/50 bg-navy p-4 text-white">
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-extrabold text-gold sm:text-base">عروض الشتاء</p>
-          <p className="mt-1 text-xs leading-6 text-white/80 sm:text-sm">
-            لحد {maxRate.toLocaleString("ar-EG")}٪ على مراتب ومخدات مختارة من أبو عرب.
-          </p>
-          <Link
-            href="/offers"
-            className="mt-2 inline-flex items-center rounded-full bg-gold px-4 py-1.5 text-xs font-extrabold text-navy transition hover:bg-gold/90 sm:text-sm"
-          >
-            شوف العروض
-          </Link>
-        </div>
+    <div className="container-app pt-2">
+      <div className="flex items-center gap-2 rounded-xl border border-gold/50 bg-navy px-3 py-1.5 text-white sm:gap-3 sm:px-4">
+        <p className="min-w-0 flex-1 text-xs font-bold leading-5 sm:text-sm">
+          <span className="font-extrabold text-gold">عروض الشتاء:</span> لحد {maxRate.toLocaleString("ar-EG")}٪ على مراتب ومخدات مختارة.
+        </p>
+        <Link
+          href="/offers"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-gold px-3.5 text-xs font-extrabold text-navy transition hover:bg-gold/90 sm:text-sm"
+        >
+          شوف العروض
+        </Link>
         <button
           type="button"
           onClick={dismiss}
           aria-label="إغلاق كارت العروض"
-          className="shrink-0 rounded-full p-1.5 text-white/70 transition hover:bg-white/10 hover:text-white"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
         >
           <X size={18} aria-hidden="true" />
         </button>

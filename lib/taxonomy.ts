@@ -29,7 +29,7 @@ export const sections: Section[] = [
   { slug: "fiber-pillows", name: "مخدات وخدادات فيبر" },
   { slug: "microfiber-pillows", name: "مخدات وخدادات ميكروفايبر بديل ريش النعام (فندقية)" },
   { slug: "memory-pillows", name: "مخدات وخدادات ميموري فوم (طبية)" },
-  { slug: "protectors", name: "واقي مراتبة" },
+  { slug: "protectors", name: "واقي مرتبة" },
 ];
 
 function text(p: Product) {

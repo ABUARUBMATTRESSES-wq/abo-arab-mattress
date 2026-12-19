@@ -51,7 +51,7 @@ export default function AdvisorClient() {
       <div className="mb-8 text-center">
         <h1 className="section-title">مساعد اختيار المرتبة</h1>
         <p className="mt-3 text-navy/70">اختار عرض وطول سريرك، وهنعرض لك الموديلات المتاحة بالمقاس ده بأسعارها الحالية.</p>
-        <p className="mt-2 text-sm text-navy/60">
+        <p className="mt-2 text-sm text-navy/70">
           مش عارف المقاس؟ <Link href="/size-guide" className="font-bold text-[#85691a] underline underline-offset-4">شوف دليل المقاسات</Link>
         </p>
       </div>
@@ -80,7 +80,7 @@ export default function AdvisorClient() {
         </div>
       </div>
 
-      {!sizeId && <p className="mt-8 text-center text-navy/60">اختار العرض والطول لعرض الموديلات.</p>}
+      {!sizeId && <p className="mt-8 text-center text-navy/70">اختار العرض والطول لعرض الموديلات.</p>}
 
       {sizeId && results.length === 0 && (
         <div className="card mt-8 p-6 text-center">
@@ -93,7 +93,7 @@ export default function AdvisorClient() {
       {results.length > 0 && (
         <section className="mt-8" aria-live="polite">
           <h2 className="mb-1 text-lg font-extrabold text-navy">{results.length} موديل بمقاس {width} × {length} سم</h2>
-          <p className="mb-4 text-sm text-navy/60">مرتبة من الأقل سعراً. اختار لحد ٣ موديلات لمقارنتهم على نفس المقاس.</p>
+          <p className="mb-4 text-sm text-navy/70">مرتبة من الأقل سعراً. اختار لحد ٣ موديلات لمقارنتهم على نفس المقاس.</p>
           <ul className="grid gap-4 sm:grid-cols-2">
             {results.slice(0, Math.max(shown, 12)).map(({ p, opts }) => {
               const brand = p.specs.find((s) => s.label === "الماركة")?.value;
@@ -104,7 +104,7 @@ export default function AdvisorClient() {
                     <img src={p.images[0]} alt={p.name} loading="lazy" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
                     <div className="min-w-0">
                       <Link href={`/product/${p.slug}?size=${sizeId}`} className="font-extrabold text-navy hover:text-gold-dark">{p.name}</Link>
-                      <p className="mt-1 text-xs text-navy/60">{[brand, p.springType].filter(Boolean).join(" · ")}</p>
+                      <p className="mt-1 text-xs text-navy/70">{[brand, p.springType].filter(Boolean).join(" · ")}</p>
                     </div>
                   </div>
                   <ul className="mt-3 space-y-1 text-sm">

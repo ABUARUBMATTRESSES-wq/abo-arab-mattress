@@ -73,17 +73,17 @@ function ProductTile({ item }: { item: Item }) {
         <Link href={href} className="text-sm font-extrabold leading-6 text-navy hover:text-gold-dark">
           {item.name}
         </Link>
-        {item.sizeLabel && <p className="text-xs text-navy/60">{item.sizeLabel}</p>}
+        {item.sizeLabel && <p className="text-xs text-navy/70">{item.sizeLabel}</p>}
         <p className="mt-1 flex items-baseline gap-1.5 whitespace-nowrap">
           <span className="text-sm font-extrabold text-navy sm:text-base">
             {formatPrice(item.price)} {siteConfig.currency}
           </span>
-          <span className="text-[11px] text-navy/40 line-through">{formatPrice(item.originalPrice)}</span>
+          <span className="text-[11px] text-navy/70 line-through decoration-navy/50">{formatPrice(item.originalPrice)}</span>
         </p>
         <span className="badge-gold mt-1 self-start text-[11px]">خصم {item.rate.toLocaleString("ar-EG")}٪</span>
         <Link
           href={href}
-          className="mt-2 inline-flex items-center justify-center rounded-lg bg-navy px-3 py-2 text-xs font-bold text-gold transition hover:bg-navy/90"
+          className="mt-2 inline-flex min-h-11 items-center justify-center rounded-lg bg-navy px-3 py-2.5 text-xs font-bold text-gold transition hover:bg-navy/90"
         >
           شوف المقاسات
         </Link>
@@ -118,7 +118,7 @@ export default function OffersPage() {
             <section key={group.title} className="container-app pt-8">
               <div className="mb-3 flex items-baseline justify-between gap-3">
                 <h2 className="text-lg font-extrabold text-navy sm:text-xl">{group.title}</h2>
-                <span className="text-xs font-bold text-navy/60">
+                <span className="text-xs font-bold text-navy/70">
                   {group.items.length > 0
                     ? `${group.items.length.toLocaleString("ar-EG")} منتج`
                     : "مفيش خصم في العرض ده"}
@@ -131,7 +131,7 @@ export default function OffersPage() {
                   ))}
                 </div>
               ) : (
-                <p className="rounded-xl border border-navy/10 bg-white p-4 text-sm text-navy/60">
+                <p className="rounded-xl border border-navy/10 bg-white p-4 text-sm text-navy/70">
                   مفيش خصم على {group.title} في عرض آخر السنة.
                 </p>
               )}

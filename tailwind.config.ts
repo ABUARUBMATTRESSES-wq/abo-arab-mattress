@@ -17,7 +17,7 @@ const config: Config = {
         gold: {
           DEFAULT: "#D4AF37",
           light: "#e6c75c",
-          dark: "#b8942a",
+          dark: "#85691a",
         },
         paper: "#F8FAFC",
       },

@@ -48,12 +48,12 @@ export default function SizeGuideClient() {
           <li><b>الطول:</b> قيس من الداخل من ناحية الراس لناحية القدمين.</li>
           <li><b>الارتفاع:</b> راجع ارتفاع المرتبة مع قاعدة وإطار السرير.</li>
         </ol>
-        <p className="mt-4 text-sm text-navy/60">العرض × الطول بالسنتيمتر، وارتفاع كل موديل بيظهر في صفحته.</p>
+        <p className="mt-4 text-sm text-navy/70">العرض × الطول بالسنتيمتر، وارتفاع كل موديل بيظهر في صفحته.</p>
       </section>
 
       <section className="card mt-8 p-6">
         <h2 className="text-lg font-extrabold text-navy">حاسبة المرتبة داخل الأوضة</h2>
-        <p className="mt-1 text-sm text-navy/60">المقاسات الظاهرة مثال. اكتب مقاسات أوضتك والمرتبة الفعلية (بالسنتيمتر).</p>
+        <p className="mt-1 text-sm text-navy/70">المقاسات الظاهرة مثال. اكتب مقاسات أوضتك والمرتبة الفعلية (بالسنتيمتر).</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="grid grid-cols-2 gap-3">
             <div><label htmlFor="rw" className="mb-1 block text-xs font-bold text-navy">عرض الأوضة</label><input id="rw" inputMode="numeric" className={field} value={roomW} onChange={(e) => setRoomW(e.target.value.replace(/\D/g, ""))} /></div>
@@ -79,9 +79,9 @@ export default function SizeGuideClient() {
                 {fits && <rect x={bedX} y={bedY} width={mw * scale} height={ml * scale} fill="#c9a24a" fillOpacity={0.55} stroke="#0b1f3a" strokeWidth={1.5} />}
               </svg>
             ) : (
-              <p className="text-sm text-navy/60">اكتب كل المقاسات لعرض الرسم.</p>
+              <p className="text-sm text-navy/70">اكتب كل المقاسات لعرض الرسم.</p>
             )}
-            <p className="mt-2 text-center text-xs text-navy/50">مخطط من أعلى بنفس النسبة</p>
+            <p className="mt-2 text-center text-xs text-navy/70">مخطط من أعلى بنفس النسبة</p>
           </div>
           <div aria-live="polite" className="space-y-2 text-navy">
             {valid && !fits && <p className="font-bold text-red-700">المرتبة ({mw} × {ml}) أكبر من الأوضة ({rw} × {rl}). راجع المقاسات.</p>}
@@ -91,7 +91,7 @@ export default function SizeGuideClient() {
                 <p>المتبقي في كل جنب (لو في النص): <b>{Math.round(sideEach)} سم</b></p>
                 <p>المتبقي قدام المرتبة: <b>{front} سم</b></p>
                 <p>نسبة المرتبة من مساحة الأوضة: <b>{pct}%</b></p>
-                <p className="text-xs text-navy/60">الحساب للمرتبة فقط. هيكل السرير والأثاث والباب ومساحة الحركة محتاجين مراجعة منفصلة.</p>
+                <p className="text-xs text-navy/70">الحساب للمرتبة فقط. هيكل السرير والأثاث والباب ومساحة الحركة محتاجين مراجعة منفصلة.</p>
               </>
             )}
           </div>

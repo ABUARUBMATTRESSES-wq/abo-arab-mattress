@@ -20,7 +20,7 @@ export default function FaqSection() {
       <div className="container-app max-w-3xl">
         <div className="mb-8 text-center">
           <h2 className="section-title">الأسئلة الشائعة</h2>
-          <p className="mt-2 text-navy/60">إجابات على أكتر الأسئلة اللي بتوصلنا</p>
+          <p className="mt-2 text-navy/70">إجابات على أكتر الأسئلة اللي بتوصلنا</p>
         </div>
         <div className="space-y-3">
           {faqsWithCustomSizes.map((faq, index) => {

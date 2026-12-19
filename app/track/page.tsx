@@ -82,7 +82,7 @@ export default function TrackPage() {
         <div className="mx-auto max-w-2xl">
           <div className="mb-10 text-center">
             <h1 className="section-title">تتبع طلبك</h1>
-            <p className="mt-2 text-navy/60">أدخل كود التتبع اللي ظهر لك في تأكيد الطلب عشان تعرف حالة طلبك.</p>
+            <p className="mt-2 text-navy/70">أدخل كود التتبع اللي ظهر لك في تأكيد الطلب عشان تعرف حالة طلبك.</p>
           </div>
 
           <div className="card flex flex-col gap-3 p-6 sm:flex-row">
@@ -116,7 +116,7 @@ export default function TrackPage() {
           {result && (
             <div className="card mt-8 p-6">
               <p className="font-extrabold text-navy">{result.summary}</p>
-              <p className="mt-1 text-sm text-navy/60">
+              <p className="mt-1 text-sm text-navy/70">
                 {result.city && <>مدينة التسليم: {result.city}</>}
                 {result.city && result.createdAt && " · "}
                 {result.createdAt && <>تاريخ الطلب: {formatDate(result.createdAt)}</>}
@@ -130,13 +130,13 @@ export default function TrackPage() {
                       {i < result.steps.length - 1 && (
                         <span className={`absolute right-[17px] top-10 h-full w-0.5 ${done && i < result.stepIndex ? "bg-emerald-500" : "bg-navy/10"}`} />
                       )}
-                      <span className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${done ? "bg-emerald-500 text-white" : "bg-navy/10 text-navy/40"}`}>
+                      <span className={`relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${done ? "bg-emerald-500 text-white" : "bg-navy/10 text-navy/70"}`}>
                         <Icon size={18} />
                       </span>
                       <div className="pt-1.5">
-                        <p className={`font-extrabold ${done ? "text-navy" : "text-navy/40"}`}>{label}</p>
+                        <p className={`font-extrabold ${done ? "text-navy" : "text-navy/70"}`}>{label}</p>
                         {i === result.stepIndex && result.createdAt && i === 0 && (
-                          <p className="text-xs text-navy/50">{formatDate(result.createdAt)}</p>
+                          <p className="text-xs text-navy/70">{formatDate(result.createdAt)}</p>
                         )}
                       </div>
                     </li>

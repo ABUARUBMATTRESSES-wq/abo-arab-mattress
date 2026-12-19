@@ -160,7 +160,7 @@ export default function AdminPage() {
             <div className="mx-auto max-w-md">
               <div className="mb-8 text-center">
                 <h1 className="section-title">لوحة الطلبات</h1>
-                <p className="mt-2 text-navy/60">الصفحة دي مخصصة لإدارة المتجر فقط.</p>
+                <p className="mt-2 text-navy/70">الصفحة دي مخصصة لإدارة المتجر فقط.</p>
               </div>
               <div className="card flex flex-col gap-3 p-6">
                 <input
@@ -224,20 +224,20 @@ export default function AdminPage() {
                         </ul>
                       </div>
                     </div>
-                    <p className="mt-2 text-center text-xs text-navy/50">الأرقام من آخر 100 طلب في القائمة، وبتشمل أي طلب تجريبي. للقراءة بس.</p>
+                    <p className="mt-2 text-center text-xs text-navy/70">الأرقام من آخر 100 طلب في القائمة، وبتشمل أي طلب تجريبي. للقراءة بس.</p>
                   </section>
                 );
               })()}
               {orders.length === 0 && !listError && (
-                <p className="rounded-xl bg-navy/5 p-6 text-center font-bold text-navy/60">مفيش طلبات لسه.</p>
+                <p className="rounded-xl bg-navy/5 p-6 text-center font-bold text-navy/70">مفيش طلبات لسه.</p>
               )}
               <div className="space-y-4">
                 {orders.map((o) => (
                   <div key={o.id} className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <p className="font-extrabold text-navy">{o.customer_name} — <span dir="ltr" className="text-navy/60">{o.phone}</span></p>
+                      <p className="font-extrabold text-navy">{o.customer_name} — <span dir="ltr" className="text-navy/70">{o.phone}</span></p>
                       <p className="mt-1 text-sm text-navy/70">{summarize(o.items_json)} · {o.governorate} · {Number(o.total_egp).toLocaleString("ar-EG")} ج.م</p>
-                      <p className="mt-1 text-xs text-navy/50">{formatDate(o.created_at)} · <span dir="ltr">{o.id}</span></p>
+                      <p className="mt-1 text-xs text-navy/70">{formatDate(o.created_at)} · <span dir="ltr">{o.id}</span></p>
                       {o.tracking_token && (
                         <p className="mt-1 text-xs font-bold text-[#85691a] break-all" dir="ltr">كود التتبع: {o.tracking_token}</p>
                       )}
@@ -253,7 +253,7 @@ export default function AdminPage() {
                   </div>
                 ))}
               </div>
-              <p className="mt-6 text-center text-sm text-navy/50">تغيير الحالة بيتحفظ فورًا وبيظهر للعميل في صفحة التتبع بكود التتبع بتاعه.</p>
+              <p className="mt-6 text-center text-sm text-navy/70">تغيير الحالة بيتحفظ فورًا وبيظهر للعميل في صفحة التتبع بكود التتبع بتاعه.</p>
             </>
           )}
         </div>

@@ -57,11 +57,11 @@ export default function ShopPageClient() {
       setFilters((prev) => ({ ...prev, firmness: firm as FilterState["firmness"] }));
     }
     const height = searchParams.get("height");
-    if (height && products.some((p) => p.variantPrices.some((v) => v.heightId === height))) {
+    if (height && /^h\d+$/.test(height)) {
       setFilters((prev) => ({ ...prev, heightId: height }));
     }
     const size = searchParams.get("size");
-    if (size && products.some((p) => p.variantPrices.some((v) => v.sizeId === size))) {
+    if (size && /^\d+x\d+$/.test(size)) {
       setFilters((prev) => ({ ...prev, sizeId: size }));
     }
     const sort = searchParams.get("sort");
@@ -99,6 +99,10 @@ export default function ShopPageClient() {
     }
   }, [filters, sortOrder, compareIds, hydrated]);
 
+  // الارتفاع والمقاس بيتقارنوا بالسنتيمتر نفسه مش بكود المنتج، عشان فلتر الارتفاع يشتغل مع كل الماركات.
+  const wantedHeightCm = filters.heightId === "all" ? null : Number(filters.heightId.replace("h", ""));
+  const wantedSize = filters.sizeId === "all" ? null : filters.sizeId;
+
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
       if (filters.category !== "all" && p.category !== filters.category) return false;
@@ -107,10 +111,17 @@ export default function ShopPageClient() {
       if (filters.section !== "all" && sectionOf(p) !== filters.section) return false;
       if (filters.construction !== "all" && getConstructionClass(p) !== filters.construction) return false;
       if (filters.firmness !== "all" && p.firmness !== filters.firmness) return false;
-      if (!p.variantPrices.some((v) =>
-        (filters.heightId === "all" || v.heightId === filters.heightId) &&
-        (filters.sizeId === "all" || v.sizeId === filters.sizeId)
-      )) return false;
+      if (!p.variantPrices.some((v) => {
+        if (wantedHeightCm !== null) {
+          const cm = p.heights.find((h) => h.id === v.heightId)?.cm;
+          if (cm !== wantedHeightCm) return false;
+        }
+        if (wantedSize !== null) {
+          const s = p.sizes.find((x) => x.id === v.sizeId);
+          if (!s || `${s.widthCm}x${s.lengthCm}` !== wantedSize) return false;
+        }
+        return true;
+      })) return false;
       if (searchTerm.trim()) {
         const normalizeArabic = (s: string) =>
           s.replace(/[\u0623\u0625\u0622\u0627]/g, "\u0627").replace(/\u0629/g, "\u0647").replace(/\u0649/g, "\u064A").replace(/[\u064B-\u0652\u0670]/g, "").toLowerCase();
@@ -120,7 +131,7 @@ export default function ShopPageClient() {
       }
       return true;
     });
-  }, [filters, searchTerm]);
+  }, [filters, searchTerm, wantedHeightCm, wantedSize]);
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -178,7 +189,7 @@ export default function ShopPageClient() {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="section-title">المتجر</h1>
-            <p className="mt-1 text-sm text-navy/60">{filteredProducts.length} منتج</p>
+            <p className="mt-1 text-sm text-navy/70">{filteredProducts.length} منتج</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm font-bold text-navy">
@@ -207,7 +218,7 @@ export default function ShopPageClient() {
               </p>
             )}
             {filteredProducts.length === 0 ? (
-              <div className="card p-10 text-center text-navy/60">لا توجد منتجات مطابقة لهذه الفلاتر</div>
+              <div className="card p-10 text-center text-navy/70">لا توجد منتجات مطابقة لهذه الفلاتر</div>
             ) : (
               <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
                 {visibleProducts.map((p, i) => (

@@ -38,7 +38,7 @@ export default function Categories() {
     <section className="container-app py-14">
       <div className="mb-8 text-center">
         <h2 className="section-title">تسوق حسب القسم</h2>
-        <p className="mt-2 text-navy/60">كل اللي يخص نومتك في مكان واحد</p>
+        <p className="mt-2 text-navy/70">كل اللي يخص نومتك في مكان واحد</p>
       </div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         {cards.map((cat) => (
@@ -61,7 +61,7 @@ export default function Categories() {
             </span>
             <span className="flex flex-1 flex-col gap-1 p-4 text-center">
               <span className="font-extrabold text-navy">{cat.name}</span>
-              <span className="text-xs text-navy/50">{cat.count} منتج</span>
+              <span className="text-xs text-navy/70">{cat.count} منتج</span>
             </span>
           </Link>
         ))}
