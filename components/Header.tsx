@@ -3,27 +3,32 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu, X, Search, ShoppingCart } from "lucide-react";
+import { Menu, X, Search, ShoppingCart, ChevronDown, Phone } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { siteConfig } from "@/lib/config";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import OfferCard from "@/components/OfferCard";
 import ExitOfferCard from "@/components/ExitOfferCard";
 
-const navLinks = [
-  { href: "/", label: "الرئيسية" },
-  { href: "/offers", label: "العروض" },
+// ٤ روابط أساسية بس في الصف، والباقي في قائمة «المزيد» — عشان الزائر يلاقي اللي بيدور عليه بسرعة.
+const primaryLinks = [
   { href: "/shop?category=mattresses", label: "مراتب" },
-  { href: "/shop?category=toppers", label: "طبقات تطرية" },
   { href: "/shop?category=pillows", label: "مخدات" },
+  { href: "/shop?category=toppers", label: "طبقات تطرية" },
+  { href: "/offers", label: "العروض" },
+  { href: "/showroom", label: "المعرض" },
+];
+
+const moreLinks = [
   { href: "/shop?category=protectors", label: "واقي مرتبة" },
   { href: "/advisor", label: "مساعد الاختيار" },
   { href: "/size-guide", label: "دليل المقاسات" },
   { href: "/shop?compare=1", label: "مقارنة الموديلات" },
-  { href: "/showroom", label: "المعرض" },
   { href: "/about", label: "من نحن" },
   { href: "/contact", label: "تواصل معنا" },
 ];
+
+const mobileLinks = [{ href: "/", label: "الرئيسية" }, ...primaryLinks, ...moreLinks];
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -36,69 +41,105 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-navy/10 bg-white/95 backdrop-blur">
       <AnnouncementBar />
 
-      <div className="container-app flex h-20 items-center justify-between gap-2 sm:gap-4">
-        <Link href="/" className="flex min-w-0 items-center gap-2 xl:shrink-0">
-          <img src="/brand-mark.svg" alt="شعار أبو عرب" width="44" height="56" className="h-14 w-11 shrink-0 rounded-lg object-contain" />
-          <div className="leading-tight xl:whitespace-nowrap">
-            <p className="shine-text text-base font-extrabold text-navy min-[400px]:text-lg sm:text-xl">{siteConfig.brandNameAr}</p>
-            <p className="hidden text-[11px] font-semibold tracking-wide text-gold-dark sm:block">{siteConfig.slogan}</p>
-          </div>
+      <div className="container-app flex h-16 items-center justify-between gap-3 lg:h-[76px]">
+        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5">
+          <img src="/brand-mark.svg" alt="شعار أبو عرب" width="44" height="56" className="h-11 w-9 shrink-0 object-contain lg:h-12 lg:w-10" />
+          <span className="leading-tight">
+            <span className="block whitespace-nowrap text-[15px] font-extrabold text-navy sm:text-base lg:text-lg">{siteConfig.brandNameAr}</span>
+            <span className="hidden text-[11px] font-semibold tracking-wide text-gold-dark sm:block">{siteConfig.slogan}</span>
+          </span>
         </Link>
 
-        <nav className="hidden items-center gap-0.5 xl:flex 2xl:gap-1">
-          {navLinks.map((link) => (
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="أقسام الموقع">
+          {primaryLinks.map((link) => (
             <Link
               key={link.label}
               href={link.href}
-              className="whitespace-nowrap rounded-lg px-1 py-2 text-[13px] font-bold 2xl:px-2 2xl:text-sm text-navy/80 transition hover:bg-navy/5 hover:text-navy"
+              className={`whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold transition ${
+                pathname === link.href.split("?")[0] && !link.href.includes("?")
+                  ? "bg-navy/[0.06] text-navy"
+                  : "text-navy/75 hover:bg-navy/[0.04] hover:text-navy"
+              }`}
             >
               {link.label}
             </Link>
           ))}
+          <div className="group relative">
+            <button
+              type="button"
+              className="flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold text-navy/75 transition hover:bg-navy/[0.04] hover:text-navy"
+              aria-haspopup="true"
+            >
+              المزيد <ChevronDown size={16} className="transition group-hover:rotate-180" />
+            </button>
+            <div className="invisible absolute right-0 top-full z-50 w-56 translate-y-1 rounded-2xl border border-navy/10 bg-white p-2 opacity-0 shadow-[0_18px_40px_-24px_rgba(11,37,69,0.45)] transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              {moreLinks.map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  className="block rounded-xl px-3 py-2.5 text-sm font-bold text-navy/75 transition hover:bg-navy/[0.04] hover:text-navy"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
         </nav>
 
-        <div className="flex items-center gap-2">
-          <button
-            aria-label="بحث"
-            onClick={() => setSearchOpen((v) => !v)}
-            className="hidden h-11 w-11 items-center justify-center rounded-full border border-navy/10 text-navy transition hover:bg-navy/5 sm:flex"
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <a
+            href={`tel:${siteConfig.phonePersonal}`}
+            className="hidden items-center gap-2 rounded-full border border-navy/15 px-4 py-2 text-sm font-bold text-navy transition hover:border-gold hover:text-gold-dark xl:flex"
           >
-            <Search size={20} />
+            <Phone size={16} aria-hidden="true" />
+            <span dir="ltr">{siteConfig.phonePersonal}</span>
+          </a>
+          <button
+            type="button"
+            aria-label="بحث"
+            aria-expanded={searchOpen}
+            onClick={() => setSearchOpen((v) => !v)}
+            className="flex h-10 w-10 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05]"
+          >
+            {searchOpen ? <X size={20} /> : <Search size={20} />}
           </button>
           <Link
             href="/cart"
             aria-label="السلة"
-            className="relative flex h-11 w-11 items-center justify-center rounded-full border border-navy/10 text-navy transition hover:bg-navy/5"
+            className="relative flex h-10 w-10 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05]"
           >
             <ShoppingCart size={20} />
             {itemsCount > 0 && (
-              <span className="absolute -top-1.5 -left-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-gold-gradient px-1 text-[11px] font-extrabold text-navy shadow-gold">
+              <span className="absolute -top-0.5 -left-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-gold px-1 text-[11px] font-extrabold text-navy">
                 {itemsCount}
               </span>
             )}
           </Link>
           <button
+            type="button"
             aria-label="القائمة"
+            aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-navy/10 text-navy transition hover:bg-navy/5 xl:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05] lg:hidden"
           >
-            {open ? <X size={20} /> : <Menu size={20} />}
+            {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
       </div>
 
-      {(true) && (
-        <div className={`${searchOpen ? "" : "sm:hidden"} border-t border-navy/10 bg-white`}>
+      {searchOpen && (
+        <div className="border-t border-navy/10 bg-white">
           <div className="container-app py-3">
-            <form action="/shop" method="get" onSubmit={() => { setSearchOpen(false); setOpen(false); }} role="search" className="flex items-center gap-2">
+            <form action="/shop" method="get" onSubmit={() => { setSearchOpen(false); setOpen(false); }} role="search" className="mx-auto flex max-w-2xl items-center gap-2">
               <input
                 name="q"
                 aria-label="البحث عن منتج"
                 type="search"
+                autoFocus
                 placeholder="دور على مرتبة، مخدة، واقي مرتبة..."
-                className="w-full rounded-xl border border-navy/15 px-4 py-2.5 text-sm outline-none focus:border-gold"
+                className="w-full rounded-full border border-navy/15 bg-white px-5 py-3 text-sm outline-none focus:border-gold"
               />
-              <button type="submit" aria-label="ابحث" className="btn-gold !px-4 !py-2.5 min-h-[44px]">
+              <button type="submit" aria-label="ابحث" className="btn-primary !min-h-[46px] !px-5">
                 <Search size={18} />
               </button>
             </form>
@@ -107,16 +148,14 @@ export default function Header() {
       )}
 
       {open && (
-        <div className="border-t border-navy/10 bg-white xl:hidden">
-          <nav className="container-app flex flex-col py-2">
-            {navLinks.map((link) => (
+        <div className="max-h-[70vh] overflow-y-auto border-t border-navy/10 bg-white lg:hidden">
+          <nav className="container-app flex flex-col py-3" aria-label="أقسام الموقع">
+            {mobileLinks.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className={`rounded-lg px-3 py-3 text-sm font-bold ${
-                  pathname === link.href ? "bg-navy/5 text-navy" : "text-navy/80"
-                }`}
+                className="rounded-xl px-3 py-3 text-[15px] font-bold text-navy/80 transition hover:bg-navy/[0.04] hover:text-navy"
               >
                 {link.label}
               </Link>

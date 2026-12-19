@@ -135,7 +135,7 @@ export default function ShopFilters({
 
       <button
         onClick={() => onChange(defaultFilters)}
-        className="min-h-11 rounded-xl border border-navy/20 py-2.5 text-sm font-bold text-navy/80 hover:bg-navy/5"
+        className="min-h-11 rounded-xl border border-navy/20 py-2.5 text-sm font-bold text-navy/70 hover:bg-navy/5"
       >
         إعادة ضبط الفلاتر
       </button>
@@ -189,7 +189,7 @@ function FilterChip({
     <button
       onClick={onClick}
       className={`inline-flex min-h-11 items-center rounded-full border px-3.5 text-xs font-bold transition ${
-        active ? "border-gold bg-gold-gradient text-navy shadow-gold" : "border-navy/20 text-navy/80 hover:border-navy/40"
+        active ? "border-navy bg-navy text-white" : "border-navy/15 text-navy/70 hover:border-navy/40"
       }`}
     >
       {children}

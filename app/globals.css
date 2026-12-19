@@ -22,6 +22,8 @@
 
 :root {
   --font-cairo: "Cairo", "Segoe UI", Tahoma, sans-serif;
+  --cream: #f6f1e6;
+  --line: rgba(11, 37, 69, 0.1);
 }
 
 html {
@@ -30,7 +32,7 @@ html {
 
 body {
   font-family: var(--font-cairo);
-  background-color: #f8fafc;
+  background-color: #fafaf8;
   color: #0b2545;
 }
 
@@ -45,7 +47,7 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f8fafc;
+  background: #fafaf8;
 }
 ::-webkit-scrollbar-thumb {
   background: #0b2545;
@@ -56,36 +58,50 @@ body {
   @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
 }
 
+/* أزرار: شكل واحد هادي، حدود رقيقة، حركة خفيفة */
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-navy px-6 py-3 font-bold text-white shadow-luxury transition hover:bg-navy-light active:scale-95;
+  @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-navy px-7 text-[15px] font-bold text-white transition hover:bg-navy-light active:scale-[0.98];
 }
 
 .btn-gold {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gold-gradient px-6 py-3 font-bold text-navy shadow-gold transition hover:brightness-105 active:scale-95;
+  @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gold px-7 text-[15px] font-bold text-navy transition hover:bg-gold-light active:scale-[0.98];
 }
 
 .btn-whatsapp {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#178440] px-6 py-3 font-bold text-white shadow-luxury transition hover:brightness-105 active:scale-95;
+  @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#178440] px-7 text-[15px] font-bold text-white transition hover:brightness-110 active:scale-[0.98];
 }
 
 .btn-outline {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-navy px-6 py-3 font-bold text-navy transition hover:bg-navy hover:text-white active:scale-95;
+  @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-navy/20 bg-white px-7 text-[15px] font-bold text-navy transition hover:border-navy/40 hover:bg-navy/[0.03] active:scale-[0.98];
+}
+
+.btn-quiet {
+  @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-navy/15 bg-white px-5 text-sm font-bold text-navy transition hover:border-gold hover:text-gold-dark;
 }
 
 .card {
-  @apply rounded-2xl border border-navy/10 bg-white shadow-luxury;
+  @apply rounded-2xl border border-navy/10 bg-white;
 }
 
 .badge-gold {
-  @apply inline-flex items-center gap-1 rounded-full bg-gold-gradient px-3 py-1 text-xs font-bold text-navy shadow-gold;
+  @apply inline-flex items-center gap-1 rounded-full bg-gold/15 px-2.5 py-1 text-[11px] font-bold text-gold-dark;
 }
 
 .badge-navy {
-  @apply inline-flex items-center gap-1 rounded-full bg-navy px-3 py-1 text-xs font-bold text-white;
+  @apply inline-flex items-center gap-1 rounded-full bg-navy px-2.5 py-1 text-[11px] font-bold text-white;
+}
+
+/* عنوان قسم: كلمة صغيرة فوقه، عنوان، وسطر واحد تحته */
+.section-kicker {
+  @apply text-xs font-extrabold uppercase tracking-[0.18em] text-gold-dark;
 }
 
 .section-title {
-  @apply text-2xl font-extrabold text-navy sm:text-3xl;
+  @apply text-2xl font-extrabold leading-tight text-navy sm:text-[32px];
+}
+
+.section-sub {
+  @apply mt-2 text-sm leading-7 text-navy/60 sm:text-[15px];
 }
 
 .animate-fade-up {
@@ -115,13 +131,17 @@ body {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
-.announce-track { animation: announce-scroll 28s linear infinite; }
+.announce-track { animation: announce-scroll 46s linear infinite; }
 .announce:hover .announce-track, .announce:focus-within .announce-track, .announce:active .announce-track { animation-play-state: paused; }
+/* بيدوب من الأطراف بدل ما النص يتقطع */
+.announce-fade {
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
 @media (prefers-reduced-motion: reduce) {
   .announce-track { animation: none; width: 100%; justify-content: center; flex-wrap: wrap; }
   .announce-track > ul:nth-child(2) { display: none; }
 }
-
 
 /* Shine: a light gold highlight sweeps across the showroom name. Static for reduced motion. */
 .shine-text {
@@ -132,7 +152,7 @@ body {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  animation: shineSweep 5s ease-in-out infinite;
+  animation: shineSweep 6s ease-in-out infinite;
 }
 
 @keyframes shineSweep {
@@ -151,4 +171,12 @@ body {
     -webkit-text-fill-color: currentColor;
     color: #0b2545;
   }
+}
+
+/* اختيار المقاس في صفحة المنتج: شكل موحّد لكل زرار */
+.size-chip {
+  @apply flex min-h-[46px] min-w-[52px] items-center justify-center rounded-xl border border-navy/15 bg-white px-3 text-sm font-bold text-navy transition hover:border-navy/40;
+}
+.size-chip-active {
+  @apply border-navy bg-navy text-white hover:border-navy;
 }

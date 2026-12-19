@@ -45,14 +45,14 @@ function CountUpItem({ stat }: { stat: CountUpStat }) {
   }, [stat.value]);
 
   return (
-    <div ref={ref} className="text-center">
-      <p className="text-3xl font-extrabold text-gold-dark sm:text-4xl" aria-label={`${stat.value}${stat.suffix ?? ""} ${stat.label}`}>
+    <div ref={ref} className="px-4 text-center">
+      <p className="text-[34px] font-extrabold leading-none text-navy sm:text-[40px]" aria-label={`${stat.value}${stat.suffix ?? ""} ${stat.label}`}>
         <span aria-hidden="true">
           {shown.toLocaleString("ar-EG")}
           {stat.suffix ?? ""}
         </span>
       </p>
-      <p className="mt-1 text-sm font-bold text-navy/70">{stat.label}</p>
+      <p className="mt-2 text-[13px] font-bold text-navy/60">{stat.label}</p>
     </div>
   );
 }
@@ -62,8 +62,8 @@ function CountUpItem({ stat }: { stat: CountUpStat }) {
 export default function CountUpStats({ stats }: { stats: CountUpStat[] }) {
   if (stats.length === 0) return null;
   return (
-    <section className="bg-white py-10">
-      <div className="container-app grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
+    <section className="bg-white py-9">
+      <div className="container-app grid grid-cols-3 divide-x divide-navy/[0.07]">
         {stats.map((s) => (
           <CountUpItem key={s.label} stat={s} />
         ))}

@@ -15,21 +15,18 @@ const features: { icon: LucideIcon; title: string; desc: string; href?: string }
 
 export default function FeaturesBar() {
   return (
-    <section className="border-y border-navy/10 bg-white">
-      <div className="container-app grid grid-cols-2 gap-6 py-8 lg:grid-cols-3">
+    <section className="border-b border-navy/10 bg-white">
+      <div className="container-app grid grid-cols-1 divide-y divide-navy/[0.07] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {features.map((f) => (
-          <div key={f.title} className="flex items-center gap-3 text-right">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-navy/5 text-navy">
-              <f.icon size={22} />
+          <div key={f.title} className="flex items-center justify-center gap-3 px-4 py-5 text-right sm:py-6">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F6F1E6] text-gold-dark">
+              <f.icon size={19} aria-hidden="true" />
             </span>
-            <div>
-              <p className="text-sm font-extrabold text-navy">{f.title}</p>
+            <div className="min-w-0">
+              <p className="text-[13px] font-extrabold text-navy">{f.title}</p>
               {f.desc &&
                 (f.href ? (
-                  <Link
-                    href={f.href}
-                    className="text-xs font-bold text-navy/70 underline decoration-gold decoration-2 underline-offset-2 hover:text-gold-dark"
-                  >
+                  <Link href={f.href} className="text-xs font-semibold text-navy/60 transition hover:text-gold-dark">
                     {f.desc}
                   </Link>
                 ) : (

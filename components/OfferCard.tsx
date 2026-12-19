@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { X, Tag } from "lucide-react";
 import { isPromoActive, promoCategories } from "@/lib/promotions";
 
 // كارت عرض آخر السنة: بيظهر مرة واحدة للزائر تحت الهيدر، بيتقفل بضغطة،
-// ومش بيرجع لنفس الزائر لمدة 7 أيام. مش ثابت على الشاشة ومش بيغطي أي حاجة.
+// ومش بيرجع لنفس الزائر لمدة 7 أيام. سطر واحد هادي بدل بلوك كبير بيزق الصفحة.
 const STORAGE_KEY = "aboarab-offer-card-dismissed-until";
 const DISMISS_DAYS = 7;
 
@@ -43,14 +43,17 @@ export default function OfferCard() {
   const maxRate = Math.max(...promoCategories.map((c) => c.rate));
 
   return (
-    <div className="container-app pt-2">
-      <div className="flex items-center gap-2 rounded-xl border border-gold/50 bg-navy px-3 py-1.5 text-white sm:gap-3 sm:px-4">
-        <p className="min-w-0 flex-1 text-xs font-bold leading-5 sm:text-sm">
-          <span className="font-extrabold text-gold">عروض الشتاء:</span> لحد {maxRate.toLocaleString("ar-EG")}٪ على مراتب ومخدات مختارة.
+    <div className="container-app pt-3">
+      <div className="flex items-center gap-3 rounded-2xl border border-gold/40 bg-[#FBF7EC] px-4 py-2.5">
+        <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/20 text-gold-dark sm:flex">
+          <Tag size={16} aria-hidden="true" />
+        </span>
+        <p className="min-w-0 flex-1 text-[13px] font-bold leading-6 text-navy sm:text-sm">
+          <span className="font-extrabold">عروض الشتاء</span> — لحد {maxRate.toLocaleString("ar-EG")}٪ على مراتب ومخدات مختارة من أبو عرب.
         </p>
         <Link
           href="/offers"
-          className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-gold px-3.5 text-xs font-extrabold text-navy transition hover:bg-gold/90 sm:text-sm"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-navy px-4 text-xs font-extrabold text-white transition hover:bg-navy-light sm:text-[13px]"
         >
           شوف العروض
         </Link>
@@ -58,9 +61,9 @@ export default function OfferCard() {
           type="button"
           onClick={dismiss}
           aria-label="إغلاق كارت العروض"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
+          className="shrink-0 rounded-full p-1 text-navy/50 transition hover:bg-navy/5 hover:text-navy"
         >
-          <X size={18} aria-hidden="true" />
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
     </div>

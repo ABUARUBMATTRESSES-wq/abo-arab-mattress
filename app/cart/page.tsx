@@ -399,6 +399,9 @@ export default function CartPage() {
                   <span>الإجمالي</span>
                   <span>{formatPrice(total)} {siteConfig.currency}</span>
                 </div>
+                <p className="border-t border-navy/10 pt-3 text-xs leading-6 text-navy/70">
+                  التوصيل من ٢٤ لـ٧٢ ساعة من تأكيد الطلب. الدفع عند الاستلام كاش — مفيش دفع أونلاين على الموقع.
+                </p>
               </div>
 
               <div className="card space-y-3 p-5">

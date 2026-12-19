@@ -35,6 +35,7 @@ const localBusinessJsonLd = {
     addressCountry: "EG",
   },
   areaServed: { "@type": "Country", name: "مصر" },
+  paymentAccepted: "الدفع عند الاستلام",
   hasMap: siteConfig.mapsUrl,
   openingHoursSpecification: [
     {
