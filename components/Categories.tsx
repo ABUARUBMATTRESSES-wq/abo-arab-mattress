@@ -68,7 +68,7 @@ export default function Categories() {
             </span>
             <span className="flex items-center justify-between gap-2 border-t border-navy/[0.07] px-4 py-3">
               <span className="text-[15px] font-extrabold text-navy">{cat.name}</span>
-              <span className="shrink-0 text-xs font-bold text-navy/50">{cat.count} منتج</span>
+              <span className="shrink-0 text-xs font-bold text-navy/70">{cat.count} منتج</span>
             </span>
           </Link>
         ))}

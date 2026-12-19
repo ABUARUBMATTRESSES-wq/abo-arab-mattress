@@ -52,7 +52,7 @@ function CountUpItem({ stat }: { stat: CountUpStat }) {
           {stat.suffix ?? ""}
         </span>
       </p>
-      <p className="mt-2 text-[13px] font-bold text-navy/60">{stat.label}</p>
+      <p className="mt-2 text-[13px] font-bold text-navy/70">{stat.label}</p>
     </div>
   );
 }

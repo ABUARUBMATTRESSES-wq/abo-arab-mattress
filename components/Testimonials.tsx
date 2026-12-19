@@ -18,7 +18,7 @@ export default function Testimonials() {
             <div className="mt-auto flex items-center justify-between pt-1">
               <div>
                 <p className="text-[13px] font-extrabold text-navy">{t.name}</p>
-                <p className="text-[11px] text-navy/50">{t.location}</p>
+                <p className="text-[11px] text-navy/70">{t.location}</p>
               </div>
               <div className="flex gap-0.5">
                 {Array.from({ length: t.rating }).map((_, i) => (

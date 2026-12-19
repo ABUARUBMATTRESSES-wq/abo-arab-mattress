@@ -45,7 +45,7 @@ export default function ProductCard({
               onToggleCompare?.(product.id);
             }}
             className={`absolute top-2.5 left-2.5 flex h-9 w-9 items-center justify-center rounded-full border transition ${
-              isComparing ? "border-navy bg-navy text-white" : "border-navy/10 bg-white/95 text-navy/60"
+              isComparing ? "border-navy bg-navy text-white" : "border-navy/10 bg-white/95 text-navy/70"
             }`}
             aria-label="إضافة للمقارنة"
           >
@@ -60,10 +60,10 @@ export default function ProductCard({
           <h2 className="line-clamp-2 text-[14px] font-extrabold leading-6 text-navy sm:text-[15px]">{product.name}</h2>
         </Link>
         {cardSummary && cardSummary !== product.name && (
-          <p className="line-clamp-2 text-[12px] leading-5 text-navy/60 sm:text-[13px]">{cardSummary}</p>
+          <p className="line-clamp-2 text-[12px] leading-5 text-navy/70 sm:text-[13px]">{cardSummary}</p>
         )}
         {product.reviewsCount > 0 && (
-          <div className="flex items-center gap-1 text-[11px] text-navy/60">
+          <div className="flex items-center gap-1 text-[11px] text-navy/70">
             <Star size={13} className="fill-gold text-gold" />
             <span className="font-bold text-navy">{product.rating}</span>
             <span>({product.reviewsCount} تقييم)</span>

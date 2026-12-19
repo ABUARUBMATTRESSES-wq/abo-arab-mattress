@@ -26,7 +26,7 @@ export default function FeaturesBar() {
               <p className="text-[13px] font-extrabold text-navy">{f.title}</p>
               {f.desc &&
                 (f.href ? (
-                  <Link href={f.href} className="text-xs font-semibold text-navy/60 transition hover:text-gold-dark">
+                  <Link href={f.href} className="text-xs font-semibold text-navy/70 transition hover:text-gold-dark">
                     {f.desc}
                   </Link>
                 ) : (
