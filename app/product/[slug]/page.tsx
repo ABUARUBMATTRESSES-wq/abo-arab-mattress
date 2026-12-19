@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { getProductBySlug, products } from "@/lib/products";
-import { siteConfig } from "@/lib/config";
 import { getProductBrand } from "@/lib/brands";
 import { getCardSummary } from "@/lib/card-summary";
 import { absUrl, productMetaDescription, type Crumb } from "@/lib/seo";
@@ -77,18 +76,6 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
             url: productUrl,
             itemCondition: "https://schema.org/NewCondition",
             availability: "https://schema.org/InStock",
-            // نفس شروط المتجر المعلنة: شحن ٥٠٠ ج.م للقاهرة والجيزة ومجاني فوق حد الشحن، واستبدال/استرجاع ١٤ يوم.
-            shippingDetails: {
-              "@type": "OfferShippingDetails",
-              shippingRate: { "@type": "MonetaryAmount", value: siteConfig.shippingFee, currency: "EGP" },
-              description: `الشحن ${siteConfig.shippingFee} ج.م للقاهرة والجيزة، ومجاني للطلبات من ${siteConfig.freeShippingThreshold} ج.م، و٣٠٠ ج.م لكل مرتبة في باقي المحافظات.`,
-              shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG" },
-              deliveryTime: {
-                "@type": "ShippingDeliveryTime",
-                handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
-                transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 5, unitCode: "DAY" },
-              },
-            },
             hasMerchantReturnPolicy: {
               "@type": "MerchantReturnPolicy",
               applicableCountry: "EG",

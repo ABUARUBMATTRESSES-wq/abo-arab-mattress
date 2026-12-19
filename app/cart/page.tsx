@@ -8,7 +8,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { useCart } from "@/context/CartContext";
 import { siteConfig, governorates, buildWhatsappLink } from "@/lib/config";
-import { formatPrice, getProductBySlug } from "@/lib/products";
+import { formatPrice, getProductBySlug, getVariant } from "@/lib/products";
 import { trackEvent } from "@/lib/pixel";
 import { CATALOG_IDS } from "@/lib/catalog-ids";
 import { saveLead } from "@/lib/leads";
@@ -36,10 +36,35 @@ export default function CartPage() {
     items,
     removeItem,
     updateQuantity,
+    repriceItems,
     subtotal,
     originalSubtotal,
     totalSavings,
   } = useCart();
+
+  // كل سطر في السلة بيتسعّر من الكتالوج الحالي، فالسلة المحفوظة قبل الخصم تاخد السعر الجديد.
+  useEffect(() => {
+    if (!items.length) return;
+    const updates = items.flatMap((item) => {
+      const product = getProductBySlug(item.slug);
+      if (!product) return [];
+      const size = product.sizes.find((s) => s.label === item.sizeLabel);
+      const height = product.heights.find((h) => h.label === item.heightLabel);
+      const variant = size && height ? getVariant(product, size.id, height.id) : undefined;
+      if (!variant) return [];
+      if (variant.price === item.unitPrice && variant.originalPrice === item.originalUnitPrice) return [];
+      return [
+        {
+          productId: item.productId,
+          sizeLabel: item.sizeLabel,
+          heightLabel: item.heightLabel,
+          unitPrice: variant.price,
+          originalUnitPrice: variant.originalPrice,
+        },
+      ];
+    });
+    if (updates.length) repriceItems(updates);
+  }, [items, repriceItems]);
 
   const [customer, setCustomer] = useState<CustomerInfo>({
     name: "",
