@@ -45,6 +45,7 @@ export default function BrandPage({ params }: { params: { id: string } }) {
         <div className="mb-8 text-center">
           <img src={brand.logo} alt={`شعار ${brand.name}`} className="mx-auto mb-4 h-16 w-auto max-w-[220px] object-contain" />
           <h1 className="section-title">{brand.name}</h1>
+          {brand.note && <p className="mt-1 text-sm text-navy/60">{brand.note}</p>}
           <p className="mt-2 text-navy/70">{items.length} منتج</p>
         </div>
 

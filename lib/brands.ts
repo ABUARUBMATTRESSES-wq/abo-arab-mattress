@@ -5,12 +5,13 @@ import { Product, VariantPrice } from "./types";
 // الشعارات محفوظة محليًا في public/brands (مصدرها المواقع الرسمية)
 // ============================================================
 
-export type BrandId = "taki" | "forbed" | "janssen" | "englander" | "wonderland" | "sleephigh";
+export type BrandId = "taki" | "forbed" | "janssen" | "englander" | "wonderland" | "sleephigh" | "drom";
 
 export interface Brand {
   id: BrandId;
   name: string; // الاسم المعروض بالعربي
   logo: string; // مسار محلي داخل public
+  note?: string; // سطر توضيحي تحت الشعار
   keywords: string[]; // كلمات تمييز الماركة داخل اسم المنتج
 }
 
@@ -50,6 +51,13 @@ export const brands: Brand[] = [
     name: "سليب هاي",
     logo: "/brands/6-sleep-high.svg",
     keywords: ["سليب هاي", "سليبهاي"],
+  },
+  {
+    id: "drom",
+    name: "دروم",
+    logo: "/brands/7-drom.png",
+    keywords: ["دروم"],
+    note: "دروم من منتجات سليب هاي",
   },
 ];
 

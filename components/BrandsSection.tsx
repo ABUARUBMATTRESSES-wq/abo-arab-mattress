@@ -10,6 +10,7 @@ const logoSize: Record<string, { w: number; h: number }> = {
   "/brands/4-englander.webp": { w: 376, h: 196 },
   "/brands/5-wonderland.webp": { w: 376, h: 91 },
   "/brands/6-sleep-high.svg": { w: 600, h: 208 },
+  "/brands/7-drom.png": { w: 600, h: 131 },
 };
 
 export default function BrandsSection() {
@@ -36,7 +37,10 @@ export default function BrandsSection() {
                 loading="lazy"
               />
             </span>
-            <span className="font-extrabold text-navy">{brand.name}</span>
+            <span className="flex flex-col items-center gap-1">
+              <span className="font-extrabold text-navy">{brand.name}</span>
+              {brand.note && <span className="text-xs text-navy/60">{brand.note}</span>}
+            </span>
           </Link>
         ))}
         <Link
