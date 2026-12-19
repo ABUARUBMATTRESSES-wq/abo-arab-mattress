@@ -439,15 +439,21 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     <Link href={`/product/${alt.product.slug}?size=${sizeId}&height=${heightId}`} className="font-extrabold text-navy hover:text-gold-dark">
                       {alt.product.name}
                     </Link>
+                    {alt.isWonderlandMatch && (
+                      <span className="badge-gold self-start">نفس المواصفات من وندر لاند</span>
+                    )}
                     <p className="text-xs text-navy/60">
                       متوفر بنفس الاختيار: {alt.sizeLabel} / {alt.heightLabel}
                     </p>
                     <p className="text-sm">
-                      <span className="font-extrabold text-navy">{formatPrice(alt.variant.price)} ج.م</span>
+                      <span className="font-extrabold text-navy">{formatPrice(alt.variant.price)} ج.م</span>{" "}
+                      <span className="text-xs text-navy/50">سعر {alt.product.name}</span>
                     </p>
                     <p className="text-xs leading-5 text-navy/60">
-                      أقل بـ {formatPrice(alt.currentPrice - alt.variant.price)} ج.م من سعر هذا المنتج (
-                      {formatPrice(alt.currentPrice)} ج.م) لنفس المقاس والارتفاع.
+                      سعر {alt.product.name} هو {formatPrice(alt.variant.price)} ج.م، مقابل{" "}
+                      {formatPrice(alt.currentPrice)} ج.م لـ {product.name} (المنتج اللي بتشوفه) لنفس المقاس
+                      والارتفاع {alt.sizeLabel} / {alt.heightLabel} — توفير{" "}
+                      {formatPrice(alt.currentPrice - alt.variant.price)} ج.م لو اخترت البديل.
                     </p>
                     {alt.differences.length > 0 && (
                       <div className="rounded-xl bg-paper p-3">

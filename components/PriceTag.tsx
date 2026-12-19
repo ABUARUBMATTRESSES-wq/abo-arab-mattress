@@ -24,7 +24,7 @@ export default function PriceTag({
       {hasDiscount && (
         <>
           <span className={`text-navy/40 line-through ${originalClass}`}>{formatPrice(originalPrice)}</span>
-          <span className="badge-gold">وفّر {discountPercent}%</span>
+          <span className="badge-gold">خصم {discountPercent}%</span>
         </>
       )}
     </div>

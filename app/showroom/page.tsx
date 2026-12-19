@@ -5,8 +5,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "المعرض",
-  description: "عنوان معرض أبو عرب للمراتب والوصول إليه عبر الخريطة.",
+  title: "معرض مراتب في مدينة نصر | مول فرنتشر تاون",
+  description: "زور معرض أبو عرب للمراتب في مول فرنتشر تاون بشارع حسن المأمون أمام النادي الأهلي بمدينة نصر، أو اطلب توصيل للقاهرة والجيزة.",
   alternates: { canonical: "/showroom" },
 };
 
@@ -22,7 +22,8 @@ export default function ShowroomPage() {
       <main className="container-app py-14">
         <div className="mx-auto max-w-3xl">
           <div className="mb-10 text-center">
-            <h1 className="section-title">المعرض</h1>
+            <h1 className="section-title">معرض أبو عرب للمراتب في مدينة نصر</h1>
+            <p className="mt-3 leading-8 text-navy/75">مول فرنتشر تاون، شارع حسن المأمون، قدام النادي الأهلي.</p>
           </div>
           <div className="card space-y-6 p-6 sm:p-8">
             <div className="flex gap-3">
@@ -33,6 +34,18 @@ export default function ShowroomPage() {
                 <a href={MAPS_URL} target="_blank" rel="noreferrer" className="btn-gold mt-4 inline-block">افتح الموقع على الخريطة</a>
               </div>
             </div>
+            <section className="border-t border-navy/10 pt-5">
+              <h2 className="font-extrabold text-navy">قبل ما تيجي المعرض</h2>
+              <p className="mt-2 leading-8 text-navy/80">المواعيد يوميًا من 12 ظهرًا لحد 10 مساءً. قيس عرض وطول سريرك من جوه قبل الزيارة، ولو عايز تشوف موديل بعينه اسألنا الأول إذا كان موجود للعرض أو الاستلام.</p>
+              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                <li><Link href="/brand/janssen" className={linkClass}>مراتب يانسن</Link></li>
+                <li><Link href="/brand/taki" className={linkClass}>مراتب تاكي</Link></li>
+                <li><Link href="/brand/englander" className={linkClass}>مراتب انجلندر</Link></li>
+                <li><Link href="/brand/forbed" className={linkClass}>مراتب فوربد</Link></li>
+                <li><Link href="/brand/wonderland" className={linkClass}>مراتب وندر لاند</Link></li>
+                <li><Link href="/mattress-guide/cairo-delivery" className={linkClass}>توصيل للبيت في القاهرة والجيزة</Link></li>
+              </ul>
+            </section>
             <p className="border-t border-navy/10 pt-4 text-sm text-navy/70">
               للتواصل: <Link href="/contact" className={linkClass}>صفحة تواصل معنا</Link>
             </p>
