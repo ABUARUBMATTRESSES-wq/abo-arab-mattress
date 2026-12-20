@@ -507,6 +507,53 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           )}
         </section>
 
+        {/* بدائل بنفس المواصفات وبسعر أقل — بعد المواصفات والوصف */}
+        {cheaperAlternatives.length > 0 && (
+          <section className="mt-16">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <h2 className="section-title">بدائل بنفس المواصفات وبسعر أقل</h2>
+              <span className="badge-gold">عرض توضيحي</span>
+            </div>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-navy/70">
+              نفس نوع السوست والحشو والتصنيف، وبنفس المقاس والارتفاع — تقدر توفر لحد{" "}
+              {formatPrice(Math.max(...cheaperAlternatives.map((alt) => alt.currentPrice - alt.variant.price)))}{" "}
+              {siteConfig.currency}.
+            </p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {cheaperAlternatives.map((alt) => (
+                <Link
+                  key={alt.product.slug}
+                  href={`/product/${alt.product.slug}?size=${alt.variant.sizeId}&height=${alt.variant.heightId}`}
+                  className="card flex items-center gap-3 p-3 transition hover:border-gold/60"
+                >
+                  <img
+                    src={productImageAtWidth(alt.product.images[0], 200)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-16 w-20 shrink-0 rounded-lg object-cover object-bottom"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-extrabold text-navy">{alt.product.name}</span>
+                    <span className="mt-0.5 block text-[11px] text-navy/60">
+                      {alt.sizeLabel} / {alt.heightLabel}
+                    </span>
+                    <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                      <span className="text-sm font-extrabold text-navy">
+                        {formatPrice(alt.variant.price)}{" "}
+                        <span className="text-[11px] font-bold text-navy/70">{siteConfig.currency}</span>
+                      </span>
+                      <span className="text-[11px] font-extrabold text-emerald-700">
+                        توفر {formatPrice(alt.currentPrice - alt.variant.price)} {siteConfig.currency}
+                      </span>
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section className="mt-16 max-w-3xl">
           <h2 className="section-title mb-6">أسئلة شائعة</h2>
           <div className="space-y-2">
