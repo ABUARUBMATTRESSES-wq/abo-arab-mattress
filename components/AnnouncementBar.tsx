@@ -22,7 +22,7 @@ export default function AnnouncementBar() {
           <Link
             href={it.href}
             tabIndex={copy === 1 ? -1 : undefined}
-            className="whitespace-nowrap px-4 text-[12px] font-bold text-navy/80 hover:text-navy sm:px-5 sm:text-[13px]"
+            className="flex min-h-[44px] items-center whitespace-nowrap px-4 text-[12px] font-bold text-navy/80 hover:text-navy sm:px-5 sm:text-[13px]"
           >
             {it.text}
           </Link>

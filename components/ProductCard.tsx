@@ -56,7 +56,7 @@ export default function ProductCard({
 
       <div className="flex flex-1 flex-col gap-1.5 border-t border-navy/[0.07] p-3.5 sm:p-4">
         {product.isNew && <span className="text-[11px] font-extrabold text-gold-dark">جديد</span>}
-        <Link href={`/product/${product.slug}`}>
+        <Link href={`/product/${product.slug}`} className="flex min-h-[44px] items-center">
           <h2 className="line-clamp-2 text-[14px] font-extrabold leading-6 text-navy sm:text-[15px]">{product.name}</h2>
         </Link>
         {cardSummary && cardSummary !== product.name && (
@@ -74,7 +74,7 @@ export default function ProductCard({
         </div>
         <Link
           href={`/product/${product.slug}`}
-          className="mt-2.5 flex min-h-[40px] w-full items-center justify-center rounded-full border border-navy/15 text-[13px] font-bold text-navy transition group-hover:border-navy group-hover:bg-navy group-hover:text-white"
+          className="mt-2.5 flex min-h-[44px] w-full items-center justify-center rounded-full border border-navy/15 text-[13px] font-bold text-navy transition group-hover:border-navy group-hover:bg-navy group-hover:text-white"
         >
           عرض التفاصيل
         </Link>

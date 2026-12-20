@@ -44,12 +44,13 @@ export default function OfferCard() {
 
   return (
     <div className="container-app pt-3">
-      <div className="flex items-center gap-3 rounded-2xl border border-gold/40 bg-[#FBF7EC] px-4 py-2.5">
+      <div className="flex items-center justify-center gap-3 rounded-2xl border border-gold/40 bg-[#FBF7EC] px-4 py-2.5">
         <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/20 text-gold-dark sm:flex">
           <Tag size={16} aria-hidden="true" />
         </span>
-        <p className="min-w-0 flex-1 text-[13px] font-bold leading-6 text-navy sm:text-sm">
-          <span className="font-extrabold">عروض الشتاء</span> — لحد {maxRate.toLocaleString("ar-EG")}٪ على مراتب ومخدات مختارة من أبو عرب.
+        <p className="min-w-0 flex-1 text-[13px] font-bold leading-5 text-navy sm:flex-none sm:text-sm sm:leading-6">
+          <span className="font-extrabold">عروض الشتاء</span> — لحد {maxRate.toLocaleString("ar-EG")}٪
+          <span className="hidden sm:inline"> على مراتب ومخدات مختارة من أبو عرب</span>.
         </p>
         <Link
           href="/offers"

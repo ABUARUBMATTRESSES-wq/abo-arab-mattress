@@ -26,9 +26,9 @@ export const sections: Section[] = [
   { slug: "pocket-memory", name: "مراتب سوست منفصلة بطبقة ميموري فوم (فندقية)" },
   { slug: "roll-mattresses", name: "مراتب رول" },
   { slug: "toppers", name: "مراتب تطرية" },
-  { slug: "fiber-pillows", name: "مخدات وخدادات فيبر" },
-  { slug: "microfiber-pillows", name: "مخدات وخدادات ميكروفايبر بديل ريش النعام (فندقية)" },
-  { slug: "memory-pillows", name: "مخدات وخدادات ميموري فوم (طبية)" },
+  { slug: "fiber-pillows", name: "مخدات فيبر" },
+  { slug: "microfiber-pillows", name: "مخدات ميكروفايبر بديل ريش النعام (فندقية)" },
+  { slug: "memory-pillows", name: "مخدات ميموري فوم (طبية)" },
   { slug: "protectors", name: "واقي مرتبة" },
 ];
 
