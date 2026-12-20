@@ -10,6 +10,7 @@ const logoSize: Record<string, { w: number; h: number }> = {
   "/brands/4-englander.webp": { w: 376, h: 196 },
   "/brands/5-wonderland.webp": { w: 376, h: 91 },
   "/brands/6-sleep-high.svg": { w: 600, h: 208 },
+  "/brands/7-drom.webp": { w: 320, h: 70 },
 };
 
 export default function BrandsSection() {
