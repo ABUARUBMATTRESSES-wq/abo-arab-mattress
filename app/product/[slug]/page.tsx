@@ -3,6 +3,7 @@ import { getProductBySlug, products } from "@/lib/products";
 import { getProductBrand } from "@/lib/brands";
 import { getCardSummary } from "@/lib/card-summary";
 import { absUrl, productMetaDescription, type Crumb } from "@/lib/seo";
+import { siteConfig } from "@/lib/config";
 import { versionedImage } from "@/lib/product-images";
 import ProductDetailClient from "./ProductDetailClient";
 
@@ -77,6 +78,30 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
             url: productUrl,
             itemCondition: "https://schema.org/NewCondition",
             availability: "https://schema.org/InStock",
+            // شروط الشحن المعلنة على الموقع: 500 ج.م في القاهرة والجيزة تحت حد الشحن المجاني،
+            // و300 ج.م لكل مرتبة في باقي المحافظات، والتوصيل من 24 لـ72 ساعة.
+            shippingDetails: [
+              {
+                "@type": "OfferShippingDetails",
+                shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG", addressRegion: ["القاهرة", "الجيزة"] },
+                shippingRate: { "@type": "MonetaryAmount", value: siteConfig.shippingFee, currency: "EGP" },
+                deliveryTime: {
+                  "@type": "ShippingDeliveryTime",
+                  handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+                  transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 3, unitCode: "DAY" },
+                },
+              },
+              {
+                "@type": "OfferShippingDetails",
+                shippingDestination: { "@type": "DefinedRegion", addressCountry: "EG" },
+                shippingRate: { "@type": "MonetaryAmount", value: 300, currency: "EGP" },
+                deliveryTime: {
+                  "@type": "ShippingDeliveryTime",
+                  handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+                  transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 3, unitCode: "DAY" },
+                },
+              },
+            ],
             hasMerchantReturnPolicy: {
               "@type": "MerchantReturnPolicy",
               applicableCountry: "EG",
