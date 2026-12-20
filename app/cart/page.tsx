@@ -362,13 +362,15 @@ export default function CartPage() {
                             <Plus size={14} />
                           </button>
                         </div>
-                        <div className="shrink-0 text-right">
-                          <p className="whitespace-nowrap font-extrabold text-navy">
-                            {formatPrice(item.unitPrice * item.quantity)} {siteConfig.currency}
+                        <div className="min-w-0 shrink-0 text-right">
+                          <p className="flex flex-wrap items-baseline justify-end gap-x-1 font-extrabold text-navy">
+                            <span className="whitespace-nowrap">{formatPrice(item.unitPrice * item.quantity)}</span>
+                            <span className="text-xs font-bold text-navy/70">{siteConfig.currency}</span>
                           </p>
                           {item.originalUnitPrice > item.unitPrice && (
-                            <p className="whitespace-nowrap text-xs text-navy/70 line-through decoration-navy/50">
-                              {formatPrice(item.originalUnitPrice * item.quantity)} {siteConfig.currency}
+                            <p className="flex flex-wrap items-baseline justify-end gap-x-1 text-xs text-navy/70 line-through decoration-navy/50">
+                              <span className="whitespace-nowrap">{formatPrice(item.originalUnitPrice * item.quantity)}</span>
+                              <span>{siteConfig.currency}</span>
                             </p>
                           )}
                         </div>
@@ -481,4 +483,4 @@ export default function CartPage() {
       <Footer />
     </>
   );
-                  }
+}
