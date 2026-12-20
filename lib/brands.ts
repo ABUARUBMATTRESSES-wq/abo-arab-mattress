@@ -97,6 +97,19 @@ export interface CheaperAlternative {
   isWonderlandMatch: boolean;
 }
 
+// بصمة الحشو من نص الكتالوج المنشور: هل المنتج فيه طبقة ميموري فوم؟
+// المقارنة بتحصل على البصمة نفسها، فمنتج فيه ميموري مش هيقترح منتج من غيره.
+function hasMemoryFoam(p: Product): boolean {
+  const text = [
+    p.name,
+    p.shortDescription,
+    p.readableDescription?.intro ?? "",
+    ...(p.readableDescription?.points ?? []),
+    ...p.specs.map((s) => s.label + " " + s.value),
+  ].join(" ");
+  return /ميموري/.test(text);
+}
+
 export function findCheaperAlternatives(
   current: Product,
   all: Product[],
@@ -118,6 +131,11 @@ export function findCheaperAlternatives(
       // للمراتب: التشابه في البنية (نوع السوست) لازم يكون موثقًا ومتطابقًا
       if (!current.springType || !candidate.springType) continue;
       if (current.springType !== candidate.springType) continue;
+      const cc = getConstructionClass(current);
+      const candCC = getConstructionClass(candidate);
+      if (cc && candCC && cc !== candCC) continue;
+      // الحشو كمان: ميموري فوم مع ميموري، ومن غيرها مع من غيرها
+      if (hasMemoryFoam(current) !== hasMemoryFoam(candidate)) continue;
     }
 
     const cv = candidate.variantPrices.find((v) => v.sizeId === sizeId && v.heightId === heightId);
