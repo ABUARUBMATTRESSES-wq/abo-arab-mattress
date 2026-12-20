@@ -75,7 +75,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-5 text-center text-[12px] text-white/45">
+      <div className="border-t border-white/10 py-5 text-center text-[12px] text-white/70">
         © {new Date().getFullYear()} {siteConfig.brandNameAr}، جميع الحقوق محفوظة
       </div>
     </footer>
