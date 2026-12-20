@@ -93,6 +93,11 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       ),
     [availableSizes, selectedWidth]
   );
+  // كل الأطوال اللي المنتج بيتغير بيها — عشان صف الطول يظهر حتى لو العرض المختار ليه طول واحد
+  const allLengths = useMemo(
+    () => [...new Set(product.sizes.map((s) => s.lengthCm).filter((l): l is number => typeof l === "number"))].sort((a, b) => a - b),
+    [product.sizes]
+  );
   const pickSize = (width?: number, length?: number) => {
     const matches = (s: Product["sizes"][number]) =>
       (width === undefined || s.widthCm === width) && (length === undefined || s.lengthCm === length);
@@ -325,22 +330,28 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               )}
 
               {/* الطول */}
-              {availableLengths.length > 1 && (
+              {allLengths.length > 1 && (
                 <div className="flex items-start gap-3 px-4 py-3">
                   <p className="w-20 shrink-0 pt-3 text-[13px] font-extrabold text-navy">الطول</p>
                   <div className="grid flex-1 grid-cols-4 gap-2 sm:grid-cols-6">
-                    {availableLengths.map((l) => (
-                      <button
-                        key={l}
-                        onClick={() => {
-                          const next = pickSize(selectedWidth, l);
-                          if (next) setSizeId(next.id);
-                        }}
-                        className={`size-chip !min-w-0 ${selectedLength === l ? "size-chip-active" : ""}`}
-                      >
-                        {l}
-                      </button>
-                    ))}
+                    {allLengths.map((l) => {
+                      const available = availableLengths.includes(l);
+                      return (
+                        <button
+                          key={l}
+                          disabled={!available}
+                          onClick={() => {
+                            const next = pickSize(selectedWidth, l);
+                            if (next) setSizeId(next.id);
+                          }}
+                          className={`size-chip !min-w-0 ${selectedLength === l ? "size-chip-active" : ""} ${
+                            available ? "" : "cursor-not-allowed opacity-35"
+                          }`}
+                        >
+                          {l}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -524,30 +535,38 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 <Link
                   key={alt.product.slug}
                   href={`/product/${alt.product.slug}?size=${alt.variant.sizeId}&height=${alt.variant.heightId}`}
-                  className="card flex items-center gap-3 p-3 transition hover:border-gold/60"
+                  className="card p-3 transition hover:border-gold/60"
                 >
-                  <img
-                    src={productImageAtWidth(alt.product.images[0], 200)}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="h-16 w-20 shrink-0 rounded-lg object-cover object-bottom"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-extrabold text-navy">{alt.product.name}</span>
-                    <span className="mt-0.5 block text-[11px] text-navy/60">
-                      {alt.sizeLabel} / {alt.heightLabel}
-                    </span>
-                    <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-sm font-extrabold text-navy">
-                        {formatPrice(alt.variant.price)}{" "}
-                        <span className="text-[11px] font-bold text-navy/70">{siteConfig.currency}</span>
+                  <span className="flex items-center gap-3">
+                    <img
+                      src={productImageAtWidth(alt.product.images[0], 200)}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-16 w-20 shrink-0 rounded-lg object-cover object-bottom"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-extrabold text-navy">{alt.product.name}</span>
+                      <span className="mt-0.5 block text-[11px] text-navy/60">
+                        {alt.sizeLabel} / {alt.heightLabel}
                       </span>
-                      <span className="text-[11px] font-extrabold text-emerald-700">
-                        توفر {formatPrice(alt.currentPrice - alt.variant.price)} {siteConfig.currency}
+                      <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-sm font-extrabold text-navy">
+                          {formatPrice(alt.variant.price)}{" "}
+                          <span className="text-[11px] font-bold text-navy/70">{siteConfig.currency}</span>
+                        </span>
+                        <span className="text-[11px] font-extrabold text-emerald-700">
+                          توفر {formatPrice(alt.currentPrice - alt.variant.price)} {siteConfig.currency}
+                        </span>
                       </span>
                     </span>
                   </span>
+                  {alt.differences.length > 0 && (
+                    <span className="mt-2 block rounded-lg bg-amber-50 px-2.5 py-2 text-[11px] font-bold leading-5 text-amber-800">
+                      <span className="text-amber-900">الاختلافات عن هذا المنتج: </span>
+                      {alt.differences.join(" • ")}
+                    </span>
+                  )}
                 </Link>
               ))}
             </div>
@@ -583,6 +602,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             saving: alt.currentPrice - alt.variant.price,
             sizeLabel: alt.sizeLabel,
             heightLabel: alt.heightLabel,
+            differences: alt.differences,
           }))}
         />
       </main>
@@ -607,6 +627,7 @@ type AltOfferItem = {
   saving: number;
   sizeLabel: string;
   heightLabel: string;
+  differences: string[];
 };
 
 function AlternativeExitOffer({ items, currentName }: { items: AltOfferItem[]; currentName: string }) {
@@ -731,6 +752,11 @@ function AlternativeExitOffer({ items, currentName }: { items: AltOfferItem[]; c
                       توفر {formatPrice(item.saving)} {siteConfig.currency}
                     </span>
                   </span>
+                  {item.differences.length > 0 && (
+                    <span className="mt-1 block text-[11px] font-bold leading-5 text-amber-700">
+                      الاختلافات عن هذا المنتج: {item.differences.join(" • ")}
+                    </span>
+                  )}
                 </span>
               </Link>
             </li>
