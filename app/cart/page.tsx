@@ -363,14 +363,13 @@ export default function CartPage() {
                           </button>
                         </div>
                         <div className="min-w-0 shrink-0 text-right">
-                          <p className="flex flex-wrap items-baseline justify-end gap-x-1 font-extrabold text-navy">
-                            <span className="whitespace-nowrap">{formatPrice(item.unitPrice * item.quantity)}</span>
-                            <span className="text-xs font-bold text-navy/70">{siteConfig.currency}</span>
+                          <p className="whitespace-nowrap text-[15px] font-extrabold leading-tight text-navy sm:text-base">
+                            {formatPrice(item.unitPrice * item.quantity)}{" "}
+                            <span className="text-[11px] font-bold text-navy/70">{siteConfig.currency}</span>
                           </p>
                           {item.originalUnitPrice > item.unitPrice && (
-                            <p className="flex flex-wrap items-baseline justify-end gap-x-1 text-xs text-navy/70 line-through decoration-navy/50">
-                              <span className="whitespace-nowrap">{formatPrice(item.originalUnitPrice * item.quantity)}</span>
-                              <span>{siteConfig.currency}</span>
+                            <p className="whitespace-nowrap text-[11px] leading-tight text-navy/70 line-through decoration-navy/50">
+                              {formatPrice(item.originalUnitPrice * item.quantity)} {siteConfig.currency}
                             </p>
                           )}
                         </div>
