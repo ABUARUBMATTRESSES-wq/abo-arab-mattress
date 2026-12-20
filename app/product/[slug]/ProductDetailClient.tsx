@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler, Banknote } from "lucide-react";
+import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler } from "lucide-react";
 import { Product } from "@/lib/types";
 import { getVariant, formatPrice, computeDiscountPercent, products } from "@/lib/products";
 import { findCheaperAlternatives } from "@/lib/brands";
@@ -187,43 +187,10 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     });
   };
 
-  // أسئلة المنتج من محتوى الموقع المنشور: المقاسات، الضمان، الاسترجاع، التوصيل، الدفع.
-  const productFaq = [
-    {
-      q: "إزاي أختار المقاس المناسب؟",
-      a: "اختار العرض والطول من الاختيارات فوق. المقاسات المعروضة من 90×190 لحد 200×200، ولو محتاج مقاس مش موجود بننفّذ مقاسات خاصة حسب الطلب — كلمنا على واتساب.",
-    },
-    {
-      q: "الضمان كام سنة؟",
-      a: "المراتب عليها ضمان 10 سنوات ضد عيوب الصناعة.",
-    },
-    {
-      q: "ينفع أستبدل أو أرجّع؟",
-      a: "الاستبدال أو الاسترجاع خلال 14 يوم من استلام المنتج، حسب شروط الاسترجاع المنشورة على الموقع.",
-    },
-    {
-      q: "التوصيل بياخد قد إيه وبيتكلف كام؟",
-      a: "التوصيل من 24 لـ72 ساعة من تأكيد الطلب. في القاهرة والجيزة الشحن 500 ج.م، ومجاني للطلبات من 20,000 ج.م. باقي المحافظات 300 ج.م لكل مرتبة، و300 ج.م للطلب لو من غير مراتب.",
-    },
-    {
-      q: "الدفع إزاي؟",
-      a: "الدفع عند الاستلام كاش للمندوب. الدفع أونلاين لسه مش متاح على الموقع، وهيتفتح لما يتفعّل الدفع الإلكتروني.",
-    },
-  ];
-
   return (
     <>
       <Header />
       <main className="container-app pt-6 pb-28 md:pb-12">
-        {/* على الموبايل: اسم المنتج والسعر قبل الصورة، عشان يبانوا من غير سكرول */}
-        <div className="mb-4 lg:hidden">
-          <p className="text-[20px] font-extrabold leading-snug text-navy">{product.name}</p>
-          {variant && (
-            <div className="mt-1.5">
-              <PriceTag price={variant.price} originalPrice={variant.originalPrice} />
-            </div>
-          )}
-        </div>
         <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
           {/* معرض الصور */}
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
@@ -353,7 +320,8 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                   المقاس المختار: {selectedSize.widthCm} × {selectedSize.lengthCm} سم
                 </p>
               )}
-              <div className="flex flex-wrap items-baseline gap-3">
+              {/* السعر معروض مرة واحدة فوق الصورة على الموبايل؛ هنا بيظهر على الديسكتوب بس */}
+              <div className="hidden flex-wrap items-baseline gap-3 lg:flex">
                 <PriceTag price={variant.price} originalPrice={variant.originalPrice} size="lg" />
               </div>
               {discountPercent > 0 && (
@@ -434,9 +402,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
                 <Truck size={16} className="shrink-0 text-gold-dark" /> توصيل لكل المحافظات في ٢٤–٧٢ ساعة
               </div>
-              <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
-                <Banknote size={16} className="shrink-0 text-gold-dark" /> الدفع عند الاستلام
-              </div>
             </div>
           </div>
         </div>
@@ -456,64 +421,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                       ))}
                     </ul>
                     <span className="badge-gold mt-2 inline-flex">وفر {bundle.extraDiscountPercent}% إضافية</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* بدائل مشابهة بسعر أقل */}
-        {cheaperAlternatives.length > 0 && (
-          <section className="mt-16">
-            <h2 className="section-title mb-2">بدائل مشابهة بسعر أقل</h2>
-            <p className="mb-6 text-sm text-navy/70">
-              بدائل متوفرة بنفس المقاس والارتفاع بسعر أقل، مع توضيح الاختلافات بينها وبين هذا المنتج.
-            </p>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {cheaperAlternatives.map((alt) => (
-                <div key={alt.product.id} className="card flex flex-col overflow-hidden">
-                  <Link href={`/product/${alt.product.slug}?size=${sizeId}&height=${heightId}`} className="relative block aspect-[4/3] overflow-hidden bg-white">
-                    <img
-                      src={productImageAtWidth(alt.product.images[0], 640)}
-                      srcSet={productImageSrcSet(alt.product.images[0])}
-                      sizes="(min-width: 1024px) 360px, 50vw"
-                      decoding="async"
-                      alt={alt.product.name}
-                      className="h-full w-full object-cover object-bottom"
-                      loading="lazy"
-                    />
-                  </Link>
-                  <div className="flex flex-1 flex-col gap-2 p-4">
-                    <Link href={`/product/${alt.product.slug}?size=${sizeId}&height=${heightId}`} className="font-extrabold text-navy hover:text-gold-dark">
-                      {alt.product.name}
-                    </Link>
-                    {alt.isWonderlandMatch && (
-                      <span className="badge-gold self-start">نفس المواصفات من وندر لاند</span>
-                    )}
-                    <p className="text-xs text-navy/70">
-                      متوفر بنفس الاختيار: {alt.sizeLabel} / {alt.heightLabel}
-                    </p>
-                    <p className="text-sm">
-                      <span className="font-extrabold text-navy">{formatPrice(alt.variant.price)} ج.م</span>{" "}
-                      <span className="text-xs text-navy/70">سعر {alt.product.name}</span>
-                    </p>
-                    <p className="text-xs leading-5 text-navy/70">
-                      سعر {alt.product.name} هو {formatPrice(alt.variant.price)} ج.م، مقابل{" "}
-                      {formatPrice(alt.currentPrice)} ج.م لـ {product.name} (المنتج اللي بتشوفه) لنفس المقاس
-                      والارتفاع {alt.sizeLabel} / {alt.heightLabel} — توفير{" "}
-                      {formatPrice(alt.currentPrice - alt.variant.price)} ج.م لو اخترت البديل.
-                    </p>
-                    {alt.differences.length > 0 && (
-                      <div className="rounded-xl bg-paper p-3">
-                        <p className="mb-1 text-xs font-extrabold text-navy">الاختلافات عن هذا المنتج:</p>
-                        <ul className="space-y-1 text-xs leading-5 text-navy/70">
-                          {alt.differences.map((d) => (
-                            <li key={d}>• {d}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
                   </div>
                 </div>
               ))}
@@ -564,25 +471,183 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           )}
         </section>
 
-        <section className="mt-16 max-w-3xl">
-          <h2 className="section-title mb-6">أسئلة شائعة</h2>
-          <div className="space-y-2">
-            {productFaq.map((item) => (
-              <details key={item.q} className="card p-4 open:bg-white">
-                <summary className="cursor-pointer list-none font-extrabold text-navy marker:hidden">{item.q}</summary>
-                <p className="mt-2 leading-7 text-navy/75">{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
         <div className="mt-10">
           <Link href="/shop" className="font-bold text-navy hover:text-gold-dark">
             ← الرجوع للمتجر
           </Link>
         </div>
+
+        {/* عرض توضيحي عند الخروج: بدائل مطابقة في المواصفات وبسعر أقل */}
+        <AlternativeExitOffer
+          currentName={product.name}
+          items={cheaperAlternatives.map((alt) => ({
+            slug: alt.product.slug,
+            name: alt.product.name,
+            image: productImageAtWidth(alt.product.images[0], 320),
+            price: alt.variant.price,
+            saving: alt.currentPrice - alt.variant.price,
+            sizeLabel: alt.sizeLabel,
+            heightLabel: alt.heightLabel,
+          }))}
+        />
       </main>
       <Footer />
     </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// عرض توضيحي عند الخروج: بدائل بنفس مواصفات المنتج اللي الزائر واقف عليه بسعر أقل.
+// بيظهر مرة واحدة للزائر (7 أيام) ومش بيظهر لو مفيش بدائل مطابقة فعلاً.
+// الموبايل: زر الرجوع أو سكرول لفوق بقوة. الديسكتوب: خروج الماوس من أعلى الشاشة.
+const ALT_DISMISS_KEY = "aboarab-alt-offer-until";
+const ALT_SHOWN_KEY = "aboarab-alt-offer-shown";
+const ALT_DISMISS_DAYS = 7;
+
+type AltOfferItem = {
+  slug: string;
+  name: string;
+  image: string;
+  price: number;
+  saving: number;
+  sizeLabel: string;
+  heightLabel: string;
+};
+
+function AlternativeExitOffer({ items, currentName }: { items: AltOfferItem[]; currentName: string }) {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!items.length) return;
+    try {
+      const until = Number(window.localStorage.getItem(ALT_DISMISS_KEY) ?? 0);
+      if (Number.isFinite(until) && Date.now() < until) return;
+      if (window.sessionStorage.getItem(ALT_SHOWN_KEY) === "1") return;
+    } catch {
+      return;
+    }
+
+    let done = false;
+    let lastY = window.scrollY;
+    let upBurst = 0;
+    let downTotal = 0;
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    const cleanups: Array<() => void> = [];
+
+    const fire = () => {
+      if (done) return;
+      done = true;
+      try {
+        window.sessionStorage.setItem(ALT_SHOWN_KEY, "1");
+      } catch {
+        // تجاهل
+      }
+      cleanups.forEach((fn) => fn());
+      setOpen(true);
+    };
+
+    const onMouseOut = (e: MouseEvent) => {
+      if (e.relatedTarget) return;
+      if (e.clientY > 0) return;
+      fire();
+    };
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - lastY;
+      lastY = y;
+      if (delta < 0) {
+        upBurst += -delta;
+        if (downTotal > 400 && upBurst > 250) fire();
+      } else if (delta > 0) {
+        downTotal += delta;
+        upBurst = 0;
+      }
+    };
+
+    const onPopState = () => fire();
+
+    if (isTouch) {
+      window.addEventListener("scroll", onScroll, { passive: true });
+      cleanups.push(() => window.removeEventListener("scroll", onScroll));
+      try {
+        window.history.pushState({ aboarabAltGuard: 1 }, "");
+        window.addEventListener("popstate", onPopState);
+        cleanups.push(() => window.removeEventListener("popstate", onPopState));
+      } catch {
+        // تجاهل
+      }
+    } else {
+      document.addEventListener("mouseout", onMouseOut);
+      cleanups.push(() => document.removeEventListener("mouseout", onMouseOut));
+    }
+
+    return () => cleanups.forEach((fn) => fn());
+  }, [items.length]);
+
+  const dismiss = () => {
+    try {
+      window.localStorage.setItem(ALT_DISMISS_KEY, String(Date.now() + ALT_DISMISS_DAYS * 24 * 60 * 60 * 1000));
+    } catch {
+      // تجاهل
+    }
+    setOpen(false);
+  };
+
+  if (!open || !items.length) return null;
+  const maxSaving = Math.max(...items.map((i) => i.saving));
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-3 sm:px-4 sm:pb-4">
+      <div className="mx-auto max-h-[75vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-gold/50 bg-white shadow-2xl">
+        <div className="flex items-start gap-3 border-b border-navy/10 bg-[#FBF7EC] p-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-extrabold text-gold-dark">عرض توضيحي</p>
+            <p className="mt-1 text-sm font-extrabold leading-6 text-navy">منتجات بنفس مواصفات {currentName} بسعر أقل</p>
+            <p className="mt-1 text-xs leading-5 text-navy/70">
+              نفس نوع السوست والحشو والتصنيف، وبنفس المقاس والارتفاع — تقدر توفر لحد {formatPrice(maxSaving)} {siteConfig.currency}.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={dismiss}
+            aria-label="إغلاق العرض التوضيحي"
+            className="shrink-0 rounded-full p-2.5 text-navy/60 transition hover:bg-navy/5 hover:text-navy"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <ul className="divide-y divide-navy/[0.07]">
+          {items.map((item) => (
+            <li key={item.slug}>
+              <Link href={`/product/${item.slug}`} onClick={dismiss} className="flex items-center gap-3 p-3 transition hover:bg-navy/[0.03]">
+                <img src={item.image} alt="" className="h-16 w-20 shrink-0 rounded-lg object-cover object-bottom" loading="lazy" decoding="async" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-extrabold text-navy">{item.name}</span>
+                  <span className="mt-0.5 block text-[11px] text-navy/60">
+                    {item.sizeLabel} / {item.heightLabel}
+                  </span>
+                  <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-sm font-extrabold text-navy">
+                      {formatPrice(item.price)} <span className="text-[11px] font-bold text-navy/70">{siteConfig.currency}</span>
+                    </span>
+                    <span className="text-[11px] font-extrabold text-emerald-700">
+                      توفر {formatPrice(item.saving)} {siteConfig.currency}
+                    </span>
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className="border-t border-navy/10 p-3">
+          <button type="button" onClick={dismiss} className="w-full rounded-full border border-navy/15 py-2.5 text-[13px] font-bold text-navy/70">
+            لأ شكراً، كمل في المنتج
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
