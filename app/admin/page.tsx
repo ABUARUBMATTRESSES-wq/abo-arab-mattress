@@ -141,6 +141,27 @@ export default function AdminPage() {
     }
   };
 
+  const deleteOrder = async (id: string) => {
+    if (!window.confirm("متأكد إنك عايز تمسح الطلب ده نهائي؟ مش هينفع يترجع تاني.")) return;
+    setRowErrors((m) => ({ ...m, [id]: "" }));
+    try {
+      const res = await fetch("/api/admin/orders", {
+        method: "DELETE",
+        headers: { "content-type": "application/json", "x-admin-request": "1" },
+        body: JSON.stringify({ id }),
+      });
+      if (res.status === 401) { setUnlocked(false); return; }
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.ok) {
+        setRowErrors((m) => ({ ...m, [id]: "الطلب مااتمسحش. حاول تاني." }));
+        return;
+      }
+      setOrders((rows) => rows.filter((o) => o.id !== id));
+    } catch {
+      setRowErrors((m) => ({ ...m, [id]: "مشكلة اتصال. الطلب مااتمسحش." }));
+    }
+  };
+
   useEffect(() => {
     // عند فتح الصفحة من الأول، رجّع الجلسة الشغالة بدل ما نطلب كلمة السر تاني.
     (async () => {
@@ -243,13 +264,23 @@ export default function AdminPage() {
                       )}
                       {rowErrors[o.id] && <p className="mt-1 text-xs font-bold text-red-600">{rowErrors[o.id]}</p>}
                     </div>
-                    <select
-                      value={normalizeStatus(o.status)}
-                      onChange={(e) => changeStatus(o.id, e.target.value)}
-                      className="rounded-xl border border-navy/15 bg-white px-4 py-2.5 font-bold text-navy outline-none focus:border-navy/40"
-                    >
-                      {STATUSES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-                    </select>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={normalizeStatus(o.status)}
+                        onChange={(e) => changeStatus(o.id, e.target.value)}
+                        className="rounded-xl border border-navy/15 bg-white px-4 py-2.5 font-bold text-navy outline-none focus:border-navy/40"
+                      >
+                        {STATUSES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => deleteOrder(o.id)}
+                        aria-label="مسح الطلب"
+                        className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-extrabold text-red-700 transition hover:bg-red-100"
+                      >
+                        مسح
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
