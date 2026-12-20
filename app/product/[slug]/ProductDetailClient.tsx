@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler } from "lucide-react";
+import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler, Banknote } from "lucide-react";
 import { Product } from "@/lib/types";
 import { getVariant, formatPrice, computeDiscountPercent, products } from "@/lib/products";
 import { findCheaperAlternatives } from "@/lib/brands";
@@ -187,10 +187,43 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     });
   };
 
+  // أسئلة المنتج من محتوى الموقع المنشور: المقاسات، الضمان، الاسترجاع، التوصيل، الدفع.
+  const productFaq = [
+    {
+      q: "إزاي أختار المقاس المناسب؟",
+      a: "اختار العرض والطول من الاختيارات فوق. المقاسات المعروضة من 90×190 لحد 200×200، ولو محتاج مقاس مش موجود بننفّذ مقاسات خاصة حسب الطلب — كلمنا على واتساب.",
+    },
+    {
+      q: "الضمان كام سنة؟",
+      a: "المراتب عليها ضمان 10 سنوات ضد عيوب الصناعة.",
+    },
+    {
+      q: "ينفع أستبدل أو أرجّع؟",
+      a: "الاستبدال أو الاسترجاع خلال 14 يوم من استلام المنتج، حسب شروط الاسترجاع المنشورة على الموقع.",
+    },
+    {
+      q: "التوصيل بياخد قد إيه وبيتكلف كام؟",
+      a: "التوصيل من 24 لـ72 ساعة من تأكيد الطلب. في القاهرة والجيزة الشحن 500 ج.م، ومجاني للطلبات من 20,000 ج.م. باقي المحافظات 300 ج.م لكل مرتبة، و300 ج.م للطلب لو من غير مراتب.",
+    },
+    {
+      q: "الدفع إزاي؟",
+      a: "الدفع عند الاستلام كاش للمندوب. الدفع أونلاين لسه مش متاح على الموقع، وهيتفتح لما يتفعّل الدفع الإلكتروني.",
+    },
+  ];
+
   return (
     <>
       <Header />
       <main className="container-app pt-6 pb-28 md:pb-12">
+        {/* على الموبايل: اسم المنتج والسعر قبل الصورة، عشان يبانوا من غير سكرول */}
+        <div className="mb-4 lg:hidden">
+          <p className="text-[20px] font-extrabold leading-snug text-navy">{product.name}</p>
+          {variant && (
+            <div className="mt-1.5">
+              <PriceTag price={variant.price} originalPrice={variant.originalPrice} />
+            </div>
+          )}
+        </div>
         <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
           {/* معرض الصور */}
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
@@ -401,6 +434,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
                 <Truck size={16} className="shrink-0 text-gold-dark" /> توصيل لكل المحافظات في ٢٤–٧٢ ساعة
               </div>
+              <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
+                <Banknote size={16} className="shrink-0 text-gold-dark" /> الدفع عند الاستلام
+              </div>
             </div>
           </div>
         </div>
@@ -526,6 +562,18 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           ) : (
             <p className="max-w-3xl leading-8 text-navy/70">{product.description}</p>
           )}
+        </section>
+
+        <section className="mt-16 max-w-3xl">
+          <h2 className="section-title mb-6">أسئلة شائعة</h2>
+          <div className="space-y-2">
+            {productFaq.map((item) => (
+              <details key={item.q} className="card p-4 open:bg-white">
+                <summary className="cursor-pointer list-none font-extrabold text-navy marker:hidden">{item.q}</summary>
+                <p className="mt-2 leading-7 text-navy/75">{item.a}</p>
+              </details>
+            ))}
+          </div>
         </section>
 
         <div className="mt-10">
