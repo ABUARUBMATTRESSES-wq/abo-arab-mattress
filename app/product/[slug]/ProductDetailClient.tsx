@@ -255,7 +255,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           {/* تفاصيل المنتج */}
           <div className="min-w-0">
             {/* على الموبايل: الاسم والسعر تحت الصورة، وثابتين فوق وانت بتختار المقاس */}
-            <div className="sticky top-16 z-30 -mt-2 mb-3 bg-white/95 py-2 backdrop-blur lg:hidden">
+            <div className="sticky top-[126px] z-30 -mt-2 mb-3 border-b border-navy/10 bg-white/95 py-2 backdrop-blur lg:hidden">
               <h1 className="text-[19px] font-extrabold leading-snug text-navy">{product.name}</h1>
               {variant && (
                 <div className="mt-1">
