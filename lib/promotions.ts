@@ -42,14 +42,14 @@ export const promoCategories: PromoCategory[] = [
   },
   {
     id: "wonderland-fiber-pillows",
-    title: "مخدات وخداديات وندر لاند الفيبر",
+    title: "مخدات وندر لاند الفيبر",
     rate: 15,
     scope: "المخدات والخداديات الفيبر من وندر لاند",
     shopHref: "/shop?category=pillows&brand=wonderland",
   },
   {
     id: "memory-microfiber",
-    title: "مخدات وخداديات ميموري فوم وميكرو فيبر",
+    title: "مخدات ميموري فوم وميكرو فيبر",
     rate: 5,
     scope: "المخدات والخداديات الميموري فوم والميكرو فيبر من كل الماركات",
     shopHref: "/shop?category=pillows",
