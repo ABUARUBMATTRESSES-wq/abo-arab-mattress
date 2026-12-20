@@ -220,15 +220,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     <>
       <Header />
       <main className="container-app pt-6 pb-28 md:pb-12">
-        {/* على الموبايل: اسم المنتج والسعر قبل الصورة، عشان يبانوا من غير سكرول */}
-        <div className="mb-4 lg:hidden">
-          <h1 className="text-[20px] font-extrabold leading-snug text-navy">{product.name}</h1>
-          {variant && (
-            <div className="mt-1.5">
-              <PriceTag price={variant.price} originalPrice={variant.originalPrice} />
-            </div>
-          )}
-        </div>
         <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
           {/* معرض الصور */}
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
@@ -263,6 +254,15 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
           {/* تفاصيل المنتج */}
           <div className="min-w-0">
+            {/* على الموبايل: الاسم والسعر تحت الصورة، وثابتين فوق وانت بتختار المقاس */}
+            <div className="sticky top-16 z-30 -mt-2 mb-3 bg-white/95 py-2 backdrop-blur lg:hidden">
+              <h1 className="text-[19px] font-extrabold leading-snug text-navy">{product.name}</h1>
+              {variant && (
+                <div className="mt-1">
+                  <PriceTag price={variant.price} originalPrice={variant.originalPrice} />
+                </div>
+              )}
+            </div>
             <div className="mb-2 flex items-center gap-2">
               {product.isNew && <span className="badge-gold">جديد</span>}
               {product.reviewsCount > 0 && (
