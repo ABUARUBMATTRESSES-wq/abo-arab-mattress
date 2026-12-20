@@ -217,7 +217,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       <main className="container-app pt-6 pb-28 md:pb-12">
         {/* على الموبايل: اسم المنتج والسعر قبل الصورة، عشان يبانوا من غير سكرول */}
         <div className="mb-4 lg:hidden">
-          <p className="text-[20px] font-extrabold leading-snug text-navy">{product.name}</p>
+          <h1 className="text-[20px] font-extrabold leading-snug text-navy">{product.name}</h1>
           {variant && (
             <div className="mt-1.5">
               <PriceTag price={variant.price} originalPrice={variant.originalPrice} />
@@ -267,7 +267,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 </span>
               )}
             </div>
-            <h1 className="text-[24px] font-extrabold leading-snug text-navy sm:text-[30px]">{product.name}</h1>
+            <p className="hidden text-[24px] font-extrabold leading-snug text-navy sm:text-[30px] lg:block">{product.name}</p>
             {factsLine && <p className="mt-2 text-[13px] font-bold leading-6 text-navy/70">{factsLine}</p>}
             {sectionName && sectionSlug && (
               <Link
