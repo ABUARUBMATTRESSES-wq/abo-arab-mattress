@@ -41,9 +41,9 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-navy/10 bg-white/95 backdrop-blur">
       <AnnouncementBar />
 
-      <div className="container-app flex h-16 items-center justify-between gap-3 lg:h-[76px]">
-        <Link href="/" className="flex min-w-0 items-center gap-2.5">
-          <img src="/brand-mark.svg" alt="شعار أبو عرب" width="44" height="56" className="h-11 w-9 shrink-0 object-contain lg:h-12 lg:w-10" />
+      <div className="container-app flex h-16 items-center justify-between gap-2 sm:gap-3 lg:h-[76px]">
+        <Link href="/" className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+          <img src="/brand-mark.svg" alt="شعار أبو عرب" width="44" height="56" className="h-11 w-8 shrink-0 object-contain sm:w-9 lg:h-12 lg:w-10" />
           <span className="min-w-0 leading-tight">
             <span className="block truncate text-[12px] font-extrabold tracking-tight text-navy min-[375px]:text-[13px] sm:text-[15px] lg:text-lg">{siteConfig.brandNameAr}</span>
             <span className="hidden text-[11px] font-semibold tracking-wide text-gold-dark sm:block">{siteConfig.slogan}</span>
@@ -99,14 +99,14 @@ export default function Header() {
             aria-label="بحث"
             aria-expanded={searchOpen}
             onClick={() => setSearchOpen((v) => !v)}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05]"
+            className="flex h-10 w-9 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05] sm:w-10"
           >
             {searchOpen ? <X size={20} /> : <Search size={20} />}
           </button>
           <Link
             href="/cart"
             aria-label="السلة"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05]"
+            className="relative flex h-10 w-9 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05] sm:w-10"
           >
             <ShoppingCart size={20} />
             {itemsCount > 0 && (
@@ -120,7 +120,7 @@ export default function Header() {
             aria-label="القائمة"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05] lg:hidden"
+            className="flex h-10 w-9 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05] sm:w-10 lg:hidden"
           >
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
