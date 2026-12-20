@@ -46,9 +46,13 @@ function CountUpItem({ stat }: { stat: CountUpStat }) {
 
   return (
     <div ref={ref} className="px-4 text-center">
-      <p className="text-[34px] font-extrabold leading-none text-navy sm:text-[40px]" aria-label={`${stat.value}${stat.suffix ?? ""} ${stat.label}`}>
+      <p className="text-[34px] font-extrabold leading-none text-navy sm:text-[40px]">
         <span aria-hidden="true">
           {shown.toLocaleString("ar-EG")}
+          {stat.suffix ?? ""}
+        </span>
+        <span className="sr-only">
+          {stat.value.toLocaleString("ar-EG")}
           {stat.suffix ?? ""}
         </span>
       </p>
