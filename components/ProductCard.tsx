@@ -74,6 +74,7 @@ export default function ProductCard({
         </div>
         <Link
           href={`/product/${product.slug}`}
+          aria-label={`عرض تفاصيل ${product.name}`}
           className="mt-2.5 flex min-h-[44px] w-full items-center justify-center rounded-full border border-navy/15 text-[13px] font-bold text-navy transition group-hover:border-navy group-hover:bg-navy group-hover:text-white"
         >
           عرض التفاصيل
