@@ -42,10 +42,10 @@ export default function Header() {
       <AnnouncementBar />
 
       <div className="container-app flex h-16 items-center justify-between gap-3 lg:h-[76px]">
-        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5">
+        <Link href="/" className="flex min-w-0 items-center gap-2.5">
           <img src="/brand-mark.svg" alt="شعار أبو عرب" width="44" height="56" className="h-11 w-9 shrink-0 object-contain lg:h-12 lg:w-10" />
-          <span className="leading-tight">
-            <span className="block whitespace-nowrap text-[15px] font-extrabold text-navy sm:text-base lg:text-lg">{siteConfig.brandNameAr}</span>
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate text-[15px] font-extrabold text-navy sm:text-base lg:text-lg">{siteConfig.brandNameAr}</span>
             <span className="hidden text-[11px] font-semibold tracking-wide text-gold-dark sm:block">{siteConfig.slogan}</span>
           </span>
         </Link>
