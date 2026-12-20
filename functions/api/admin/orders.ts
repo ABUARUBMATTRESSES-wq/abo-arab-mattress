@@ -33,7 +33,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   return json({ ok: true });
 };
 
-export const onRequestDelete: PagesFunction = async ({ request, env }) => {
+export const onRequestDelete: PagesFunction<Env> = async ({ request, env }) => {
   if (request.headers.get("x-admin-request") !== "1") return json({ ok: false }, 403);
   if (!(await isAdmin(request, env.SESSION_SECRET))) return json({ ok: false }, 401);
   let data: any;
