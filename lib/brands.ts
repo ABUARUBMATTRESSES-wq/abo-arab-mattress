@@ -55,7 +55,7 @@ export const brands: Brand[] = [
   {
     id: "drom",
     name: "دروم",
-    logo: "/brands/7-drom.png",
+    logo: "/brands/7-drom.webp",
     keywords: ["دروم"],
     note: "دروم من منتجات سليب هاي",
   },
