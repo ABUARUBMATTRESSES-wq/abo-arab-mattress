@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Star, Scale } from "lucide-react";
 import { Product } from "@/lib/types";
-import { getDefaultVariant } from "@/lib/catalog-helpers";
+import { getDefaultVariant, arabicDigits } from "@/lib/catalog-helpers";
 import { getCardSummary } from "@/lib/card-summary";
 import PriceTag from "./PriceTag";
 import { productImageAtWidth, productImageSrcSet } from "@/lib/product-images";
@@ -35,7 +35,7 @@ export default function ProductCard({
       : product.heights[0]?.label;
     const cls = getConstructionClass(product);
     const springLabel = cls ? constructionClassLabels[cls] : product.springType;
-    const line = [heightLabel ? `ارتفاع ${heightLabel}` : null, springLabel].filter(Boolean).join(" · ");
+    const line = [heightLabel ? `ارتفاع ${arabicDigits(heightLabel)}` : null, springLabel].filter(Boolean).join(" · ");
     return (
       <Link
         href={`/product/${product.slug}`}
