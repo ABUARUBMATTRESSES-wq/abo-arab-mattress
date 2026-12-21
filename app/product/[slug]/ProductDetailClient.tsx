@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler, Banknote, X } from "lucide-react";
-import { Product } from "@/lib/types";
+import { Product, VariantPrice } from "@/lib/types";
 import { getVariant, formatPrice, computeDiscountPercent, products } from "@/lib/products";
 import { findCheaperAlternatives, findUpgradeStep } from "@/lib/brands";
 import { sectionOf, sections } from "@/lib/taxonomy";
@@ -15,6 +15,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PriceTag from "@/components/PriceTag";
 import AddOnsBlock from "@/components/AddOnsBlock";
+import ProductCard from "@/components/ProductCard";
 import { productImageAtWidth, productImageSrcSet } from "@/lib/product-images";
 
 export default function ProductDetailClient({ product }: { product: Product }) {
@@ -119,6 +120,29 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     () => findUpgradeStep(product, products, sizeId, heightId),
     [product, sizeId, heightId]
   );
+  // كل المقاسات المتاحة بنفس الارتفاع المختار، بأسعار الكتالوج زي ما هي
+  // ٣ موديلات تانية بنفس المقاس، الأقرب سعرًا للموديل الحالي
+  const sameSizePicks = useMemo(() => {
+    if (!variant) return [];
+    return products
+      .filter((p) => p.id !== product.id && p.category === "mattresses")
+      .map((p) => ({ p, v: getVariant(p, sizeId, heightId) ?? p.variantPrices.find((v) => v.sizeId === sizeId) }))
+      .filter((x): x is { p: Product; v: VariantPrice } => Boolean(x.v))
+      .sort((a, b) => Math.abs(a.v.price - variant.price) - Math.abs(b.v.price - variant.price))
+      .slice(0, 3)
+      .map((x) => x.p);
+  }, [product.id, sizeId, heightId, variant]);
+
+  const sizePriceRows = useMemo(() => {
+    return product.sizes
+      .map((sz) => {
+        const v = getVariant(product, sz.id, heightId);
+        if (!v) return null;
+        return { sizeId: sz.id, label: `${sz.widthCm} × ${sz.lengthCm} سم`, price: v.price };
+      })
+      .filter((row): row is { sizeId: string; label: string; price: number } => row !== null)
+      .sort((a, b) => a.price - b.price);
+  }, [product, heightId]);
 
   useEffect(() => {
     // Report the variant the visitor actually opened (from the URL), not the default.
@@ -225,7 +249,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   return (
     <>
       <Header />
-      <main className="container-app pt-6 pb-28 md:pb-12">
+      <main className="container-app pt-6 pb-28 md:pb-24">
         <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
           {/* معرض الصور */}
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
@@ -369,6 +393,32 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               )}
             </div>
 
+            {/* جدول كل المقاسات وأسعارها — نفس أسعار الكتالوج، بيتحسب على الارتفاع المختار */}
+            {sizePriceRows.length > 1 && (
+              <details className="mt-3 rounded-2xl border border-navy/10 bg-white px-4 py-3">
+                <summary className="cursor-pointer list-none text-[13px] font-extrabold text-[#85691a]">
+                  كل المقاسات والأسعار ({sizePriceRows.length} مقاس)
+                </summary>
+                <div className="mt-3 divide-y divide-navy/[0.07]">
+                  {sizePriceRows.map((row) => (
+                    <div key={row.sizeId} className="flex items-center justify-between gap-3 py-2 text-[13px]">
+                      <span className="font-bold text-navy/70">{row.label}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="font-extrabold text-navy">{row.price.toLocaleString("ar-EG")} ج.م</span>
+                        <button
+                          type="button"
+                          onClick={() => setSizeId(row.sizeId)}
+                          className="rounded-full border border-navy/15 px-2.5 py-1 text-[11px] font-bold text-navy transition hover:border-gold hover:text-gold-dark"
+                        >
+                          اختار
+                        </button>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            )}
+
             {/* السعر بيظهر بعد ما المقاس يتحدد */}
             <div className="mt-5 border-t border-navy/10 pt-5">
               {selectedSize && (
@@ -458,7 +508,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             </div>
 
             {/* شريط ثابت على الموبايل: السعر الإجمالي وزر الإضافة للسلة (نفس الدالة والتتبع الموجودين) */}
-            <div className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-navy/10 bg-white px-4 py-2 transition-transform md:hidden ${showSticky ? "translate-y-0" : "pointer-events-none translate-y-full"}`}>
+            <div className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-navy/10 bg-white px-4 py-2 transition-transform ${showSticky ? "translate-y-0" : "pointer-events-none translate-y-full"}`}>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-navy/70">الإجمالي</p>
                 <p className="truncate text-lg font-extrabold text-navy">
@@ -542,11 +592,29 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 className={`flex items-center justify-between p-4 text-sm ${i % 2 === 0 ? "bg-white" : "bg-paper"}`}
               >
                 <span className="font-bold text-navy/70">{spec.label}</span>
-                <span className="font-extrabold text-navy">{spec.value}</span>
+                <span className="font-extrabold text-navy">
+                  {spec.value && spec.value.trim() ? spec.value : "يُؤكد مع المعرض قبل الطلب"}
+                </span>
               </div>
             ))}
           </div>
         </section>
+
+        {/* موديلات تانية بنفس المقاس — آخر الصفحة عشان للعميل يبقى فيه مخرج */}
+        {sameSizePicks.length > 0 && (
+          <section className="mt-16">
+            <h2 className="section-title mb-2">موديلات تانية بمقاس {selectedSize.widthCm} × {selectedSize.lengthCm} سم</h2>
+            <p className="mb-6 text-center text-sm text-navy/70">نفس المقاس اللي اختارته، من موديلات تانية في الكتالوج.</p>
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+              {sameSizePicks.map((p) => <ProductCard key={p.id} product={p} compact />)}
+            </div>
+            <p className="mt-6 text-center">
+              <Link href={`/shop?size=${sizeId}`} className="text-sm font-extrabold text-[#85691a] underline underline-offset-4">
+                شوف كل الموديلات بمقاس {selectedSize.widthCm} × {selectedSize.lengthCm} سم
+              </Link>
+            </p>
+          </section>
+        )}
 
         <section className="mt-16">
           <h2 className="section-title mb-6">عن المنتج</h2>
