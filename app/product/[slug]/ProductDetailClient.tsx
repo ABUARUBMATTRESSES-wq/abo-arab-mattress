@@ -176,7 +176,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       currency: "EGP",
     });
     setAddedMessage(true);
-    setTimeout(() => setAddedMessage(false), 2500);
+    setTimeout(() => setAddedMessage(false), 3000);
   };
 
   const whatsappMessage = `السلام عليكم، حابب أطلب:\n\n🛏️ ${product.name}\nالمقاس: ${selectedSize.label}\nالارتفاع: ${selectedHeight.label}\nالكمية: ${quantity}\nالسعر: ${formatPrice(variant.price * quantity)} ${siteConfig.currency}\n\nمنتظر ردكم 🙏`;
@@ -453,6 +453,16 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 <Check size={16} /> تمت الإضافة إلى السلة بنجاح
               </p>
             )}
+
+            {/* توست فوق الشريط الثابت — بيظهر ٣ ثواني وبيروح لوحده */}
+            <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-16 z-50 flex justify-center px-4">
+              {addedMessage && (
+                <div className="pointer-events-auto flex items-center gap-3 rounded-full bg-navy px-4 py-2.5 text-sm font-bold text-white shadow-luxury">
+                  <Check size={16} aria-hidden="true" /> اتضافت للسلة
+                  <Link href="/cart" className="rounded-full bg-gold px-3 py-1 text-[13px] font-extrabold text-navy">اعرض السلة</Link>
+                </div>
+              )}
+            </div>
 
             <div className="mt-5 grid grid-cols-2 gap-2 text-[12px] font-bold text-navy/70">
               {product.warrantyYears > 0 && (
