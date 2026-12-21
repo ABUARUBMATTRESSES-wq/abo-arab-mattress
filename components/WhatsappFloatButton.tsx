@@ -11,7 +11,7 @@ export default function WhatsappFloatButton({ message }: { message?: string }) {
   return (
     <>
       {/* Mobile: a fixed bar with its own reserved space (the page has bottom padding), so it never covers content. */}
-      <div className="fixed inset-x-0 bottom-0 z-50 flex h-14 items-center justify-center border-t border-navy/10 bg-white md:hidden">
+      <div className={`${pathname.startsWith("/product/") ? "hidden" : "fixed"} inset-x-0 bottom-0 z-50 flex h-14 items-center justify-center border-t border-navy/10 bg-white md:hidden`}>
         <a
           href={link}
           target="_blank"
