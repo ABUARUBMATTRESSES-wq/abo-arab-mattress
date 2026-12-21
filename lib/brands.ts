@@ -99,7 +99,7 @@ export interface CheaperAlternative {
 
 // بصمة الحشو من نص الكتالوج المنشور: هل المنتج فيه طبقة ميموري فوم؟
 // المقارنة بتحصل على البصمة نفسها، فمنتج فيه ميموري مش هيقترح منتج من غيره.
-function hasMemoryFoam(p: Product): boolean {
+export function hasMemoryFoam(p: Product): boolean {
   const text = [
     p.name,
     p.shortDescription,
@@ -108,6 +108,69 @@ function hasMemoryFoam(p: Product): boolean {
     ...p.specs.map((s) => s.label + " " + s.value),
   ].join(" ");
   return /ميموري/.test(text);
+}
+
+// نفس فكرة بصمة الحشو: هل المنتج فيه لاتكس؟ (المقارنة بتحصل على نفس البصمة)
+function hasLatex(p: Product): boolean {
+  const text = [
+    p.name,
+    p.shortDescription,
+    p.readableDescription?.intro ?? "",
+    ...(p.readableDescription?.points ?? []),
+    ...p.specs.map((s) => s.label + " " + s.value),
+  ].join(" ");
+  return /لاتكس/.test(text);
+}
+
+// «الخطوة اللي بعدها»: أقرب موديل أعلى سعرًا من نفس الماركة وبنفس البناء والمقاس والارتفاع.
+// الفرق المعروض هو فرق السعر الموجود في الكتالوج نفسه — مفيش أي رقم سعر بيتحسب أو بيتغيّر هنا.
+export interface UpgradeStep {
+  product: Product;
+  price: number;
+  priceDiff: number;
+  warrantyDiff: number;
+  sizeLabel: string;
+  heightLabel: string;
+}
+
+export function findUpgradeStep(
+  current: Product,
+  all: Product[],
+  sizeId: string,
+  heightId: string
+): UpgradeStep | null {
+  if (current.category !== "mattresses") return null;
+  const currentBrand = getProductBrandId(current.name);
+  const currentVariant = current.variantPrices.find((v) => v.sizeId === sizeId && v.heightId === heightId);
+  if (!currentBrand || !currentVariant || currentVariant.price <= 0) return null;
+
+  // الأولوية لموديل من نفس الماركة؛ لو مفيش، نقبل نفس البناء من ماركة تانية
+  const search = (sameBrandOnly: boolean): UpgradeStep | null => {
+    let best: UpgradeStep | null = null;
+    for (const candidate of all) {
+      if (candidate.id === current.id) continue;
+      if (candidate.category !== "mattresses") continue;
+      if (sameBrandOnly && getProductBrandId(candidate.name) !== currentBrand) continue;
+      if (!current.springType || !candidate.springType || current.springType !== candidate.springType) continue;
+      if (hasMemoryFoam(current) !== hasMemoryFoam(candidate)) continue;
+
+      const cv = candidate.variantPrices.find((v) => v.sizeId === sizeId && v.heightId === heightId);
+      if (!cv || cv.price <= currentVariant.price) continue;
+
+      const diff = cv.price - currentVariant.price;
+      if (best && best.priceDiff <= diff) continue;
+      best = {
+        product: candidate,
+        price: cv.price,
+        priceDiff: diff,
+        warrantyDiff: (candidate.warrantyYears ?? 0) - (current.warrantyYears ?? 0),
+        sizeLabel: candidate.sizes.find((s) => s.id === sizeId)?.label ?? sizeId,
+        heightLabel: candidate.heights.find((h) => h.id === heightId)?.label ?? heightId,
+      };
+    }
+    return best;
+  };
+  return search(true) ?? search(false);
 }
 
 export function findCheaperAlternatives(
@@ -195,6 +258,133 @@ export function findCheaperAlternatives(
     .slice(0, max);
 }
 
+
+// عائلة نوع السوست بعائلات الكتالوج نفسه (نفس تقسيم lib/taxonomy):
+// «سوست منفصلة» و«مراتب منفصلة(بوكيت)» عيلة واحدة، وكل أنواع المتصلة عيلة واحدة.
+// المقارنة بتتم على العيلة مش على نص الاسم، وإلا نفس النوع بنصين مختلفين كان بيتحسب مختلف.
+export function springFamily(p: Product): string | null {
+  const s = p.springType ?? "";
+  if (s === "سوست متصلة" || s === "مراتب متصلة ألماني" || s === "مراتب متصلة (أمريكي)") return "connected";
+  if (s === "سوست منفصلة" || s === "مراتب منفصلة(بوكيت)") return "pocket";
+  // كل المراتب الطبي من غير سوست عيلة واحدة (بدون سوست / فوم / إسفنج مضغوط / رول)
+  if (s === "مراتب بدون سوست" || s === "فوم" || s === "إسفنج مضغوط" || s === "مراتب رول") return "no-springs";
+  return s || null;
+}
+
+// بديل من نفس الفئة: وندر لاند، نفس نوع السوست والحشو، نفس المقاس، أقرب ارتفاع متاح، وبسعر أقل.
+// مفيش حد لفرق الارتفاع (قرار العميل): بنقبل أقرب ارتفاع موجود ونكتبه على الكارت.
+// لو مفيش بديل يستوفي الشروط → مفيش بديل خالص (مفيش أرخص من فئة تانية ولا أغلى).
+export interface ClassAlternative {
+  product: Product;
+  variant: VariantPrice;
+  currentPrice: number;
+  sizeLabel: string;
+  heightLabel: string;
+  heightDiffCm: number;
+}
+
+// بدائل ثابتة حددها العميل بنفسه (٢١ ديسمبر ٢٠٢٦): بتتعرض زي ما هي ومش بتتغير بفلتر الارتفاع أو السعر.
+// المفتاح: id المنتج الحالي، والقيمة: id/slug بديل وندر لاند.
+// أقل توفير يستاهل إنه يتعرض: أي بديل يوفّر أقل من ١٠٠ ج.م مش بيتعرض (قرار العميل ٢١ ديسمبر)
+export const MIN_SAVING_EGP = 100;
+
+export const FIXED_ALTERNATIVES: Record<string, string[]> = {
+  pedic: ["comfy"],
+  retro: ["rivera"],
+  "mario-15": ["new-marriott-soft"],
+  "memory-top-mattress": ["imperial"],
+  "romeo-juliet": ["comfy"],
+};
+
+// يبني بديل ثابت لنفس المقاس بأقرب ارتفاع متاح (من غير أي فلتر تاني)
+function fixedAlternatives(
+  current: Product,
+  all: Product[],
+  sizeId: string,
+  currentVariant: VariantPrice,
+  currentCm: number,
+  slugs: string[]
+): ClassAlternative[] {
+  const out: ClassAlternative[] = [];
+  for (const slug of slugs) {
+    const cand = all.find((c) => c.id === slug || c.slug === slug);
+    if (!cand) continue;
+    const options = cand.variantPrices.filter((v) => v.sizeId === sizeId && v.price > 0 && currentVariant.price - v.price >= MIN_SAVING_EGP);
+    if (!options.length) continue;
+    let best = options[0];
+    let bestDiff = Number.POSITIVE_INFINITY;
+    for (const v of options) {
+      const cm = cand.heights.find((h) => h.id === v.heightId)?.cm ?? 0;
+      const diff = cm > 0 && currentCm > 0 ? Math.abs(cm - currentCm) : 0;
+      if (diff < bestDiff) { bestDiff = diff; best = v; }
+    }
+    const h = cand.heights.find((x) => x.id === best.heightId);
+    out.push({
+      product: cand,
+      variant: best,
+      currentPrice: currentVariant.price,
+      sizeLabel: cand.sizes.find((sz) => sz.id === sizeId)?.label ?? sizeId,
+      heightLabel: h?.label ?? best.heightId,
+      heightDiffCm: Number.isFinite(bestDiff) ? bestDiff : 0,
+    });
+  }
+  return out;
+}
+
+export function findWonderlandSameClass(
+  current: Product,
+  all: Product[],
+  sizeId: string,
+  heightId: string,
+  max = 3,
+  allowAnyBrand = false
+): ClassAlternative[] {
+  const currentVariant = current.variantPrices.find((v) => v.sizeId === sizeId && v.heightId === heightId);
+  if (!currentVariant) return [];
+  const cc = getConstructionClass(current);
+  const currentCm = current.heights.find((h) => h.id === heightId)?.cm ?? 0;
+  // بدائل العميل الثابتة بتتقدّم على أي فلتر
+  const fixedSlugs = FIXED_ALTERNATIVES[current.id];
+  if (fixedSlugs) return fixedAlternatives(current, all, sizeId, currentVariant, currentCm, fixedSlugs).slice(0, max);
+  const rows: ClassAlternative[] = [];
+
+  for (const cand of all) {
+    if (cand.id === current.id || cand.category !== current.category) continue;
+    if (!allowAnyBrand && getProductBrandId(cand.name) !== "wonderland") continue;
+    if (cc && getConstructionClass(cand) !== cc) continue;
+    if (!current.springType || springFamily(cand) !== springFamily(current)) continue;
+    if (hasMemoryFoam(current) !== hasMemoryFoam(cand)) continue;
+    if (hasLatex(current) !== hasLatex(cand)) continue;
+    for (const v of cand.variantPrices) {
+      if (v.sizeId !== sizeId || v.price <= 0 || currentVariant.price - v.price < MIN_SAVING_EGP) continue;
+      const h = cand.heights.find((x) => x.id === v.heightId);
+      // فرق الارتفاع بيتحسب بس لو ارتفاع الطرفين معروف؛ الارتفاع «قياسي» مالوش رقم فمش بنخترع فرق
+      const candCm = h?.cm ?? 0;
+      const diff = candCm > 0 && currentCm > 0 ? Math.abs(candCm - currentCm) : 0;
+      rows.push({
+        product: cand,
+        variant: v,
+        currentPrice: currentVariant.price,
+        sizeLabel: cand.sizes.find((sz) => sz.id === sizeId)?.label ?? sizeId,
+        heightLabel: h?.label ?? v.heightId,
+        heightDiffCm: diff,
+      });
+    }
+  }
+
+  // أفضل اختيار لكل موديل: الأقرب في الارتفاع وبعده الأرخص
+  const best = new Map<string, ClassAlternative>();
+  for (const r of rows) {
+    const cur = best.get(r.product.id);
+    if (!cur || r.heightDiffCm < cur.heightDiffCm || (r.heightDiffCm === cur.heightDiffCm && r.variant.price < cur.variant.price)) {
+      best.set(r.product.id, r);
+    }
+  }
+  return [...best.values()]
+    .sort((a, b) => a.heightDiffCm - b.heightDiffCm || a.variant.price - b.variant.price)
+    .slice(0, max);
+}
+
 // تصنيف المرتبة حسب التصنيع: يُشتق فقط من نوع السوست الموثق في الكتالوج وما يذكره اسم المنتج صراحة (ميموري فوم / طبي).
 // المنتجات غير الموثقة التصنيع لا تُصنَّف (null) بدلاً من التخمين.
 export type ConstructionClass = "connected" | "pocket" | "medical-no-springs";
@@ -206,7 +396,8 @@ export const constructionClassLabels: Record<ConstructionClass, string> = {
 };
 
 // موديلات أكد المالك (23 نوفمبر 2026) إنها طبية بدون سوست؛ الاسم مبيقولش "طبي" فمحتاجة تحديد صريح.
-const ownerConfirmedMedicalNoSpring = ["comfy", "new-marriott-15-cm", "new-marriott-soft"];
+// تصنيفات أكّدها العميل بنفسه (٢١ ديسمبر): سيتي وريبوند إسفنج مضغوط بدون سوست = طبي بدون سوست.
+const ownerConfirmedMedicalNoSpring = ["comfy", "new-marriott-15-cm", "new-marriott-soft", "city-15", "rebound-mattress", "neo-deluxe-15"];
 
 export function getConstructionClass(p: Product): ConstructionClass | null {
   if (p.category !== "mattresses") return null;

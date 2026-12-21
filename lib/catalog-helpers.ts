@@ -15,6 +15,28 @@ export function formatPrice(value: number): string {
   return value.toLocaleString("ar-EG");
 }
 
+// أرقام عربية للعرض بس (مش بيغيّر بيانات الكتالوج)
+export function arabicDigits(text: string): string {
+  const AR = "٠١٢٣٤٥٦٧٨٩";
+  return text.replace(/\d/g, (d) => AR[Number(d)]);
+}
+
+// المقاسات المتاحة مجمّعة بالعرض بدل سطر أرقام ملزوقة: عرض ٩٠: أطوال ١٩٠ / ١٩٥ / ٢٠٠
+export function groupSizesByWidth(sizes: { label: string }[]): { width: number; lengths: number[] }[] {
+  const groups = new Map<number, Set<number>>();
+  for (const s of sizes) {
+    const nums = (s.label.match(/\d+/g) || []).map(Number);
+    if (nums.length < 2) continue;
+    const width = Math.min(nums[0], nums[1]);
+    const length = Math.max(nums[0], nums[1]);
+    if (!groups.has(width)) groups.set(width, new Set());
+    groups.get(width)!.add(length);
+  }
+  return [...groups.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([width, lengths]) => ({ width, lengths: [...lengths].sort((a, b) => a - b) }));
+}
+
 export const faqs = [
   {
     question: "إزاي أختار المقاس؟",
@@ -26,7 +48,7 @@ export const faqs = [
   },
   {
     question: "الشحن بكام؟",
-    answer: "القاهرة والجيزة ٥٠٠ جنيه، ومجاني للطلبات من ٢٠,٠٠٠ جنيه أو أكتر. باقي المحافظات ٣٠٠ جنيه لكل مرتبة، و٣٠٠ جنيه للطلب اللي كله إكسسوارات.",
+    answer: "القاهرة والجيزة ٥٠٠ جنيه، ومجاني للطلبات ١٠,٠٠٠ جنيه أو أكتر. باقي المحافظات ٣٠٠ جنيه لكل مرتبة، و٣٠٠ جنيه للطلب اللي كله إكسسوارات.",
   },
   {
     question: "أدفع إزاي؟",

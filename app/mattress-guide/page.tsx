@@ -9,6 +9,7 @@ const groups = {
   "المعرض والتوصيل": [["معرض المراتب في مدينة نصر", "/showroom"], ["", "cairo-delivery"]],
   "اختار قبل ما تشتري": [["", "prices"], ["", "kids-sizes"], ["", "hotel-style"], ["إزاي تختار أفضل مرتبة ليك؟", "/advisor"], ["دليل المقاسات", "/size-guide"]],
   "أنواع المراتب": [["", "connected-springs"], ["", "pocket-springs"], ["", "memory-foam"], ["", "no-springs"], ["", "latex"], ["", "roll-mattresses"], ["", "cotton-mattresses"], ["المراتب الطبية حسب وصف الكتالوج", "/medical-mattresses"], ["مخدات فايبر وميموري فوم", "/pillows"]],
+  "العناية والاختيار": [["", "mattress-care"], ["", "foam-types"], ["", "brands-compare"], ["", "showroom-test"]],
   "مقارنات": [["", "connected-vs-pocket"], ["", "memory-foam-vs-springs"], ["", "forbed-vs-janssen"]],
 };
 export default function GuideIndex() {

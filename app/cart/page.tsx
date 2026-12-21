@@ -5,6 +5,7 @@ import Link from "next/link";
 import Script from "next/script";
 import { Trash2, Minus, Plus, Truck, ShoppingBag, MessageCircle } from "lucide-react";
 import Header from "@/components/Header";
+import AddOnsBlock from "@/components/AddOnsBlock";
 import Footer from "@/components/Footer";
 import { useCart } from "@/context/CartContext";
 import { siteConfig, governorates, buildWhatsappLink } from "@/lib/config";
@@ -405,6 +406,8 @@ export default function CartPage() {
                   التوصيل من ٢٤ لـ٧٢ ساعة من تأكيد الطلب. الدفع عند الاستلام كاش — مفيش دفع أونلاين على الموقع.
                 </p>
               </div>
+
+              <AddOnsBlock compact />
 
               <div className="card space-y-3 p-5">
                 <h2 className="font-extrabold text-navy">بيانات التوصيل</h2>

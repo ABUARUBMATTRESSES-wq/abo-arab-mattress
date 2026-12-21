@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X, Search, ShoppingCart, ChevronDown, Phone } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { siteConfig } from "@/lib/config";
+import { matchSuggestions, searchHref, type SearchItem } from "@/lib/search";
 import AnnouncementBar from "@/components/AnnouncementBar";
 import OfferCard from "@/components/OfferCard";
 import ExitOfferCard from "@/components/ExitOfferCard";
@@ -33,6 +34,19 @@ const mobileLinks = [{ href: "/", label: "الرئيسية" }, ...primaryLinks, 
 export default function Header() {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [searchItems, setSearchItems] = useState<SearchItem[]>([]);
+  const suggestions = searchItems.length && query.trim() ? matchSuggestions(searchItems, query) : [];
+
+  // فهرس الاقتراحات بيتحمّل أول ما خانة البحث تتفتح، عشان الصفحات تفضل خفيفة
+  useEffect(() => {
+    if (!searchOpen) return;
+    let cancelled = false;
+    import("@/lib/search-index")
+      .then((mod) => { if (!cancelled) setSearchItems(mod.searchIndex); })
+      .catch(() => { if (!cancelled) setSearchItems([]); });
+    return () => { cancelled = true; };
+  }, [searchOpen]);
   const { itemsCount } = useCart();
   const pathname = usePathname();
 
@@ -99,14 +113,14 @@ export default function Header() {
             aria-label="بحث"
             aria-expanded={searchOpen}
             onClick={() => setSearchOpen((v) => !v)}
-            className="flex h-10 w-9 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05] sm:w-10"
+            className="relative flex h-10 w-9 items-center justify-center rounded-full text-navy transition after:absolute after:-inset-1.5 after:content-[''] hover:bg-navy/[0.05] sm:w-10"
           >
             {searchOpen ? <X size={20} /> : <Search size={20} />}
           </button>
           <Link
             href="/cart"
             aria-label="السلة"
-            className="relative flex h-10 w-9 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05] sm:w-10"
+            className="relative flex h-10 w-9 items-center justify-center rounded-full text-navy transition after:absolute after:-inset-1.5 after:content-[''] hover:bg-navy/[0.05] sm:w-10"
           >
             <ShoppingCart size={20} />
             {itemsCount > 0 && (
@@ -120,7 +134,7 @@ export default function Header() {
             aria-label="القائمة"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="flex h-10 w-9 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05] sm:w-10 lg:hidden"
+            className="relative flex h-10 w-9 items-center justify-center rounded-full text-navy transition after:absolute after:-inset-1.5 after:content-[''] hover:bg-navy/[0.05] sm:w-10 lg:hidden"
           >
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -130,25 +144,48 @@ export default function Header() {
       {searchOpen && (
         <div className="border-t border-navy/10 bg-white">
           <div className="container-app py-3">
-            <form action="/shop" method="get" onSubmit={() => { setSearchOpen(false); setOpen(false); }} role="search" className="mx-auto flex max-w-2xl items-center gap-2">
-              <input
-                name="q"
-                aria-label="البحث عن منتج"
-                type="search"
-                onKeyDown={(e) => {
-                  // Enter يودّي لنتايج البحث مباشرة
-                  if (e.key !== "Enter") return;
-                  e.preventDefault();
-                  const value = e.currentTarget.value.trim();
-                  window.location.href = value ? `/shop?q=${encodeURIComponent(value)}` : "/shop";
-                }}
-                autoFocus
-                placeholder="دور على مرتبة، مخدة، واقي مرتبة..."
-                className="w-full rounded-full border border-navy/15 bg-white px-5 py-3 text-sm outline-none focus:border-gold"
-              />
-              <button type="submit" aria-label="ابحث" className="btn-primary !min-h-[46px] !px-5">
-                <Search size={18} />
-              </button>
+            <form
+              action="/shop"
+              method="get"
+              onSubmit={(e) => {
+                e.preventDefault();
+                window.location.href = searchHref(query);
+              }}
+              role="search"
+              className="relative mx-auto max-w-2xl"
+            >
+              <div className="flex items-center gap-2">
+                <input
+                  name="q"
+                  aria-label="البحث عن منتج"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.currentTarget.value)}
+                  autoComplete="off"
+                  autoFocus
+                  placeholder="دور على مرتبة، مخدة، واقي مرتبة..."
+                  className="w-full rounded-full border border-navy/15 bg-white px-5 py-3 text-sm outline-none focus:border-gold"
+                />
+                <button type="submit" aria-label="ابحث" className="btn-primary !min-h-[46px] !px-5">
+                  <Search size={18} />
+                </button>
+              </div>
+              {suggestions.length > 0 && (
+                <ul className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-navy/10 bg-white text-right shadow-xl">
+                  {suggestions.map((item) => (
+                    <li key={`${item.kind}-${item.href}-${item.label}`}>
+                      <Link
+                        href={item.href}
+                        onClick={() => { setSearchOpen(false); setQuery(""); }}
+                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm transition hover:bg-navy/[0.04]"
+                      >
+                        <span className="truncate font-bold text-navy">{item.label}</span>
+                        <span className="shrink-0 text-[11px] font-bold text-navy/40">{item.kind}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </form>
           </div>
         </div>

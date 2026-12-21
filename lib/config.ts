@@ -34,7 +34,7 @@ export const siteConfig = {
   metaPixelId: "1415519670660943",
 
   // حد الشحن المجاني بالجنيه
-  freeShippingThreshold: 20000,
+  freeShippingThreshold: 10000,
 
   // رسوم الشحن الثابتة لو الطلب أقل من حد الشحن المجاني
   shippingFee: 500,

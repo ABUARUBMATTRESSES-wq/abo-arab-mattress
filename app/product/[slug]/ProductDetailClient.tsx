@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler, Banknote, X } from "lucide-react";
-import { Product } from "@/lib/types";
+import { Product, VariantPrice } from "@/lib/types";
 import { getVariant, formatPrice, computeDiscountPercent, products } from "@/lib/products";
-import { findCheaperAlternatives } from "@/lib/brands";
+import { arabicDigits } from "@/lib/catalog-helpers";
+import { findWonderlandSameClass, getConstructionClass, getProductBrandId } from "@/lib/brands";
 import { sectionOf, sections } from "@/lib/taxonomy";
 import { buildWhatsappLink, siteConfig } from "@/lib/config";
 import { useCart } from "@/context/CartContext";
@@ -14,7 +15,24 @@ import { CATALOG_IDS } from "@/lib/catalog-ids";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PriceTag from "@/components/PriceTag";
+import AddOnsBlock from "@/components/AddOnsBlock";
+import ProductCard from "@/components/ProductCard";
 import { productImageAtWidth, productImageSrcSet } from "@/lib/product-images";
+
+// نص مقاس العميل: الأبعاد لو موجودة، وإلا اسم الاختيار زي ما هو (مثال: «١٠٠ سم» أو «١٠٠٠ جرام»)
+function sizeTextOf(size?: { label: string; widthCm?: number; lengthCm?: number }): string {
+  if (!size) return "";
+  const hasDims = typeof size.widthCm === "number" && typeof size.lengthCm === "number";
+  const raw = hasDims ? `${size.widthCm} × ${size.lengthCm} سم` : size.label ?? "";
+  return raw.trim() ? arabicDigits(raw) : "";
+}
+
+// نصوص الكتالوج اللي بتحيل على «أعلى الصفحة» بتتحول لتعليمات واضحة — عرض بس، مش تعديل بيانات
+function cleanSpecText(text: string): string {
+  if (!text.includes("حسب الاختيار المتاح أعلى الصفحة")) return text;
+  const replacement = text.includes("الوزن") ? "اختار الوزن من قائمة المقاسات فوق" : "اختار من قائمة المقاسات فوق";
+  return text.replace(/حسب الاختيار المتاح أعلى الصفحة\.?/, replacement);
+}
 
 export default function ProductDetailClient({ product }: { product: Product }) {
   const [activeImage, setActiveImage] = useState(0);
@@ -49,7 +67,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   }, [product.id]);
   const [quantity, setQuantity] = useState(1);
   const [addedMessage, setAddedMessage] = useState(false);
-  // الشريط الثابت على الموبايل بيظهر بس بعد ما أزرار الشراء تطلع من الشاشة، عشان ميتغطاش عنوان المنتج أول ما الصفحة تفتح
+  // الشريط الثابت على الموبايل بيظهر بعد ما صندوق اختيار المقاس يطلع من الشاشة (زر الشراء نفسه بقى تحت المواصفات والضمان والتوصيل والدفع)
   const ctaRef = useRef<HTMLDivElement>(null);
   const [showSticky, setShowSticky] = useState(false);
   const { addItem } = useCart();
@@ -67,6 +85,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
   const selectedSize = product.sizes.find((s) => s.id === sizeId);
   const selectedHeight = product.heights.find((h) => h.id === heightId);
+  const sizeText = sizeTextOf(selectedSize);
 
   // القسم اللي المنتج تابع له في المتجر (نفس قاعدة الفلترة) + سطر حقائق تحت الاسم
   const sectionSlug = sectionOf(product);
@@ -109,10 +128,30 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       product.sizes.find((s) => getVariant(product, s.id, heightId))
     );
   };
+  // البدائل: وندر لاند + نفس الفئة (نوع السوست والحشو) + نفس المقاس + نفس الارتفاع أو أقربه + أرخص.
+  // لو مفيش بديل يستوفي الخمسة، مفيش بدائل خالص.
+  // المقاسات اللي وندر لاند مش عندها: البدائل تبقى من أي براند بنفس الشروط
+  const WONDERLAND_MISSING_SIZES = ["200x190", "200x195", "80x190", "80x195"];
   const cheaperAlternatives = useMemo(
-    () => findCheaperAlternatives(product, products, sizeId, heightId),
+    () => findWonderlandSameClass(product, products, sizeId, heightId, 3, WONDERLAND_MISSING_SIZES.includes(sizeId)),
     [product, sizeId, heightId]
   );
+  // كل المقاسات المتاحة بنفس الارتفاع المختار، بأسعار الكتالوج زي ما هي
+  // ٣ موديلات تانية بنفس المقاس، الأقرب سعرًا للموديل الحالي
+  // موديلات تانية بنفس المقاس: وندر لاند الأول، ولو وندر لاند مش عندها المقاس ده نجيب من باقي البراندات
+  const sameSizePicks = useMemo(() => {
+    const withSize = products
+      .filter((p) => p.id !== product.id && p.category === "mattresses")
+      .map((p) => ({ p, v: p.variantPrices.find((v) => v.sizeId === sizeId && v.price > 0) }))
+      .filter((x): x is { p: Product; v: VariantPrice } => Boolean(x.v));
+    const wonderland = withSize.filter((x) => getProductBrandId(x.p.name) === "wonderland");
+    const list = wonderland.length > 0 ? wonderland : withSize;
+    const base = variant?.price ?? list[0]?.v.price ?? 0;
+    return list
+      .sort((a, b) => Math.abs(a.v.price - base) - Math.abs(b.v.price - base))
+      .slice(0, 3)
+      .map((x) => x.p);
+  }, [product.id, sizeId, variant]);
 
   useEffect(() => {
     // Report the variant the visitor actually opened (from the URL), not the default.
@@ -151,6 +190,17 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   if (!variant || !selectedSize || !selectedHeight) return null;
 
   const discountPercent = computeDiscountPercent(variant.originalPrice, variant.price);
+
+  // «بيتاخد معاها» حسب نوع المرتبة: بوكيت → ميكرو فايبر + ميموري فوم · متصلة/طبي → فايبر + طبقة تطرية · غير محدد → مفيش اقتراح
+  const constructionClass = getConstructionClass(product);
+  const addOnKind: "pocket" | "connected" | "medical" | "none" =
+    constructionClass === "pocket"
+      ? "pocket"
+      : constructionClass === "connected"
+        ? "connected"
+        : constructionClass === "medical-no-springs"
+          ? "medical"
+          : "none";
 
   const handleAddToCart = () => {
     addItem({
@@ -208,7 +258,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     },
     {
       q: "التوصيل بياخد قد إيه وبيتكلف كام؟",
-      a: "التوصيل من 24 لـ72 ساعة من تأكيد الطلب. في القاهرة والجيزة الشحن 500 ج.م، ومجاني للطلبات من 20,000 ج.م. باقي المحافظات 300 ج.م لكل مرتبة، و300 ج.م للطلب لو من غير مراتب.",
+      a: "التوصيل من 24 لـ72 ساعة من تأكيد الطلب. في القاهرة والجيزة الشحن 500 ج.م، ومجاني للطلبات 10,000 ج.م أو أكتر. باقي المحافظات 300 ج.م لكل مرتبة، و300 ج.م للطلب لو من غير مراتب.",
     },
     {
       q: "الدفع إزاي؟",
@@ -219,7 +269,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   return (
     <>
       <Header />
-      <main className="container-app pt-6 pb-28 md:pb-12">
+      <main className="container-app pt-6 pb-28 md:pb-24">
         <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
           {/* معرض الصور */}
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
@@ -263,8 +313,8 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     <span className="text-[11px] font-bold text-navy/55">يبدأ من</span>
                   )}
                   <PriceTag price={variant.price} originalPrice={variant.originalPrice} />
-                  {selectedSize && (
-                    <span className="text-[11px] font-bold text-navy/55">مقاس {selectedSize.widthCm} × {selectedSize.lengthCm} سم</span>
+                  {sizeText && (
+                    <span className="text-[11px] font-bold text-navy/55">مقاس {sizeText}</span>
                   )}
                 </div>
               )}
@@ -289,7 +339,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </Link>
             )}
 
-            <div className="mt-5 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+            <div ref={ctaRef} className="mt-5 overflow-hidden rounded-2xl border border-navy/10 bg-white">
               {/* الارتفاع */}
               {product.heights.length > 1 && (
                 <div className="flex items-start gap-3 border-b border-navy/[0.07] px-4 py-3">
@@ -365,9 +415,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
             {/* السعر بيظهر بعد ما المقاس يتحدد */}
             <div className="mt-5 border-t border-navy/10 pt-5">
-              {selectedSize && (
+              {sizeText && (
                 <p className="mb-1 text-[13px] font-bold text-navy/55">
-                  المقاس المختار: {selectedSize.widthCm} × {selectedSize.lengthCm} سم
+                  المقاس المختار: {sizeText}
                 </p>
               )}
               {/* السعر معروض مرة واحدة فوق الصورة على الموبايل؛ هنا بيظهر على الديسكتوب بس */}
@@ -381,7 +431,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               )}
               {/* مصاريف الشحن بالأرقام المنشورة — نفس أرقام صفحة السلة بالظبط */}
               <p className="mt-1.5 text-[12px] font-bold leading-5 text-navy/60">
-                الشحن: القاهرة والجيزة {formatPrice(siteConfig.shippingFee)} {siteConfig.currency} (مجاني فوق {formatPrice(siteConfig.freeShippingThreshold)} {siteConfig.currency}) · باقي المحافظات {formatPrice(300)} {siteConfig.currency} للمرتبة
+                الشحن: القاهرة والجيزة {formatPrice(siteConfig.shippingFee)} {siteConfig.currency} (مجاني للطلبات {formatPrice(siteConfig.freeShippingThreshold)} {siteConfig.currency} أو أكثر) · باقي المحافظات {formatPrice(300)} {siteConfig.currency} {product.category === "mattresses" ? "للمرتبة" : "للقطعة"}
               </p>
             </div>
 
@@ -398,8 +448,92 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               بنفّذ مقاسات خاصة حسب الطلب، تواصل معانا لمعرفة التفاصيل
             </p>
 
-            {/* الكمية */}
-            <div className="mt-5 flex items-center gap-3">
+            {/* شريط ثابت على الموبايل: السعر الإجمالي وزر الإضافة للسلة (نفس الدالة والتتبع الموجودين) */}
+            <div className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-navy/10 bg-white px-4 py-2 transition-transform ${showSticky ? "translate-y-0" : "pointer-events-none translate-y-full"}`}>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-navy/70">السعر</p>
+                <p className="truncate text-lg font-extrabold text-navy">
+                  {formatPrice(variant.price * quantity)} {siteConfig.currency}
+                </p>
+              </div>
+              <button onClick={handleAddToCart} className="btn-primary !min-h-[44px] whitespace-nowrap !px-5">
+                <ShoppingCart size={18} /> أضف إلى السلة
+              </button>
+            </div>
+
+            {/* توست فوق الشريط الثابت — بيظهر ٣ ثواني وبيروح لوحده */}
+            <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-16 z-50 flex justify-center px-4">
+              {addedMessage && (
+                <div className="pointer-events-auto flex items-center gap-3 rounded-full bg-navy px-4 py-2.5 text-sm font-bold text-white shadow-luxury">
+                  <Check size={16} aria-hidden="true" /> اتضافت للسلة
+                  <Link href="/cart" className="rounded-full bg-gold px-3 py-1 text-[13px] font-extrabold text-navy">اعرض السلة</Link>
+                </div>
+              )}
+            </div>
+
+          </div>
+        </div>
+
+        <section className="mt-16">
+          <h2 className="section-title mb-6">عن المنتج</h2>
+          {product.readableDescription ? (
+            <div className="card max-w-3xl p-6 sm:p-8">
+              <p className="mb-5 leading-8 text-navy/80">{product.readableDescription.intro}</p>
+              <ul className="space-y-3 text-navy/80">
+                {product.readableDescription.points.map((point) => (
+                  <li key={point} className="flex items-start gap-3 leading-7">
+                    <Check size={18} className="mt-1 shrink-0 text-gold-dark" />
+                    <span>{cleanSpecText(point)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="max-w-3xl leading-8 text-navy/70">{product.description}</p>
+          )}
+        </section>
+
+        {/* المواصفات */}
+        <section className="mt-16 max-w-2xl">
+          <h2 className="section-title mb-6">المواصفات التفصيلية</h2>
+          <div className="card overflow-hidden">
+            {sectionName && sectionSlug && (
+              <div className="flex items-center justify-between bg-white p-4 text-sm">
+                <span className="font-bold text-navy/70">القسم</span>
+                <Link href={`/shop?section=${sectionSlug}`} className="font-extrabold text-navy hover:text-gold-dark">
+                  {sectionName}
+                </Link>
+              </div>
+            )}
+            {product.specs.filter((sp) => sp.label !== "عدد الاختيارات").map((spec, i) => (
+              <div
+                key={spec.label}
+                className={`flex items-center justify-between p-4 text-sm ${i % 2 === 0 ? "bg-white" : "bg-paper"}`}
+              >
+                <span className="font-bold text-navy/70">{spec.label}</span>
+                <span className="font-extrabold text-navy">
+                  {spec.value && spec.value.trim() ? cleanSpecText(spec.value) : "يُؤكد مع المعرض قبل الطلب"}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* الشراء — أضف للسلة والطلب السريع بعد المواصفات والضمان والتوصيل والدفع */}
+        <section className="mt-16 max-w-3xl">
+          <h2 className="section-title mb-6">اطلب المنتج</h2>
+          <div className="card p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-[13px] font-bold text-navy/60">
+                {sizeText}
+                {sizeText ? " · " : ""}
+                ارتفاع {selectedHeight.label}
+              </p>
+              <p className="text-[22px] font-extrabold text-navy">
+                {formatPrice(variant.price * quantity)} {siteConfig.currency}
+              </p>
+            </div>
+            <div className="mt-4 flex items-center gap-3">
               <p className="text-[13px] font-extrabold text-navy">الكمية</p>
               <div className="flex items-center overflow-hidden rounded-full border border-navy/15">
                 <button
@@ -419,8 +553,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 </button>
               </div>
             </div>
-
-            <div ref={ctaRef} className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+            <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
               <button onClick={handleAddToCart} className="btn-primary w-full sm:flex-1">
                 <ShoppingCart size={20} /> أضف إلى السلة
               </button>
@@ -434,36 +567,11 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 <MessageCircle size={20} /> طلب سريع عبر واتساب
               </a>
             </div>
-
-            {/* شريط ثابت على الموبايل: السعر الإجمالي وزر الإضافة للسلة (نفس الدالة والتتبع الموجودين) */}
-            <div className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-navy/10 bg-white px-4 py-2 transition-transform md:hidden ${showSticky ? "translate-y-0" : "pointer-events-none translate-y-full"}`}>
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-navy/70">الإجمالي</p>
-                <p className="truncate text-lg font-extrabold text-navy">
-                  {formatPrice(variant.price * quantity)} {siteConfig.currency}
-                </p>
-              </div>
-              <button onClick={handleAddToCart} className="btn-primary !min-h-[44px] whitespace-nowrap !px-5">
-                <ShoppingCart size={18} /> أضف إلى السلة
-              </button>
-            </div>
-
             {addedMessage && (
               <p className="mt-3 flex items-center gap-2 text-sm font-bold text-emerald-600">
                 <Check size={16} /> تمت الإضافة إلى السلة بنجاح
               </p>
             )}
-
-            {/* توست فوق الشريط الثابت — بيظهر ٣ ثواني وبيروح لوحده */}
-            <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-16 z-50 flex justify-center px-4">
-              {addedMessage && (
-                <div className="pointer-events-auto flex items-center gap-3 rounded-full bg-navy px-4 py-2.5 text-sm font-bold text-white shadow-luxury">
-                  <Check size={16} aria-hidden="true" /> اتضافت للسلة
-                  <Link href="/cart" className="rounded-full bg-gold px-3 py-1 text-[13px] font-extrabold text-navy">اعرض السلة</Link>
-                </div>
-              )}
-            </div>
-
             <div className="mt-5 grid grid-cols-2 gap-2 text-[12px] font-bold text-navy/70">
               {product.warrantyYears > 0 && (
                 <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
@@ -478,8 +586,21 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
+        <section id="faq" className="mt-16 max-w-3xl scroll-mt-32">
+          <h2 className="section-title mb-6">أسئلة شائعة</h2>
+          <div className="space-y-2">
+            {productFaq.map((item) => (
+              <details key={item.q} className="card p-4 open:bg-white">
+                <summary className="cursor-pointer list-none font-extrabold text-navy marker:hidden">{item.q}</summary>
+                <p className="mt-2 leading-7 text-navy/75">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* الاقتراحات والبدائل — تحت خالص بعد الطلب */}
         {/* الباقات */}
         {product.bundles && product.bundles.length > 0 && (
           <section className="mt-16">
@@ -502,49 +623,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </section>
         )}
 
-        {/* المواصفات */}
-        <section className="mt-16 max-w-2xl">
-          <h2 className="section-title mb-6">المواصفات التفصيلية</h2>
-          <div className="card overflow-hidden">
-            {sectionName && sectionSlug && (
-              <div className="flex items-center justify-between bg-white p-4 text-sm">
-                <span className="font-bold text-navy/70">القسم</span>
-                <Link href={`/shop?section=${sectionSlug}`} className="font-extrabold text-navy hover:text-gold-dark">
-                  {sectionName}
-                </Link>
-              </div>
-            )}
-            {product.specs.filter((sp) => sp.label !== "عدد الاختيارات").map((spec, i) => (
-              <div
-                key={spec.label}
-                className={`flex items-center justify-between p-4 text-sm ${i % 2 === 0 ? "bg-white" : "bg-paper"}`}
-              >
-                <span className="font-bold text-navy/70">{spec.label}</span>
-                <span className="font-extrabold text-navy">{spec.value}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-16">
-          <h2 className="section-title mb-6">عن المنتج</h2>
-          {product.readableDescription ? (
-            <div className="card max-w-3xl p-6 sm:p-8">
-              <p className="mb-5 leading-8 text-navy/80">{product.readableDescription.intro}</p>
-              <ul className="space-y-3 text-navy/80">
-                {product.readableDescription.points.map((point) => (
-                  <li key={point} className="flex items-start gap-3 leading-7">
-                    <Check size={18} className="mt-1 shrink-0 text-gold-dark" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <p className="max-w-3xl leading-8 text-navy/70">{product.description}</p>
-          )}
-        </section>
-
+        <AddOnsBlock excludeIds={[product.id]} kind={addOnKind} />
         {/* بدائل بنفس المواصفات وبسعر أقل — بعد المواصفات والوصف */}
         {cheaperAlternatives.length > 0 && (
           <section className="mt-16">
@@ -553,7 +632,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               <span className="badge-gold">بديل أوفر</span>
             </div>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-navy/70">
-              نفس نوع السوست والحشو والتصنيف، وبنفس المقاس والارتفاع — تقدر توفر لحد{" "}
+              نفس نوع السوست والحشو والتصنيف، وبنفس المقاس، وبأقرب ارتفاع متاح — تقدر توفر لحد{" "}
               {formatPrice(Math.max(...cheaperAlternatives.map((alt) => alt.currentPrice - alt.variant.price)))}{" "}
               {siteConfig.currency}.
             </p>
@@ -574,24 +653,37 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-extrabold text-navy">{alt.product.name}</span>
+                      <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-full bg-[#F6F1E6] px-2 py-0.5 text-[11px] font-extrabold text-navy">
+                          ارتفاع {alt.heightLabel}
+                        </span>
+                        {alt.heightDiffCm > 0 && (
+                          <span className="text-[11px] font-bold text-navy/60">
+                            فرق {arabicDigits(String(alt.heightDiffCm))} سم عن اللي اخترته
+                          </span>
+                        )}
+                      </span>
                       <span className="mt-0.5 block text-[11px] text-navy/60">
-                        {alt.sizeLabel} / {alt.heightLabel}
+                        مقاس {alt.sizeLabel}
                       </span>
                       <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
                         <span className="text-sm font-extrabold text-navy">
                           {formatPrice(alt.variant.price)}{" "}
                           <span className="text-[11px] font-bold text-navy/70">{siteConfig.currency}</span>
                         </span>
-                        <span className="text-[11px] font-extrabold text-emerald-700">
-                          توفر {formatPrice(alt.currentPrice - alt.variant.price)} {siteConfig.currency}
-                        </span>
+                        {alt.currentPrice - alt.variant.price > 0 && (
+                          <span className="text-[11px] font-extrabold text-emerald-700">
+                            توفر {formatPrice(alt.currentPrice - alt.variant.price)} {siteConfig.currency}
+                          </span>
+                        )}
                       </span>
                     </span>
                   </span>
-                  {alt.differences.length > 0 && (
-                    <span className="mt-2 block rounded-lg bg-amber-50 px-2.5 py-2 text-[11px] font-bold leading-5 text-amber-800">
-                      <span className="text-amber-900">الاختلافات عن هذا المنتج: </span>
-                      {alt.differences.join(" • ")}
+                  {alt.product.warrantyYears > 0 && (
+                    <span className="mt-2 block rounded-lg bg-[#F6F1E6] px-2.5 py-1.5 text-[11px] font-extrabold text-navy">
+                      {getProductBrandId(alt.product.name) === "wonderland"
+                        ? `ضمان وندر لاند ${arabicDigits(String(alt.product.warrantyYears))} سنين استبدال`
+                        : `ضمان ${arabicDigits(String(alt.product.warrantyYears))} سنين`}
                     </span>
                   )}
                 </Link>
@@ -600,17 +692,21 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </section>
         )}
 
-        <section className="mt-16 max-w-3xl">
-          <h2 className="section-title mb-6">أسئلة شائعة</h2>
-          <div className="space-y-2">
-            {productFaq.map((item) => (
-              <details key={item.q} className="card p-4 open:bg-white">
-                <summary className="cursor-pointer list-none font-extrabold text-navy marker:hidden">{item.q}</summary>
-                <p className="mt-2 leading-7 text-navy/75">{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
+        {/* موديلات تانية بنفس المقاس — آخر الصفحة عشان للعميل يبقى فيه مخرج */}
+        {sameSizePicks.length > 0 && sizeText && (
+          <section className="mt-16">
+            <h2 className="section-title mb-2">موديلات تانية بمقاس {sizeText}</h2>
+            <p className="mb-6 text-center text-sm text-navy/70">نفس المقاس اللي اختارته، من موديلات تانية في الكتالوج.</p>
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+              {sameSizePicks.map((p) => <ProductCard key={p.id} product={p} compact />)}
+            </div>
+            <p className="mt-6 text-center">
+              <Link href={`/shop?size=${sizeId}`} className="text-sm font-extrabold text-[#85691a] underline underline-offset-4">
+                شوف كل الموديلات بمقاس {sizeText}
+              </Link>
+            </p>
+          </section>
+        )}
 
         <div className="mt-10">
           <Link href="/shop" className="font-bold text-navy hover:text-gold-dark">
@@ -629,11 +725,11 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             saving: alt.currentPrice - alt.variant.price,
             sizeLabel: alt.sizeLabel,
             heightLabel: alt.heightLabel,
-            differences: alt.differences,
+            differences: [],
           }))}
         />
       </main>
-      <Footer />
+      <Footer faqHref="#faq" />
     </>
   );
 }

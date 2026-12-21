@@ -22,7 +22,7 @@ function isMedical(p: (typeof products)[number]) {
 
 export default function MedicalPage() {
   const items = products.filter(isMedical);
-  const brandOrder = ["يانسن", "تاكي", "انجلندر", "فوربد", "وندر لاند"];
+  const brandOrder = ["يانسن", "تاكي", "انجلندر", "فوربد", "وندر لاند", "سليب هاي", "دروم"];
   const groups = brandOrder
     .map((name) => ({ name, items: items.filter((p) => (getProductBrand(p.name)?.name ?? "") === name) }))
     .filter((g) => g.items.length);

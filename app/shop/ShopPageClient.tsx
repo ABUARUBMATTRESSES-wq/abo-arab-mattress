@@ -11,10 +11,15 @@ import CompareTable from "@/components/CompareTable";
 import ShopFilters, { defaultFilters, FilterState } from "@/components/ShopFilters";
 import { products, getDefaultVariant } from "@/lib/products";
 import { buildWhatsappLink } from "@/lib/config";
+import { arabicDigits } from "@/lib/catalog-helpers";
+import { sizeFromQuery } from "@/lib/search";
 import { getProductBrandId, BrandId, getConstructionClass, ConstructionClass } from "@/lib/brands";
 import { sectionOf, type SectionSlug } from "@/lib/taxonomy";
 
 const PAGE_SIZE = 24;
+
+// اختيار المقارنة بيفضل محفوظ لحد ما العميل يمسحه بنفسه
+const COMPARE_STORAGE_KEY = "abo_arab_compare_v1";
 
 export default function ShopPageClient() {
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
@@ -27,6 +32,13 @@ export default function ShopPageClient() {
   const [hydrated, setHydrated] = useState(false);
 
   // قراءة الفلاتر من الرابط بعد التحميل (بدل useSearchParams) عشان أول كروت المتجر تتولّد مع الصفحة نفسها وتظهر فورًا.
+  // بحث برقم = مقاس مرتبة: نودّي على صفحة المقاس مباشرة
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    const size = q ? sizeFromQuery(q) : null;
+    if (size) window.location.replace(`/size/${size}`);
+  }, []);
+
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
     const category = searchParams.get("category");
@@ -67,14 +79,39 @@ export default function ShopPageClient() {
     if (size && /^\d+x\d+$/.test(size)) {
       setFilters((prev) => ({ ...prev, sizeId: size }));
     }
+    // السعر في الرابط كمان (min/max) عشان كروت «ابدأ من احتياجك» تقدر تودّي على نطاق سعري
+    const minParam = searchParams.get("min");
+    const maxParam = searchParams.get("max");
+    if (minParam || maxParam) {
+      setFilters((prev) => ({ ...prev, priceMin: minParam ?? "", priceMax: maxParam ?? "" }));
+    }
     const sort = searchParams.get("sort");
     if (sort === "asc" || sort === "desc") setSortOrder(sort);
     if (compareParam === "1") setCompareMode(true);
-    if (idsParam) setCompareIds(idsParam.split(",").filter(Boolean).slice(0, 3));
+    if (idsParam) {
+      setCompareIds(idsParam.split(",").filter(Boolean).slice(0, 3));
+    } else {
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(COMPARE_STORAGE_KEY) ?? "[]");
+        if (Array.isArray(saved)) setCompareIds(saved.filter((id): id is string => typeof id === "string").slice(0, 3));
+      } catch {
+        // قيمة قديمة/تالفة: نبدأ من غير مقارنة
+      }
+    }
     if (q) setSearchTerm(q);
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // حفظ اختيار المقارنة عشان يفضل بعد التنقل بين الصفحات
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(compareIds));
+    } catch {
+      // التخزين مقفول في المتصفح: المقارنة بتفضل شغالة في الصفحة الحالية بس
+    }
+  }, [compareIds, hydrated]);
 
   // كتابة الفلاتر والترتيب في الرابط (بدون إضافة خطوة في سجل المتصفح)
   useEffect(() => {
@@ -92,6 +129,8 @@ export default function ShopPageClient() {
     setOrDelete("firmness", filters.firmness, "all");
     setOrDelete("height", filters.heightId, "all");
     setOrDelete("size", filters.sizeId, "all");
+    setOrDelete("min", filters.priceMin.trim(), "");
+    setOrDelete("max", filters.priceMax.trim(), "");
     setOrDelete("sort", sortOrder, "default");
     if (compareIds.length > 0) params.set("ids", compareIds.join(","));
     else params.delete("ids");
@@ -245,6 +284,11 @@ export default function ShopPageClient() {
           <ShopFilters filters={filters} onChange={setFilters} resultCount={filteredProducts.length} mobileExtra={compareButton} />
 
           <div>
+            {compareMode && (
+              <p className="mb-4 rounded-xl bg-navy/[0.05] px-4 py-3 text-sm font-bold leading-7 text-navy">
+                اختار منتجين من أيقونة الميزان اللي على صورة المنتج وهتلاقيهم هنا.
+              </p>
+            )}
             {compareMode && compareLimitHit && (
               <p role="status" className="mb-4 rounded-xl bg-gold/15 px-4 py-3 text-sm font-bold text-navy">
                 تقدر تقارن لحد 3 منتجات. شيل منتج عشان تضيف غيره.
@@ -264,6 +308,11 @@ export default function ShopPageClient() {
                   </>
                 )}
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {sizeFromQuery(searchTerm) && (
+                    <Link href={`/size/${sizeFromQuery(searchTerm)}`} className="rounded-full bg-navy px-4 py-2 text-sm font-bold text-white hover:bg-navy/90">
+                      شوف كل المراتب مقاس {arabicDigits(String(sizeFromQuery(searchTerm)))} سم
+                    </Link>
+                  )}
                   <Link href="/shop" className="rounded-full border border-navy/15 px-4 py-2 text-sm font-bold text-navy hover:border-navy/40">شوف كل المراتب</Link>
                   <Link href="/medical-mattresses" className="rounded-full border border-navy/15 px-4 py-2 text-sm font-bold text-navy hover:border-navy/40">المراتب الطبية</Link>
                   <a href={buildWhatsappLink("السلام عليكم، بدور على مرتبة ومحتاج مساعدة في الاختيار")} target="_blank" rel="noreferrer" className="rounded-full bg-[#188741] px-4 py-2 text-sm font-bold text-white">كلمنا واتساب</a>

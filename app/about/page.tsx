@@ -6,7 +6,7 @@ import { buildWhatsappLink } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "من نحن",
-  description: "معرض أبو عرب للمراتب في فرنتشر تاون: مراتب يانسن وإنجلندر وتاكي وفوربد ووندر لاند، وتنفيذ مقاسات خاصة حسب الطلب.",
+  description: "معرض أبو عرب للمراتب في فرنتشر تاون: مراتب يانسن وإنجلندر وتاكي وفوربد ووندر لاند وسليب هاي ودروم، وتنفيذ مقاسات خاصة حسب الطلب.",
   alternates: { canonical: "/about" },
 };
 
@@ -24,7 +24,7 @@ export default function AboutPage() {
           <div className="card p-6 sm:p-8">
             <h2 className="text-lg font-extrabold text-navy">معرض أبو عرب للمراتب</h2>
             <p className="mt-2 leading-8 text-navy/80">
-              معرض مراتب ومفروشات في فرنتشر تاون. نعرض مراتب يانسن، إنجلندر، تاكي، فوربد، وندر لاند، وننفّذ مقاسات خاصة حسب الطلب.
+              معرض مراتب ومفروشات في فرنتشر تاون. نعرض مراتب يانسن، إنجلندر، تاكي، فوربد، وندر لاند، سليب هاي ودروم، وننفّذ مقاسات خاصة حسب الطلب.
             </p>
             <ul className="mt-6 list-disc space-y-3 pr-6 leading-8 text-navy/80">
               <li>العنوان: 123 حسن المأمون أمام النادي الأهلي، مول فرنتشر تاون، مدينة نصر.</li>

@@ -5,6 +5,12 @@ import { useEffect, useRef } from "react";
 import { Scale, X } from "lucide-react";
 import { products } from "@/lib/products";
 
+// اسم مختصر للشريط: نشيل كلمة النوع وناخد أول كلمتين مميزتين
+function shortName(name: string): string {
+  const words = name.replace(/^(مرتبة|مخدة|واقي مرتبة|واقي)\s+/, "").split(/\s+/).filter(Boolean);
+  return words.slice(0, 2).join(" ") || name;
+}
+
 export default function CompareBar({
   compareIds,
   onRemove,
@@ -45,7 +51,7 @@ export default function CompareBar({
               key={p.id}
               className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-navy/5 px-3 py-1 text-xs font-bold text-navy"
             >
-              {p.name}
+              {shortName(p.name)}
               <button onClick={() => onRemove(p.id)} aria-label="إزالة">
                 <X size={12} />
               </button>

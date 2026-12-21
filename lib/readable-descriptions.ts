@@ -1,5 +1,5 @@
 // Product-specific readable descriptions. Prices and selectable options remain in products.ts.
-export const readableDescriptions: Record<string, { intro: string; points: string[] }> = {
+const rawDescriptions: Record<string, { intro: string; points: string[] }> = {
   "almany": {
     "intro": "مرتبة يانسن ألمانى بطبقات من الإسفنج والقطن، ونظام سوست متصلة.",
     "points": [
@@ -1428,3 +1428,31 @@ export const readableDescriptions: Record<string, { intro: string; points: strin
     ]
   }
 };
+
+// جمل كانت موجهة للمبرمج وبتظهر للعميل (مفيش اختيار وزن أعلى الصفحة، و«بحسب وصف الشركة» مش معلومة).
+// بنشيل الجملة اللي فيها أي واحدة منهم بدل ما نعرضها، ومش بنخترع بدالها أي رقم.
+const INTERNAL_PHRASES = [
+  "حسب الاختيار المسجل أعلى الصفحة",
+  "بحسب وصف الشركة",
+  "بحسب اسم المنتج لدى الشركة",
+];
+
+function stripInternalSentences(text: string): string {
+  if (!text) return "";
+  return text
+    .split(/(?<=[.؟!])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 0 && !INTERNAL_PHRASES.some((phrase) => sentence.includes(phrase)))
+    .join(" ")
+    .trim();
+}
+
+export const readableDescriptions: Record<string, { intro: string; points: string[] }> = Object.fromEntries(
+  Object.entries(rawDescriptions).map(([id, value]) => [
+    id,
+    {
+      intro: stripInternalSentences(value.intro),
+      points: value.points.map(stripInternalSentences).filter(Boolean),
+    },
+  ])
+);
