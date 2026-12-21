@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { products } from "@/lib/products";
+import { arabicDigits } from "@/lib/catalog-helpers";
 import { constructionClassLabels, getConstructionClass } from "@/lib/brands";
 import { getVariant } from "@/lib/catalog-helpers";
 import { buildWhatsappLink } from "@/lib/config";
@@ -122,7 +123,7 @@ export default function AdvisorClient() {
                       <div className="mt-3">
                         <p className="flex items-center justify-between gap-2 text-[13px]">
                           <span className="text-navy/70">
-                            ارتفاع {cheapest.hLabel}{springLabel ? ` · ${springLabel}` : ""}
+                            ارتفاع {arabicDigits(cheapest.hLabel)}{springLabel ? ` · ${springLabel}` : ""}
                           </span>
                           <Link href={`/product/${p.slug}?size=${sizeId}&height=${cheapest.hId}`} className="font-extrabold text-navy hover:text-gold-dark">
                             {cheapest.price.toLocaleString("ar-EG")} ج.م
