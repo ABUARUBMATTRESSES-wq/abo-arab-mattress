@@ -246,6 +246,63 @@ export function findCheaperAlternatives(
     .slice(0, max);
 }
 
+// بديل من نفس الفئة: وندر لاند، نفس نوع السوست والحشو، نفس المقاس، نفس الارتفاع أو أقربه، وبسعر أقل.
+// لو مفيش بديل يستوفي الخمسة → مفيش بديل خالص (مفيش أرخص من فئة تانية ولا أغلى).
+export interface ClassAlternative {
+  product: Product;
+  variant: VariantPrice;
+  currentPrice: number;
+  sizeLabel: string;
+  heightLabel: string;
+  heightDiffCm: number;
+}
+
+export function findWonderlandSameClass(
+  current: Product,
+  all: Product[],
+  sizeId: string,
+  heightId: string,
+  max = 3
+): ClassAlternative[] {
+  const currentVariant = current.variantPrices.find((v) => v.sizeId === sizeId && v.heightId === heightId);
+  if (!currentVariant) return [];
+  const cc = getConstructionClass(current);
+  const currentCm = current.heights.find((h) => h.id === heightId)?.cm ?? 0;
+  const rows: ClassAlternative[] = [];
+
+  for (const cand of all) {
+    if (cand.id === current.id || cand.category !== current.category) continue;
+    if (getProductBrandId(cand.name) !== "wonderland") continue;
+    if (cc && getConstructionClass(cand) !== cc) continue;
+    if (!current.springType || cand.springType !== current.springType) continue;
+    if (hasMemoryFoam(current) !== hasMemoryFoam(cand)) continue;
+    for (const v of cand.variantPrices) {
+      if (v.sizeId !== sizeId || v.price <= 0 || v.price >= currentVariant.price) continue;
+      const h = cand.heights.find((x) => x.id === v.heightId);
+      rows.push({
+        product: cand,
+        variant: v,
+        currentPrice: currentVariant.price,
+        sizeLabel: cand.sizes.find((sz) => sz.id === sizeId)?.label ?? sizeId,
+        heightLabel: h?.label ?? v.heightId,
+        heightDiffCm: Math.abs((h?.cm ?? 0) - currentCm),
+      });
+    }
+  }
+
+  // أفضل اختيار لكل موديل: الأقرب في الارتفاع وبعده الأرخص
+  const best = new Map<string, ClassAlternative>();
+  for (const r of rows) {
+    const cur = best.get(r.product.id);
+    if (!cur || r.heightDiffCm < cur.heightDiffCm || (r.heightDiffCm === cur.heightDiffCm && r.variant.price < cur.variant.price)) {
+      best.set(r.product.id, r);
+    }
+  }
+  return [...best.values()]
+    .sort((a, b) => a.heightDiffCm - b.heightDiffCm || a.variant.price - b.variant.price)
+    .slice(0, max);
+}
+
 // تصنيف المرتبة حسب التصنيع: يُشتق فقط من نوع السوست الموثق في الكتالوج وما يذكره اسم المنتج صراحة (ميموري فوم / طبي).
 // المنتجات غير الموثقة التصنيع لا تُصنَّف (null) بدلاً من التخمين.
 export type ConstructionClass = "connected" | "pocket" | "medical-no-springs";
