@@ -55,7 +55,7 @@ export default function ProductCard({
         <span className="flex flex-1 flex-col gap-1 border-t border-navy/[0.07] p-3.5">
           <span className="line-clamp-2 text-[14px] font-extrabold leading-6 text-navy">{product.name}</span>
           <span className="mt-auto flex items-center justify-between gap-1.5 pt-1 text-[11px]">
-            <span className="min-w-0 truncate text-navy/70">{line}</span>
+            <span className="min-w-0 text-navy/70">{line}</span>
             {defaultVariant && (
               <span className="shrink-0 font-extrabold text-navy">
                 {defaultVariant.price.toLocaleString("ar-EG")} ج.م
