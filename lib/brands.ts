@@ -285,10 +285,13 @@ export interface ClassAlternative {
 
 // بدائل ثابتة حددها العميل بنفسه (٢١ ديسمبر ٢٠٢٦): بتتعرض زي ما هي ومش بتتغير بفلتر الارتفاع أو السعر.
 // المفتاح: id المنتج الحالي، والقيمة: id/slug بديل وندر لاند.
+// أقل توفير يستاهل إنه يتعرض: أي بديل يوفّر أقل من ١٠٠ ج.م مش بيتعرض (قرار العميل ٢١ ديسمبر)
+export const MIN_SAVING_EGP = 100;
+
 export const FIXED_ALTERNATIVES: Record<string, string[]> = {
   pedic: ["comfy"],
   retro: ["rivera"],
-  "mario-15": ["new-marriott-15-cm", "new-marriott-soft"],
+  "mario-15": ["new-marriott-soft"],
   "memory-top-mattress": ["imperial"],
   "romeo-juliet": ["comfy"],
 };
@@ -306,7 +309,7 @@ function fixedAlternatives(
   for (const slug of slugs) {
     const cand = all.find((c) => c.id === slug || c.slug === slug);
     if (!cand) continue;
-    const options = cand.variantPrices.filter((v) => v.sizeId === sizeId && v.price > 0);
+    const options = cand.variantPrices.filter((v) => v.sizeId === sizeId && v.price > 0 && currentVariant.price - v.price >= MIN_SAVING_EGP);
     if (!options.length) continue;
     let best = options[0];
     let bestDiff = Number.POSITIVE_INFINITY;
@@ -353,7 +356,7 @@ export function findWonderlandSameClass(
     if (hasMemoryFoam(current) !== hasMemoryFoam(cand)) continue;
     if (hasLatex(current) !== hasLatex(cand)) continue;
     for (const v of cand.variantPrices) {
-      if (v.sizeId !== sizeId || v.price <= 0 || v.price >= currentVariant.price) continue;
+      if (v.sizeId !== sizeId || v.price <= 0 || currentVariant.price - v.price < MIN_SAVING_EGP) continue;
       const h = cand.heights.find((x) => x.id === v.heightId);
       // فرق الارتفاع بيتحسب بس لو ارتفاع الطرفين معروف؛ الارتفاع «قياسي» مالوش رقم فمش بنخترع فرق
       const candCm = h?.cm ?? 0;
