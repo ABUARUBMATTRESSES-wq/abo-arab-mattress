@@ -38,6 +38,8 @@ export default function BrandPage({ params }: { params: { id: string } }) {
     .map((c) => ({ c, n: mattresses.filter((p) => getConstructionClass(p) === c).length }))
     .filter((t) => t.n > 0);
 
+  const mattressCount = items.filter((i) => i.category === "mattresses").length;
+
   return (
     <>
       <Header />
@@ -46,7 +48,7 @@ export default function BrandPage({ params }: { params: { id: string } }) {
           <img src={brand.logo} alt={`شعار ${brand.name}`} className="mx-auto mb-4 h-16 w-auto max-w-[220px] object-contain" />
           <h1 className="section-title">{brand.name}</h1>
           {brand.note && <p className="mt-1 text-sm text-navy/70">{brand.note}</p>}
-          <p className="mt-2 text-navy/70">{items.length} منتج</p>
+          <p className="mt-2 text-navy/70">{items.length} منتج{mattressCount > 0 && mattressCount < items.length ? ` · منهم ${mattressCount} مرتبة` : ""}</p>
         </div>
 
         {types.length > 0 && (
