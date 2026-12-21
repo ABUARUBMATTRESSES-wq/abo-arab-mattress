@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler, Banknote, X } from "lucide-react";
 import { Product, VariantPrice } from "@/lib/types";
 import { getVariant, formatPrice, computeDiscountPercent, products } from "@/lib/products";
+import { arabicDigits } from "@/lib/catalog-helpers";
 import { findCheaperAlternatives, findUpgradeStep } from "@/lib/brands";
 import { sectionOf, sections } from "@/lib/taxonomy";
 import { buildWhatsappLink, siteConfig } from "@/lib/config";
@@ -423,7 +424,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             <div className="mt-5 border-t border-navy/10 pt-5">
               {selectedSize && (
                 <p className="mb-1 text-[13px] font-bold text-navy/55">
-                  المقاس المختار: {selectedSize.widthCm} × {selectedSize.lengthCm} سم
+                  المقاس المختار: {arabicDigits(`${selectedSize.widthCm} × ${selectedSize.lengthCm}`)} سم
                 </p>
               )}
               {/* السعر معروض مرة واحدة فوق الصورة على الموبايل؛ هنا بيظهر على الديسكتوب بس */}
