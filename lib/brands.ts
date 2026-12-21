@@ -99,7 +99,7 @@ export interface CheaperAlternative {
 
 // بصمة الحشو من نص الكتالوج المنشور: هل المنتج فيه طبقة ميموري فوم؟
 // المقارنة بتحصل على البصمة نفسها، فمنتج فيه ميموري مش هيقترح منتج من غيره.
-function hasMemoryFoam(p: Product): boolean {
+export function hasMemoryFoam(p: Product): boolean {
   const text = [
     p.name,
     p.shortDescription,
@@ -280,6 +280,9 @@ export function findWonderlandSameClass(
     for (const v of cand.variantPrices) {
       if (v.sizeId !== sizeId || v.price <= 0 || v.price >= currentVariant.price) continue;
       const h = cand.heights.find((x) => x.id === v.heightId);
+      // الارتفاع لازم يكون قريب: ±٢ سم. لو ارتفاع أي طرف غير معروف، بنسيبها من غير فلتر ارتفاع.
+      const candCm = h?.cm ?? 0;
+      if (candCm > 0 && currentCm > 0 && Math.abs(candCm - currentCm) > 2) continue;
       rows.push({
         product: cand,
         variant: v,
