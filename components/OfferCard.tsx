@@ -11,13 +11,14 @@ const STORAGE_KEY = "aboarab-offer-card-dismissed-until";
 const DISMISS_DAYS = 7;
 
 export default function OfferCard() {
-  const [visible, setVisible] = useState(false);
+  // بنرسمه من السيرفر لو العرض شغال، عشان مكانه يتحجز قبل الرسم وميعملش CLS.
+  const [visible, setVisible] = useState(() => isPromoActive());
 
   useEffect(() => {
-    if (!isPromoActive()) return;
+    if (!isPromoActive()) { setVisible(false); return; }
     try {
       const until = Number(window.localStorage.getItem(STORAGE_KEY) ?? 0);
-      if (Number.isFinite(until) && Date.now() < until) return;
+      if (Number.isFinite(until) && Date.now() < until) { setVisible(false); return; }
     } catch {
       // لو التخزين مقفول في المتصفح، نعرض الكارت من غير ما نقفل
     }
