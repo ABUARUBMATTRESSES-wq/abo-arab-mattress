@@ -84,6 +84,8 @@ export const allSizesList: SizeOption[] = Array.from(
   new Map(
     filterProducts
       .flatMap((p) => p.sizes)
+      // المقاسات اللي أبعادها مش معلومة مش بتظهر في الفلتر (كانت بتطلع «undefined × undefined»)
+      .filter((s) => typeof s.widthCm === "number" && s.widthCm > 0 && typeof s.lengthCm === "number" && s.lengthCm > 0)
       .map(
         (s) =>
           [
