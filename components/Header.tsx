@@ -135,6 +135,13 @@ export default function Header() {
                 name="q"
                 aria-label="البحث عن منتج"
                 type="search"
+                onKeyDown={(e) => {
+                  // Enter يودّي لنتايج البحث مباشرة
+                  if (e.key !== "Enter") return;
+                  e.preventDefault();
+                  const value = e.currentTarget.value.trim();
+                  window.location.href = value ? `/shop?q=${encodeURIComponent(value)}` : "/shop";
+                }}
                 autoFocus
                 placeholder="دور على مرتبة، مخدة، واقي مرتبة..."
                 className="w-full rounded-full border border-navy/15 bg-white px-5 py-3 text-sm outline-none focus:border-gold"
