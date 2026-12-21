@@ -99,7 +99,7 @@ export default function SizePage({ params }: { params: { width: string } }) {
           {brandNames.length ? `، من ${brandNames.join(" و")}` : ""}. السعر بيتغير حسب المقاس والارتفاع اللي تختاره.
         </p>
         <div className="mb-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-          {items.map((i) => <ProductCard key={i.product.id} product={i.product} />)}
+          {items.map((i) => <ProductCard key={i.product.id} product={i.product} compact />)}
         </div>
         <section className="mb-10 rounded-2xl bg-navy/5 p-6">
           <h2 className="mb-3 text-lg font-extrabold text-navy">مقاسات تانية</h2>
