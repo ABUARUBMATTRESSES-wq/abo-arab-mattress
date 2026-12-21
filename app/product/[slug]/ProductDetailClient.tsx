@@ -258,8 +258,14 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             <div className="sticky top-[126px] z-30 -mt-2 mb-3 border-b border-navy/10 bg-white/95 py-2 backdrop-blur lg:hidden">
               <h1 className="text-[19px] font-extrabold leading-snug text-navy">{product.name}</h1>
               {variant && (
-                <div className="mt-1">
+                <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                  {sizeId === product.sizes[0]?.id && (
+                    <span className="text-[11px] font-bold text-navy/55">يبدأ من</span>
+                  )}
                   <PriceTag price={variant.price} originalPrice={variant.originalPrice} />
+                  {selectedSize && (
+                    <span className="text-[11px] font-bold text-navy/55">مقاس {selectedSize.widthCm} × {selectedSize.lengthCm} سم</span>
+                  )}
                 </div>
               )}
             </div>
