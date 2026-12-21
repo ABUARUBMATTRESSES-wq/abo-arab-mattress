@@ -67,7 +67,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   }, [product.id]);
   const [quantity, setQuantity] = useState(1);
   const [addedMessage, setAddedMessage] = useState(false);
-  // الشريط الثابت على الموبايل بيظهر بس بعد ما أزرار الشراء تطلع من الشاشة، عشان ميتغطاش عنوان المنتج أول ما الصفحة تفتح
+  // الشريط الثابت على الموبايل بيظهر بعد ما صندوق اختيار المقاس يطلع من الشاشة (زر الشراء نفسه بقى تحت المواصفات والضمان والتوصيل والدفع)
   const ctaRef = useRef<HTMLDivElement>(null);
   const [showSticky, setShowSticky] = useState(false);
   const { addItem } = useCart();
@@ -336,7 +336,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </Link>
             )}
 
-            <div className="mt-5 overflow-hidden rounded-2xl border border-navy/10 bg-white">
+            <div ref={ctaRef} className="mt-5 overflow-hidden rounded-2xl border border-navy/10 bg-white">
               {/* الارتفاع */}
               {product.heights.length > 1 && (
                 <div className="flex items-start gap-3 border-b border-navy/[0.07] px-4 py-3">
@@ -452,10 +452,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                   وفرت {formatPrice(variant.originalPrice - variant.price)} {siteConfig.currency} ({discountPercent}%)
                 </p>
               )}
-              {/* مصاريف الشحن بالأرقام المنشورة — نفس أرقام صفحة السلة بالظبط */}
-              <p className="mt-1.5 text-[12px] font-bold leading-5 text-navy/60">
-                الشحن: القاهرة والجيزة {formatPrice(siteConfig.shippingFee)} {siteConfig.currency} (مجاني فوق {formatPrice(siteConfig.freeShippingThreshold)} {siteConfig.currency}) · باقي المحافظات {formatPrice(300)} {siteConfig.currency} {product.category === "mattresses" ? "للمرتبة" : "للقطعة"}
-              </p>
             </div>
 
             {/* حاسبة المقاس */}
@@ -471,59 +467,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               بنفّذ مقاسات خاصة حسب الطلب، تواصل معانا لمعرفة التفاصيل
             </p>
 
-            {/* الخطوة اللي بعدها — فرق السعر من الكتالوج، مفيش رقم بيتحسب هنا */}
-            {upgradeStep && (
-              <p className="mt-4 rounded-xl bg-[#85691a]/10 px-3 py-2.5 text-[13px] font-bold leading-6 text-navy">
-                لو زوّدت {formatPrice(upgradeStep.priceDiff)} {siteConfig.currency} تاخد{" "}
-                <Link
-                  href={`/product/${upgradeStep.product.slug}?size=${sizeId}&height=${heightId}`}
-                  className="text-[#85691a] underline underline-offset-4"
-                >
-                  {upgradeStep.product.name}
-                </Link>
-                {upgradeStep.warrantyDiff > 0 ? ` — وضمان ${upgradeStep.warrantyDiff} سنة أكتر` : ""}
-              </p>
-            )}
-
-            <AddOnsBlock excludeIds={[product.id]} />
-
-            {/* الكمية */}
-            <div className="mt-5 flex items-center gap-3">
-              <p className="text-[13px] font-extrabold text-navy">الكمية</p>
-              <div className="flex items-center overflow-hidden rounded-full border border-navy/15">
-                <button
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label="تقليل الكمية"
-                  className="flex h-11 w-11 items-center justify-center font-bold text-navy transition hover:bg-navy/5"
-                >
-                  −
-                </button>
-                <span className="w-10 text-center font-bold text-navy">{quantity}</span>
-                <button
-                  onClick={() => setQuantity((q) => q + 1)}
-                  aria-label="زيادة الكمية"
-                  className="flex h-11 w-11 items-center justify-center font-bold text-navy transition hover:bg-navy/5"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            <div ref={ctaRef} className="mt-4 flex flex-col gap-2.5 sm:flex-row">
-              <button onClick={handleAddToCart} className="btn-primary w-full sm:flex-1">
-                <ShoppingCart size={20} /> أضف إلى السلة
-              </button>
-              <a
-                href={buildWhatsappLink(whatsappMessage)}
-                target="_blank"
-                rel="noreferrer"
-                onClick={handleWhatsappClick}
-                className="btn-whatsapp w-full sm:flex-1"
-              >
-                <MessageCircle size={20} /> طلب سريع عبر واتساب
-              </a>
-            </div>
-
             {/* شريط ثابت على الموبايل: السعر الإجمالي وزر الإضافة للسلة (نفس الدالة والتتبع الموجودين) */}
             <div className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-navy/10 bg-white px-4 py-2 transition-transform ${showSticky ? "translate-y-0" : "pointer-events-none translate-y-full"}`}>
               <div className="min-w-0">
@@ -537,12 +480,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </button>
             </div>
 
-            {addedMessage && (
-              <p className="mt-3 flex items-center gap-2 text-sm font-bold text-emerald-600">
-                <Check size={16} /> تمت الإضافة إلى السلة بنجاح
-              </p>
-            )}
-
             {/* توست فوق الشريط الثابت — بيظهر ٣ ثواني وبيروح لوحده */}
             <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-16 z-50 flex justify-center px-4">
               {addedMessage && (
@@ -553,43 +490,27 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               )}
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-2 text-[12px] font-bold text-navy/70">
-              {product.warrantyYears > 0 && (
-                <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
-                  <ShieldCheck size={16} className="shrink-0 text-gold-dark" /> ضمان {product.warrantyYears} سنوات
-                </div>
-              )}
-              <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
-                <Truck size={16} className="shrink-0 text-gold-dark" /> توصيل لكل المحافظات في ٢٤–٧٢ ساعة
-              </div>
-              <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
-                <Banknote size={16} className="shrink-0 text-gold-dark" /> الدفع عند الاستلام
-              </div>
-            </div>
           </div>
         </div>
 
-        {/* الباقات */}
-        {product.bundles && product.bundles.length > 0 && (
-          <section className="mt-16">
-            <h2 className="section-title mb-6">باقات توفير مقترحة</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {product.bundles.map((bundle) => (
-                <div key={bundle.id} className="card flex gap-4 p-5">
-                  <div>
-                    <p className="font-extrabold text-navy">{bundle.title}</p>
-                    <ul className="mt-1 space-y-0.5 text-xs text-navy/70">
-                      {bundle.includes.map((item) => (
-                        <li key={item}>• {item}</li>
-                      ))}
-                    </ul>
-                    <span className="badge-gold mt-2 inline-flex">وفر {bundle.extraDiscountPercent}% إضافية</span>
-                  </div>
-                </div>
-              ))}
+        <section className="mt-16">
+          <h2 className="section-title mb-6">عن المنتج</h2>
+          {product.readableDescription ? (
+            <div className="card max-w-3xl p-6 sm:p-8">
+              <p className="mb-5 leading-8 text-navy/80">{product.readableDescription.intro}</p>
+              <ul className="space-y-3 text-navy/80">
+                {product.readableDescription.points.map((point) => (
+                  <li key={point} className="flex items-start gap-3 leading-7">
+                    <Check size={18} className="mt-1 shrink-0 text-gold-dark" />
+                    <span>{cleanSpecText(point)}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </section>
-        )}
+          ) : (
+            <p className="max-w-3xl leading-8 text-navy/70">{product.description}</p>
+          )}
+        </section>
 
         {/* المواصفات */}
         <section className="mt-16 max-w-2xl">
@@ -617,6 +538,167 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </div>
         </section>
 
+        {/* الضمان — بعد المواصفات مباشرة */}
+        {product.warrantyYears > 0 && (
+          <section className="mt-16 max-w-3xl">
+            <h2 className="section-title mb-6">الضمان</h2>
+            <div className="card p-6">
+              <p className="flex items-start gap-2 text-[15px] font-extrabold leading-8 text-navy">
+                <ShieldCheck size={20} className="mt-1 shrink-0 text-gold-dark" aria-hidden="true" />
+                ضمان {arabicDigits(String(product.warrantyYears))} سنوات على المرتبة ضد عيوب الصناعة
+              </p>
+              <ul className="mt-4 space-y-2 text-[13px] leading-7 text-navy/75">
+                <li>الضمان بيغطي عيوب الصناعة في السوست والإسفنج، وأي عيب في التصنيع يظهر مع الاستخدام الطبيعي.</li>
+                <li>مش بيغطي الاستهلاك الطبيعي زي طبع الجسم وخشونة القماش، ولا البقع والحرق والقطع، ولا سوء الاستخدام، ولا المقاسات الخاصة.</li>
+              </ul>
+              <p className="mt-4 text-[13px] font-bold leading-7 text-navy/70">
+                للمطالبة بالضمان كلّمنا على واتساب ومعاك فاتورة الشراء.{" "}
+                <Link href="/warranty-policy" className="text-[#85691a] underline underline-offset-4">تفاصيل الضمان</Link>
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* التوصيل */}
+        <section className="mt-16 max-w-3xl">
+          <h2 className="section-title mb-6">التوصيل</h2>
+          <div className="card p-6">
+            <p className="flex items-start gap-2 text-[15px] font-extrabold leading-8 text-navy">
+              <Truck size={20} className="mt-1 shrink-0 text-gold-dark" aria-hidden="true" />
+              التوصيل من {arabicDigits("24")} لـ{arabicDigits("72")} ساعة من تأكيد الطلب، وبنكلمك قبل التسليم لتحديد الميعاد
+            </p>
+            <ul className="mt-4 space-y-2 text-[13px] leading-7 text-navy/75">
+              <li>القاهرة والجيزة: {formatPrice(siteConfig.shippingFee)} {siteConfig.currency} للطلب، ومجاني لو قيمة المنتجات {formatPrice(siteConfig.freeShippingThreshold)} {siteConfig.currency} أو أكتر.</li>
+              <li>باقي المحافظات: {formatPrice(300)} {siteConfig.currency} عن كل مرتبة، و{formatPrice(300)} {siteConfig.currency} للطلب اللي من غير مراتب.</li>
+              <li>الاستلام من المعرض في مدينة نصر، يوميًا من {arabicDigits("12")} ظهرًا لحد {arabicDigits("10")} مساءً.</li>
+            </ul>
+            <p className="mt-4 text-[13px] font-bold leading-7 text-navy/70">
+              <Link href="/shipping-policy" className="text-[#85691a] underline underline-offset-4">تفاصيل الشحن والتوصيل</Link>
+            </p>
+          </div>
+        </section>
+
+        {/* الدفع */}
+        <section className="mt-16 max-w-3xl">
+          <h2 className="section-title mb-6">الدفع</h2>
+          <div className="card p-6">
+            <p className="flex items-start gap-2 text-[15px] font-extrabold leading-8 text-navy">
+              <Banknote size={20} className="mt-1 shrink-0 text-gold-dark" aria-hidden="true" />
+              الدفع عند الاستلام كاش للمندوب
+            </p>
+            <ul className="mt-4 space-y-2 text-[13px] leading-7 text-navy/75">
+              <li>مفيش دفع أونلاين على الموقع، وبتدفع للمندوب وقت التسليم.</li>
+              <li>بنكلمك قبل التسليم لتأكيد الطلب والميعاد.</li>
+            </ul>
+          </div>
+        </section>
+
+        {/* الشراء — أضف للسلة والطلب السريع بعد المواصفات والضمان والتوصيل والدفع */}
+        <section className="mt-16 max-w-3xl">
+          <h2 className="section-title mb-6">اطلب المنتج</h2>
+          <div className="card p-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="text-[13px] font-bold text-navy/60">
+                {sizeText}
+                {sizeText ? " · " : ""}
+                ارتفاع {selectedHeight.label}
+              </p>
+              <p className="text-[22px] font-extrabold text-navy">
+                {formatPrice(variant.price * quantity)} {siteConfig.currency}
+              </p>
+            </div>
+            <div className="mt-4 flex items-center gap-3">
+              <p className="text-[13px] font-extrabold text-navy">الكمية</p>
+              <div className="flex items-center overflow-hidden rounded-full border border-navy/15">
+                <button
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="تقليل الكمية"
+                  className="flex h-11 w-11 items-center justify-center font-bold text-navy transition hover:bg-navy/5"
+                >
+                  −
+                </button>
+                <span className="w-10 text-center font-bold text-navy">{quantity}</span>
+                <button
+                  onClick={() => setQuantity((q) => q + 1)}
+                  aria-label="زيادة الكمية"
+                  className="flex h-11 w-11 items-center justify-center font-bold text-navy transition hover:bg-navy/5"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+              <button onClick={handleAddToCart} className="btn-primary w-full sm:flex-1">
+                <ShoppingCart size={20} /> أضف إلى السلة
+              </button>
+              <a
+                href={buildWhatsappLink(whatsappMessage)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={handleWhatsappClick}
+                className="btn-whatsapp w-full sm:flex-1"
+              >
+                <MessageCircle size={20} /> طلب سريع عبر واتساب
+              </a>
+            </div>
+            {addedMessage && (
+              <p className="mt-3 flex items-center gap-2 text-sm font-bold text-emerald-600">
+                <Check size={16} /> تمت الإضافة إلى السلة بنجاح
+              </p>
+            )}
+          </div>
+        </section>
+
+        <section className="mt-16 max-w-3xl">
+          <h2 className="section-title mb-6">أسئلة شائعة</h2>
+          <div className="space-y-2">
+            {productFaq.map((item) => (
+              <details key={item.q} className="card p-4 open:bg-white">
+                <summary className="cursor-pointer list-none font-extrabold text-navy marker:hidden">{item.q}</summary>
+                <p className="mt-2 leading-7 text-navy/75">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* الاقتراحات والبدائل — تحت خالص بعد الطلب */}
+        {/* الباقات */}
+        {product.bundles && product.bundles.length > 0 && (
+          <section className="mt-16">
+            <h2 className="section-title mb-6">باقات توفير مقترحة</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {product.bundles.map((bundle) => (
+                <div key={bundle.id} className="card flex gap-4 p-5">
+                  <div>
+                    <p className="font-extrabold text-navy">{bundle.title}</p>
+                    <ul className="mt-1 space-y-0.5 text-xs text-navy/70">
+                      {bundle.includes.map((item) => (
+                        <li key={item}>• {item}</li>
+                      ))}
+                    </ul>
+                    <span className="badge-gold mt-2 inline-flex">وفر {bundle.extraDiscountPercent}% إضافية</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+            {/* الخطوة اللي بعدها — فرق السعر من الكتالوج، مفيش رقم بيتحسب هنا */}
+            {upgradeStep && (
+              <p className="mt-4 rounded-xl bg-[#85691a]/10 px-3 py-2.5 text-[13px] font-bold leading-6 text-navy">
+                لو زوّدت {formatPrice(upgradeStep.priceDiff)} {siteConfig.currency} تاخد{" "}
+                <Link
+                  href={`/product/${upgradeStep.product.slug}?size=${sizeId}&height=${heightId}`}
+                  className="text-[#85691a] underline underline-offset-4"
+                >
+                  {upgradeStep.product.name}
+                </Link>
+                {upgradeStep.warrantyDiff > 0 ? ` — وضمان ${upgradeStep.warrantyDiff} سنة أكتر` : ""}
+              </p>
+            )}
+
+            <AddOnsBlock excludeIds={[product.id]} />
         {/* موديلات تانية بنفس المقاس — آخر الصفحة عشان للعميل يبقى فيه مخرج */}
         {sameSizePicks.length > 0 && sizeText && (
           <section className="mt-16">
@@ -632,25 +714,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             </p>
           </section>
         )}
-
-        <section className="mt-16">
-          <h2 className="section-title mb-6">عن المنتج</h2>
-          {product.readableDescription ? (
-            <div className="card max-w-3xl p-6 sm:p-8">
-              <p className="mb-5 leading-8 text-navy/80">{product.readableDescription.intro}</p>
-              <ul className="space-y-3 text-navy/80">
-                {product.readableDescription.points.map((point) => (
-                  <li key={point} className="flex items-start gap-3 leading-7">
-                    <Check size={18} className="mt-1 shrink-0 text-gold-dark" />
-                    <span>{cleanSpecText(point)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <p className="max-w-3xl leading-8 text-navy/70">{product.description}</p>
-          )}
-        </section>
 
         {/* بدائل بنفس المواصفات وبسعر أقل — بعد المواصفات والوصف */}
         {cheaperAlternatives.length > 0 && (
@@ -706,18 +769,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             </div>
           </section>
         )}
-
-        <section className="mt-16 max-w-3xl">
-          <h2 className="section-title mb-6">أسئلة شائعة</h2>
-          <div className="space-y-2">
-            {productFaq.map((item) => (
-              <details key={item.q} className="card p-4 open:bg-white">
-                <summary className="cursor-pointer list-none font-extrabold text-navy marker:hidden">{item.q}</summary>
-                <p className="mt-2 leading-7 text-navy/75">{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
 
         <div className="mt-10">
           <Link href="/shop" className="font-bold text-navy hover:text-gold-dark">
