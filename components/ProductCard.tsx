@@ -7,6 +7,7 @@ import { getDefaultVariant } from "@/lib/catalog-helpers";
 import { getCardSummary } from "@/lib/card-summary";
 import PriceTag from "./PriceTag";
 import { productImageAtWidth, productImageSrcSet } from "@/lib/product-images";
+import { constructionClassLabels, getConstructionClass } from "@/lib/brands";
 
 export default function ProductCard({
   product,
@@ -14,16 +15,57 @@ export default function ProductCard({
   isComparing = false,
   onToggleCompare,
   eager = false,
+  compact = false,
 }: {
   product: Product;
   compareMode?: boolean;
   isComparing?: boolean;
   onToggleCompare?: (id: string) => void;
   eager?: boolean;
+  compact?: boolean;
 }) {
   const defaultVariant = getDefaultVariant(product);
   // ملخص الكارت من readable-description الخاص بالمنتج نفسه، بدون اختراع مواصفات.
   const cardSummary = getCardSummary(product);
+
+  // كارت مضغوط لصفحات المقاسات: سطر واحد بس — الارتفاع ونوع السوست والسعر.
+  if (compact) {
+    const heightLabel = defaultVariant
+      ? product.heights.find((h) => h.id === defaultVariant.heightId)?.label
+      : product.heights[0]?.label;
+    const cls = getConstructionClass(product);
+    const springLabel = cls ? constructionClassLabels[cls] : product.springType;
+    const line = [heightLabel ? `ارتفاع ${heightLabel}` : null, springLabel].filter(Boolean).join(" · ");
+    return (
+      <Link
+        href={`/product/${product.slug}`}
+        className="group flex flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white transition hover:border-gold"
+      >
+        <span className="block aspect-[4/3] overflow-hidden bg-white">
+          <img
+            src={productImageAtWidth(product.images[0], 640)}
+            srcSet={productImageSrcSet(product.images[0])}
+            sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 50vw"
+            alt={product.name}
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+            className="h-full w-full object-cover object-bottom transition duration-500 group-hover:scale-[1.03]"
+          />
+        </span>
+        <span className="flex flex-1 flex-col gap-1 border-t border-navy/[0.07] p-3.5">
+          <span className="line-clamp-2 text-[14px] font-extrabold leading-6 text-navy">{product.name}</span>
+          <span className="mt-auto flex items-center justify-between gap-2 pt-1 text-[12px]">
+            <span className="text-navy/70">{line}</span>
+            {defaultVariant && (
+              <span className="shrink-0 font-extrabold text-navy">
+                {defaultVariant.price.toLocaleString("ar-EG")} ج.م
+              </span>
+            )}
+          </span>
+        </span>
+      </Link>
+    );
+  }
 
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white transition hover:border-gold">
