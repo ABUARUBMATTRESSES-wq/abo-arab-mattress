@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler, Banknote, X } from "lucide-react";
 import { Product } from "@/lib/types";
 import { getVariant, formatPrice, computeDiscountPercent, products } from "@/lib/products";
-import { findCheaperAlternatives } from "@/lib/brands";
+import { findCheaperAlternatives, findUpgradeStep } from "@/lib/brands";
 import { sectionOf, sections } from "@/lib/taxonomy";
 import { buildWhatsappLink, siteConfig } from "@/lib/config";
 import { useCart } from "@/context/CartContext";
@@ -14,6 +14,7 @@ import { CATALOG_IDS } from "@/lib/catalog-ids";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PriceTag from "@/components/PriceTag";
+import AddOnsBlock from "@/components/AddOnsBlock";
 import { productImageAtWidth, productImageSrcSet } from "@/lib/product-images";
 
 export default function ProductDetailClient({ product }: { product: Product }) {
@@ -111,6 +112,11 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   };
   const cheaperAlternatives = useMemo(
     () => findCheaperAlternatives(product, products, sizeId, heightId),
+    [product, sizeId, heightId]
+  );
+  // «الخطوة اللي بعدها» — أقرب موديل أعلى من نفس الماركة والبناء، وفرق السعر من الكتالوج
+  const upgradeStep = useMemo(
+    () => findUpgradeStep(product, products, sizeId, heightId),
     [product, sizeId, heightId]
   );
 
@@ -397,6 +403,22 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               <Ruler size={16} className="mt-1 shrink-0 text-gold-dark" aria-hidden="true" />
               بنفّذ مقاسات خاصة حسب الطلب، تواصل معانا لمعرفة التفاصيل
             </p>
+
+            {/* الخطوة اللي بعدها — فرق السعر من الكتالوج، مفيش رقم بيتحسب هنا */}
+            {upgradeStep && (
+              <p className="mt-4 rounded-xl bg-[#85691a]/10 px-3 py-2.5 text-[13px] font-bold leading-6 text-navy">
+                لو زوّدت {formatPrice(upgradeStep.priceDiff)} {siteConfig.currency} تاخد{" "}
+                <Link
+                  href={`/product/${upgradeStep.product.slug}?size=${sizeId}&height=${heightId}`}
+                  className="text-[#85691a] underline underline-offset-4"
+                >
+                  {upgradeStep.product.name}
+                </Link>
+                {upgradeStep.warrantyDiff > 0 ? ` — وضمان ${upgradeStep.warrantyDiff} سنة أكتر` : ""}
+              </p>
+            )}
+
+            <AddOnsBlock />
 
             {/* الكمية */}
             <div className="mt-5 flex items-center gap-3">
