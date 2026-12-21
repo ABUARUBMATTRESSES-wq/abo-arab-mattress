@@ -16,6 +16,8 @@ export interface FilterState {
   firmness: Firmness | "all";
   heightId: string | "all";
   sizeId: string | "all";
+  priceMin: string;
+  priceMax: string;
 }
 
 export const defaultFilters: FilterState = {
@@ -27,6 +29,8 @@ export const defaultFilters: FilterState = {
   firmness: "all",
   heightId: "all",
   sizeId: "all",
+  priceMin: "",
+  priceMax: "",
 };
 
 export default function ShopFilters({
@@ -130,6 +134,33 @@ export default function ShopFilters({
               {s.label}
             </FilterChip>
           ))}
+        </div>
+      </div>
+
+      <div>
+        <p className="mb-2 text-sm font-extrabold text-navy">السعر (ج.م)</p>
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            value={filters.priceMin}
+            onChange={(e) => update({ priceMin: e.target.value })}
+            placeholder="من"
+            aria-label="أقل سعر"
+            className="w-full rounded-xl border border-navy/15 px-3 py-2 text-sm text-navy outline-none focus:border-navy/40"
+          />
+          <span className="text-navy/40">—</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            value={filters.priceMax}
+            onChange={(e) => update({ priceMax: e.target.value })}
+            placeholder="إلى"
+            aria-label="أعلى سعر"
+            className="w-full rounded-xl border border-navy/15 px-3 py-2 text-sm text-navy outline-none focus:border-navy/40"
+          />
         </div>
       </div>
 
