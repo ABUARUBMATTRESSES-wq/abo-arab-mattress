@@ -78,6 +78,9 @@ export default function AdvisorClient() {
             <option value="">الكل</option>
             {springOptions.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
+          <p className="mt-1 text-xs leading-6 text-navy/60">
+            ملحوظة: فلتر المتجر بيجمّع الأنواع دي تحت ٣ مجموعات بس — سوست متصلة، سوست منفصلة، بدون سوست.
+          </p>
         </div>
       </div>
 
