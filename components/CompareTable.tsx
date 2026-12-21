@@ -63,37 +63,54 @@ export default function CompareTable({ items, sizeId: forcedSizeId }: { items: P
       );
     } },
     { label: "الطلب", render: (p) => {
-      const v = getDefaultVariant(p);
-      const size = v ? p.sizes.find((s) => s.id === v.sizeId) : undefined;
-      const height = v ? p.heights.find((h) => h.id === v.heightId) : undefined;
+      // المرجع هو المقاس المعروض في الكارت: مربوط بمقاس المقارنة؟ نضيفه هو بالظبط.
+      // مش مربوط؟ منضيفش حاجة من عندنا — نفتح صفحة المنتج على نفس المقاس والعميل يختار.
+      const shownSize = activeSize ?? p.sizes.find((s) => s.id === getDefaultVariant(p)?.sizeId);
+      const shownHeight = shownSize ? p.heights.find((h) => getVariant(p, shownSize.id, h.id)) : undefined;
+      const shownVariant = shownSize && shownHeight ? getVariant(p, shownSize.id, shownHeight.id) : undefined;
+      const productHref = shownSize
+        ? `/product/${p.slug}?size=${shownSize.id}${shownHeight ? `&height=${shownHeight.id}` : ""}`
+        : `/product/${p.slug}`;
+
+      if (activeSize && shownVariant && shownSize && shownHeight) {
+        return (
+          <div className="flex flex-col items-stretch gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                addItem({
+                  productId: p.id,
+                  category: p.category,
+                  productName: p.name,
+                  slug: p.slug,
+                  image: p.images[0],
+                  sizeLabel: shownSize.label,
+                  heightLabel: shownHeight.label,
+                  sizeId: shownSize.id,
+                  heightId: shownHeight.id,
+                  unitPrice: shownVariant.price,
+                  originalUnitPrice: shownVariant.originalPrice,
+                  quantity: 1,
+                })
+              }
+              className="btn-primary !min-h-[40px] !px-4 !text-[13px]"
+            >
+              أضف إلى السلة
+            </button>
+            <span className="text-center text-[11px] font-bold text-navy/60">مقاس {arabicDigits(shownSize.label)}</span>
+            <Link href={productHref} className="text-center text-[12px] font-extrabold text-[#85691a] underline underline-offset-4">
+              افتح المنتج
+            </Link>
+          </div>
+        );
+      }
+
       return (
         <div className="flex flex-col items-stretch gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              if (!v || !size || !height) return;
-              addItem({
-                productId: p.id,
-                category: p.category,
-                productName: p.name,
-                slug: p.slug,
-                image: p.images[0],
-                sizeLabel: size.label,
-                heightLabel: height.label,
-                sizeId: size.id,
-                heightId: height.id,
-                unitPrice: v.price,
-                originalUnitPrice: v.originalPrice,
-                quantity: 1,
-              });
-            }}
-            className="btn-primary !min-h-[40px] !px-4 !text-[13px]"
-          >
-            أضف إلى السلة
-          </button>
-          <Link href={`/product/${p.slug}`} className="text-center text-[12px] font-extrabold text-[#85691a] underline underline-offset-4">
-            افتح المنتج
+          <Link href={productHref} className="btn-primary !min-h-[40px] !px-4 !text-[13px]">
+            اختار المقاس وأضف
           </Link>
+          {shownSize && <span className="text-center text-[11px] font-bold text-navy/60">المقاس المعروض: {arabicDigits(shownSize.label)}</span>}
         </div>
       );
     } },
