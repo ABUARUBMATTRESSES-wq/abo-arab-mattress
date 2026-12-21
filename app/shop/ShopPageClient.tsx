@@ -11,6 +11,8 @@ import CompareTable from "@/components/CompareTable";
 import ShopFilters, { defaultFilters, FilterState } from "@/components/ShopFilters";
 import { products, getDefaultVariant } from "@/lib/products";
 import { buildWhatsappLink } from "@/lib/config";
+import { arabicDigits } from "@/lib/catalog-helpers";
+import { sizeFromQuery } from "@/lib/search";
 import { getProductBrandId, BrandId, getConstructionClass, ConstructionClass } from "@/lib/brands";
 import { sectionOf, type SectionSlug } from "@/lib/taxonomy";
 
@@ -27,6 +29,13 @@ export default function ShopPageClient() {
   const [hydrated, setHydrated] = useState(false);
 
   // قراءة الفلاتر من الرابط بعد التحميل (بدل useSearchParams) عشان أول كروت المتجر تتولّد مع الصفحة نفسها وتظهر فورًا.
+  // بحث برقم = مقاس مرتبة: نودّي على صفحة المقاس مباشرة
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    const size = q ? sizeFromQuery(q) : null;
+    if (size) window.location.replace(`/size/${size}`);
+  }, []);
+
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
     const category = searchParams.get("category");
@@ -277,6 +286,11 @@ export default function ShopPageClient() {
                   </>
                 )}
                 <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {sizeFromQuery(searchTerm) && (
+                    <Link href={`/size/${sizeFromQuery(searchTerm)}`} className="rounded-full bg-navy px-4 py-2 text-sm font-bold text-white hover:bg-navy/90">
+                      شوف كل المراتب مقاس {arabicDigits(String(sizeFromQuery(searchTerm)))} سم
+                    </Link>
+                  )}
                   <Link href="/shop" className="rounded-full border border-navy/15 px-4 py-2 text-sm font-bold text-navy hover:border-navy/40">شوف كل المراتب</Link>
                   <Link href="/medical-mattresses" className="rounded-full border border-navy/15 px-4 py-2 text-sm font-bold text-navy hover:border-navy/40">المراتب الطبية</Link>
                   <a href={buildWhatsappLink("السلام عليكم، بدور على مرتبة ومحتاج مساعدة في الاختيار")} target="_blank" rel="noreferrer" className="rounded-full bg-[#188741] px-4 py-2 text-sm font-bold text-white">كلمنا واتساب</a>
