@@ -6,7 +6,7 @@ import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler, Ba
 import { Product, VariantPrice } from "@/lib/types";
 import { getVariant, formatPrice, computeDiscountPercent, products } from "@/lib/products";
 import { arabicDigits } from "@/lib/catalog-helpers";
-import { findCheaperAlternatives, getConstructionClass, getProductBrandId } from "@/lib/brands";
+import { findWonderlandSameClass, getConstructionClass, getProductBrandId } from "@/lib/brands";
 import { sectionOf, sections } from "@/lib/taxonomy";
 import { buildWhatsappLink, siteConfig } from "@/lib/config";
 import { useCart } from "@/context/CartContext";
@@ -128,13 +128,12 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       product.sizes.find((s) => getVariant(product, s.id, heightId))
     );
   };
-  // البدائل وندر لاند بس — ما عدا المنتجات اللي لسه مستنية قرار صاحب المتجر
-  const HOLD_ALTERNATIVES = ["almany", "cataract-27", "seasonal", "lady", "on-bed-mattress", "grand-mattress"];
-  const cheaperAlternatives = useMemo(() => {
-    const all = findCheaperAlternatives(product, products, sizeId, heightId);
-    if (HOLD_ALTERNATIVES.includes(product.slug)) return all;
-    return all.filter((alt) => alt.isWonderlandMatch);
-  }, [product, sizeId, heightId]);
+  // البدائل: وندر لاند + نفس الفئة (نوع السوست والحشو) + نفس المقاس + نفس الارتفاع أو أقربه + أرخص.
+  // لو مفيش بديل يستوفي الخمسة، مفيش بدائل خالص.
+  const cheaperAlternatives = useMemo(
+    () => findWonderlandSameClass(product, products, sizeId, heightId),
+    [product, sizeId, heightId]
+  );
   // كل المقاسات المتاحة بنفس الارتفاع المختار، بأسعار الكتالوج زي ما هي
   // ٣ موديلات تانية بنفس المقاس، الأقرب سعرًا للموديل الحالي
   // موديلات تانية بنفس المقاس: وندر لاند الأول، ولو وندر لاند مش عندها المقاس ده نجيب من باقي البراندات
@@ -676,10 +675,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                       </span>
                     </span>
                   </span>
-                  {alt.differences.length > 0 && (
-                    <span className="mt-2 block rounded-lg bg-amber-50 px-2.5 py-2 text-[11px] font-bold leading-5 text-amber-800">
-                      <span className="text-amber-900">الاختلافات عن هذا المنتج: </span>
-                      {alt.differences.join(" • ")}
+                  {alt.product.warrantyYears > 0 && (
+                    <span className="mt-2 block rounded-lg bg-[#F6F1E6] px-2.5 py-1.5 text-[11px] font-extrabold text-navy">
+                      ضمان وندر لاند {arabicDigits(String(alt.product.warrantyYears))} سنين استبدال
                     </span>
                   )}
                 </Link>
@@ -705,7 +703,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             saving: alt.currentPrice - alt.variant.price,
             sizeLabel: alt.sizeLabel,
             heightLabel: alt.heightLabel,
-            differences: alt.differences,
+            differences: [],
           }))}
         />
       </main>
