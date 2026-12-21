@@ -54,6 +54,8 @@ export default function ShowroomPage() {
                 <li><Link href="/brand/englander" className={linkClass}>مراتب انجلندر</Link></li>
                 <li><Link href="/brand/forbed" className={linkClass}>مراتب فوربد</Link></li>
                 <li><Link href="/brand/wonderland" className={linkClass}>مراتب وندر لاند</Link></li>
+                <li><Link href="/brand/sleephigh" className={linkClass}>مراتب سليب هاي</Link></li>
+                <li><Link href="/brand/drom" className={linkClass}>مراتب دروم</Link></li>
                 <li><Link href="/mattress-guide/cairo-delivery" className={linkClass}>توصيل للبيت في القاهرة والجيزة</Link></li>
               </ul>
             </section>
