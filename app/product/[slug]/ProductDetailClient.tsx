@@ -258,7 +258,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     },
     {
       q: "التوصيل بياخد قد إيه وبيتكلف كام؟",
-      a: "التوصيل من 24 لـ72 ساعة من تأكيد الطلب. في القاهرة والجيزة الشحن 500 ج.م، ومجاني للطلبات من 10,000 ج.م. باقي المحافظات 300 ج.م لكل مرتبة، و300 ج.م للطلب لو من غير مراتب.",
+      a: "التوصيل من 24 لـ72 ساعة من تأكيد الطلب. في القاهرة والجيزة الشحن 500 ج.م، ومجاني للطلبات 10,000 ج.م أو أكتر. باقي المحافظات 300 ج.م لكل مرتبة، و300 ج.م للطلب لو من غير مراتب.",
     },
     {
       q: "الدفع إزاي؟",
@@ -431,7 +431,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               )}
               {/* مصاريف الشحن بالأرقام المنشورة — نفس أرقام صفحة السلة بالظبط */}
               <p className="mt-1.5 text-[12px] font-bold leading-5 text-navy/60">
-                الشحن: القاهرة والجيزة {formatPrice(siteConfig.shippingFee)} {siteConfig.currency} (مجاني فوق {formatPrice(siteConfig.freeShippingThreshold)} {siteConfig.currency}) · باقي المحافظات {formatPrice(300)} {siteConfig.currency} {product.category === "mattresses" ? "للمرتبة" : "للقطعة"}
+                الشحن: القاهرة والجيزة {formatPrice(siteConfig.shippingFee)} {siteConfig.currency} (مجاني للطلبات {formatPrice(siteConfig.freeShippingThreshold)} {siteConfig.currency} أو أكثر) · باقي المحافظات {formatPrice(300)} {siteConfig.currency} {product.category === "mattresses" ? "للمرتبة" : "للقطعة"}
               </p>
             </div>
 
