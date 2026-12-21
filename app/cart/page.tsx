@@ -390,16 +390,16 @@ export default function CartPage() {
                 {totalSavings > 0 && (
                   <div className="flex justify-between font-bold text-emerald-600">
                     <span>التوفير</span>
-                    <span>- {formatPrice(totalSavings)} {siteConfig.currency}</span>
+                    <span>{formatPrice(totalSavings)} {siteConfig.currency}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-navy/70">
                   <span>الشحن</span>
-                  <span>{shippingFee === 0 ? "مجاني" : `${formatPrice(shippingFee)} ${siteConfig.currency}`}</span>
+                  <span>{!customer.governorate.trim() ? "هيتحدد بعد اختيار المحافظة" : shippingFee === 0 ? "مجاني" : `${formatPrice(shippingFee)} ${siteConfig.currency}`}</span>
                 </div>
                 <div className="flex justify-between border-t border-navy/10 pt-3 text-base font-extrabold text-navy">
                   <span>الإجمالي</span>
-                  <span>{formatPrice(total)} {siteConfig.currency}</span>
+                  <span>{!customer.governorate.trim() ? "—" : `${formatPrice(total)} ${siteConfig.currency}`}</span>
                 </div>
                 <p className="border-t border-navy/10 pt-3 text-xs leading-6 text-navy/70">
                   التوصيل من ٢٤ لـ٧٢ ساعة من تأكيد الطلب. الدفع عند الاستلام كاش — مفيش دفع أونلاين على الموقع.
