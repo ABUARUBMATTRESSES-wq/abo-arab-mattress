@@ -250,7 +250,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     },
     {
       q: "التوصيل بياخد قد إيه وبيتكلف كام؟",
-      a: "التوصيل من 24 لـ72 ساعة من تأكيد الطلب. في القاهرة والجيزة الشحن 500 ج.م، ومجاني للطلبات من 20,000 ج.م. باقي المحافظات 300 ج.م لكل مرتبة، و300 ج.م للطلب لو من غير مراتب.",
+      a: "التوصيل من 24 لـ72 ساعة من تأكيد الطلب. في القاهرة والجيزة الشحن 500 ج.م، ومجاني للطلبات من 10,000 ج.م. باقي المحافظات 300 ج.م لكل مرتبة، و300 ج.م للطلب لو من غير مراتب.",
     },
     {
       q: "الدفع إزاي؟",
@@ -616,22 +616,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         )}
 
         <AddOnsBlock excludeIds={[product.id]} kind={addOnKind} />
-        {/* موديلات تانية بنفس المقاس — آخر الصفحة عشان للعميل يبقى فيه مخرج */}
-        {sameSizePicks.length > 0 && sizeText && (
-          <section className="mt-16">
-            <h2 className="section-title mb-2">موديلات تانية بمقاس {sizeText}</h2>
-            <p className="mb-6 text-center text-sm text-navy/70">نفس المقاس اللي اختارته، من موديلات تانية في الكتالوج.</p>
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
-              {sameSizePicks.map((p) => <ProductCard key={p.id} product={p} compact />)}
-            </div>
-            <p className="mt-6 text-center">
-              <Link href={`/shop?size=${sizeId}`} className="text-sm font-extrabold text-[#85691a] underline underline-offset-4">
-                شوف كل الموديلات بمقاس {sizeText}
-              </Link>
-            </p>
-          </section>
-        )}
-
         {/* بدائل بنفس المواصفات وبسعر أقل — بعد المواصفات والوصف */}
         {cheaperAlternatives.length > 0 && (
           <section className="mt-16">
@@ -683,6 +667,22 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 </Link>
               ))}
             </div>
+          </section>
+        )}
+
+        {/* موديلات تانية بنفس المقاس — آخر الصفحة عشان للعميل يبقى فيه مخرج */}
+        {sameSizePicks.length > 0 && sizeText && (
+          <section className="mt-16">
+            <h2 className="section-title mb-2">موديلات تانية بمقاس {sizeText}</h2>
+            <p className="mb-6 text-center text-sm text-navy/70">نفس المقاس اللي اختارته، من موديلات تانية في الكتالوج.</p>
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+              {sameSizePicks.map((p) => <ProductCard key={p.id} product={p} compact />)}
+            </div>
+            <p className="mt-6 text-center">
+              <Link href={`/shop?size=${sizeId}`} className="text-sm font-extrabold text-[#85691a] underline underline-offset-4">
+                شوف كل الموديلات بمقاس {sizeText}
+              </Link>
+            </p>
           </section>
         )}
 
