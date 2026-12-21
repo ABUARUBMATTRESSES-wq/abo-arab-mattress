@@ -42,9 +42,9 @@ export default function CompareTable({ items, sizeId: forcedSizeId }: { items: P
       return <div className="space-y-2"><PriceTag price={v.price} originalPrice={v.originalPrice} size="sm" /><p className="text-xs leading-6 text-navy/70">المقاس: {size?.label}، الارتفاع: {height?.label}</p></div>;
     }},
     { label: "نوع السوست", render: (p) => p.springType ?? "—" },
+    { label: "الارتفاعات المتاحة", render: (p) => p.heights.map((h) => h.label).join(" / ") },
     { label: "الضمان", render: (p) => (p.warrantyYears > 0 ? `${p.warrantyYears} سنوات` : "—") },
     { label: "درجة الصلابة", render: (p) => p.firmness ?? "—" },
-    { label: "الارتفاعات المتاحة", render: (p) => p.heights.map((h) => h.label).join(" / ") },
     { label: "المقاسات المتاحة", render: (p) => {
       const groups = groupSizesByWidth(p.sizes);
       if (groups.length === 0) return arabicDigits(p.sizes.map((s) => s.label).join(" / "));
