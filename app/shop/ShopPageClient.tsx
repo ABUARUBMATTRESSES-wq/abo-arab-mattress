@@ -253,6 +253,11 @@ export default function ShopPageClient() {
           <ShopFilters filters={filters} onChange={setFilters} resultCount={filteredProducts.length} mobileExtra={compareButton} />
 
           <div>
+            {compareMode && (
+              <p className="mb-4 rounded-xl bg-navy/[0.05] px-4 py-3 text-sm font-bold leading-7 text-navy">
+                اختار منتجين من أيقونة الميزان اللي على صورة المنتج وهتلاقيهم هنا.
+              </p>
+            )}
             {compareMode && compareLimitHit && (
               <p role="status" className="mb-4 rounded-xl bg-gold/15 px-4 py-3 text-sm font-bold text-navy">
                 تقدر تقارن لحد 3 منتجات. شيل منتج عشان تضيف غيره.
