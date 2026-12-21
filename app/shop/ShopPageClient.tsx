@@ -100,6 +100,16 @@ export default function ShopPageClient() {
     }
   }, [filters, sortOrder, compareIds, hydrated]);
 
+  // لينك «قارن الآن» بيجي بـ#compare-table — ننزل للجدول بعد ما يترسم
+  useEffect(() => {
+    if (!hydrated || !compareMode || compareIds.length < 2) return;
+    if (window.location.hash !== "#compare-table") return;
+    const timer = window.setTimeout(() => {
+      document.getElementById("compare-table")?.scrollIntoView({ block: "start", behavior: "smooth" });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [hydrated, compareMode, compareIds.length]);
+
   // الارتفاع والمقاس بيتقارنوا بالسنتيمتر نفسه مش بكود المنتج، عشان الفلتر يشتغل مع كل الماركات.
   const wantedHeightCm = filters.heightId === "all" ? null : Number(filters.heightId.replace("h", ""));
   const wantedSize = filters.sizeId === "all" ? null : filters.sizeId;
