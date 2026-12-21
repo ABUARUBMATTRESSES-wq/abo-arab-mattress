@@ -4,7 +4,6 @@ import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import FeaturesBar from "@/components/FeaturesBar";
 import Categories from "@/components/Categories";
-import NeedCards from "@/components/NeedCards";
 import SizePicker from "@/components/SizePicker";
 import BrandsSection from "@/components/BrandsSection";
 import FeaturedProducts from "@/components/FeaturedProducts";
@@ -12,6 +11,7 @@ import Testimonials from "@/components/Testimonials";
 import FaqSection from "@/components/FaqSection";
 import CountUpStats from "@/components/CountUpStats";
 import { siteConfig } from "@/lib/config";
+import { brands } from "@/lib/brands";
 import { faqs } from "@/lib/catalog-helpers";
 import { absUrl, SITE_URL } from "@/lib/seo";
 
@@ -81,12 +81,11 @@ export default function HomePage() {
         <CountUpStats
           stats={[
             { value: 10, label: "سنين ضمان على المراتب" },
-            { value: 6, label: "براندات مراتب" },
+            { value: brands.length, label: "براندات مراتب" },
             { value: 27, label: "محافظة بنوصّل لها" },
           ]}
         />
         <Categories />
-        <NeedCards />
         <SizePicker />
         <BrandsSection />
         <FeaturedProducts />
