@@ -671,9 +671,11 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                           {formatPrice(alt.variant.price)}{" "}
                           <span className="text-[11px] font-bold text-navy/70">{siteConfig.currency}</span>
                         </span>
-                        <span className="text-[11px] font-extrabold text-emerald-700">
-                          توفر {formatPrice(alt.currentPrice - alt.variant.price)} {siteConfig.currency}
-                        </span>
+                        {alt.currentPrice - alt.variant.price > 0 && (
+                          <span className="text-[11px] font-extrabold text-emerald-700">
+                            توفر {formatPrice(alt.currentPrice - alt.variant.price)} {siteConfig.currency}
+                          </span>
+                        )}
                       </span>
                     </span>
                   </span>
