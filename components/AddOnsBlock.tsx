@@ -8,17 +8,33 @@ import { siteConfig } from "@/lib/config";
 import { useCart } from "@/context/CartContext";
 import type { Product } from "@/lib/types";
 
-// «بيتاخد معاها»: واقي مرتبة + مخدة من الكتالوج نفسه، بزرار واحد بيضيف الاتنين للسلة.
+// «بيتاخد معاها»: اقتراح من الكتالوج نفسه، بزرار واحد بيضيف المقترحات للسلة.
 // السعر المعروض هو سعر الكتالوج كما هو، ومفيش أي خصم أو سعر محسوب هنا.
-function candidatesOf(category: Product["category"]): Product[] {
+// النوع بيتحدد من نوع المرتبة: بوكيت → ميكرو فايبر + ميموري فوم · متصلة/طبي → فايبر + طبقة تطرية.
+export type AddOnKind = "pocket" | "connected-medical" | "none";
+
+function priced(category: Product["category"]): Product[] {
   return products
     .filter((p) => p.category === category && p.variantPrices.length > 0 && p.sizes.length > 0 && p.heights.length > 0)
     .slice()
     .sort((a, b) => a.variantPrices[0].price - b.variantPrices[0].price);
 }
 
-const protectorList = candidatesOf("protectors");
-const pillowList = candidatesOf("pillows");
+const protectorList = priced("protectors");
+const pillowList = priced("pillows");
+const topperList = priced("toppers");
+
+const microfiberPillows = pillowList.filter((p) => /ميكرو\s*فيبر/.test(p.name));
+const memoryPillows = pillowList.filter((p) => /ميموري/.test(p.name));
+const fiberPillows = pillowList.filter((p) => /فايبر/.test(p.name) && !/ميكرو/.test(p.name));
+
+// كل نوع بيتحدد بقايمة المنتجات اللي تناسبه؛ والترتيب هو ترتيب العرض
+function listsFor(kind?: AddOnKind): Product[][] {
+  if (kind === "none") return [];
+  if (kind === "pocket") return [microfiberPillows, memoryPillows];
+  if (kind === "connected-medical") return [fiberPillows, topperList];
+  return [protectorList, pillowList];
+}
 
 function firstVariant(p: Product) {
   const v = p.variantPrices[0];
@@ -27,13 +43,13 @@ function firstVariant(p: Product) {
   return { variant: v, size, height };
 }
 
-export default function AddOnsBlock({ compact = false, excludeIds = [] }: { compact?: boolean; excludeIds?: string[] }) {
+export default function AddOnsBlock({ compact = false, excludeIds = [], kind }: { compact?: boolean; excludeIds?: string[]; kind?: AddOnKind }) {
   const { addItem, items } = useCart();
   const [added, setAdded] = useState(false);
 
   // مفيش اقتراح للمنتج اللي العميل واقف عليه ولا لأي حاجة في السلة أصلًا
   const excluded = new Set([...excludeIds, ...items.map((item) => item.productId)]);
-  const picks = [protectorList, pillowList]
+  const picks = listsFor(kind)
     .map((list) => list.find((p) => !excluded.has(p.id)) ?? null)
     .filter((p): p is Product => Boolean(p));
   if (picks.length === 0) return null;
