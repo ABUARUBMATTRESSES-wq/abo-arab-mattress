@@ -6,7 +6,7 @@ import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler, Ba
 import { Product, VariantPrice } from "@/lib/types";
 import { getVariant, formatPrice, computeDiscountPercent, products } from "@/lib/products";
 import { arabicDigits } from "@/lib/catalog-helpers";
-import { findWonderlandSameClass, getConstructionClass, getProductBrandId, hasMemoryFoam } from "@/lib/brands";
+import { findWonderlandSameClass, getConstructionClass, getProductBrandId } from "@/lib/brands";
 import { sectionOf, sections } from "@/lib/taxonomy";
 import { buildWhatsappLink, siteConfig } from "@/lib/config";
 import { useCart } from "@/context/CartContext";
@@ -201,8 +201,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         : constructionClass === "medical-no-springs"
           ? "medical"
           : "none";
-  const addOnTopper: "memory" | "microfiber" | "fiber" =
-    constructionClass === "medical-no-springs" ? "fiber" : hasMemoryFoam(product) ? "memory" : "microfiber";
 
   const handleAddToCart = () => {
     addItem({
@@ -625,7 +623,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </section>
         )}
 
-        <AddOnsBlock excludeIds={[product.id]} kind={addOnKind} topperKind={addOnTopper} />
+        <AddOnsBlock excludeIds={[product.id]} kind={addOnKind} />
         {/* بدائل بنفس المواصفات وبسعر أقل — بعد المواصفات والوصف */}
         {cheaperAlternatives.length > 0 && (
           <section className="mt-16">
