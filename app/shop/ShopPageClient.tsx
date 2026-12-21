@@ -133,6 +133,14 @@ export default function ShopPageClient() {
       if (filters.section !== "all" && sectionOf(p) !== filters.section) return false;
       if (filters.construction !== "all" && getConstructionClass(p) !== filters.construction) return false;
       if (filters.firmness !== "all" && p.firmness !== filters.firmness) return false;
+      if (filters.priceMin.trim() || filters.priceMax.trim()) {
+        const shown = getDefaultVariant(p)?.price;
+        if (typeof shown !== "number") return false;
+        const min = Number(filters.priceMin);
+        const max = Number(filters.priceMax);
+        if (filters.priceMin.trim() && Number.isFinite(min) && shown < min) return false;
+        if (filters.priceMax.trim() && Number.isFinite(max) && shown > max) return false;
+      }
       if (!p.variantPrices.some((v) => {
         if (wantedHeightCm !== null) {
           const cm = p.heights.find((h) => h.id === v.heightId)?.cm;
