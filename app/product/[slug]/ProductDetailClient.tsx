@@ -425,7 +425,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             </div>
 
             {/* شريط ثابت على الموبايل: السعر الإجمالي وزر الإضافة للسلة (نفس الدالة والتتبع الموجودين) */}
-            <div className={`fixed inset-x-0 bottom-14 z-40 flex items-center justify-between gap-3 border-t border-navy/10 bg-white px-4 py-2 transition-transform md:hidden ${showSticky ? "translate-y-0" : "pointer-events-none translate-y-full"}`}>
+            <div className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-navy/10 bg-white px-4 py-2 transition-transform md:hidden ${showSticky ? "translate-y-0" : "pointer-events-none translate-y-full"}`}>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-navy/70">الإجمالي</p>
                 <p className="truncate text-lg font-extrabold text-navy">
@@ -720,7 +720,7 @@ function AlternativeExitOffer({ items, currentName }: { items: AltOfferItem[]; c
   const maxSaving = Math.max(...items.map((i) => i.saving));
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-3 sm:px-4 sm:pb-4">
+    <div className="mx-auto w-full max-w-2xl px-3 pb-3 sm:px-4 sm:pb-4">
       <div className="mx-auto max-h-[75vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-gold/50 bg-white shadow-2xl">
         <div className="flex items-start gap-3 border-b border-navy/10 bg-[#FBF7EC] p-4">
           <div className="min-w-0 flex-1">
