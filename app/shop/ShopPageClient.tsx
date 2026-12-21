@@ -67,6 +67,12 @@ export default function ShopPageClient() {
     if (size && /^\d+x\d+$/.test(size)) {
       setFilters((prev) => ({ ...prev, sizeId: size }));
     }
+    // السعر في الرابط كمان (min/max) عشان كروت «ابدأ من احتياجك» تقدر تودّي على نطاق سعري
+    const minParam = searchParams.get("min");
+    const maxParam = searchParams.get("max");
+    if (minParam || maxParam) {
+      setFilters((prev) => ({ ...prev, priceMin: minParam ?? "", priceMax: maxParam ?? "" }));
+    }
     const sort = searchParams.get("sort");
     if (sort === "asc" || sort === "desc") setSortOrder(sort);
     if (compareParam === "1") setCompareMode(true);
@@ -92,6 +98,8 @@ export default function ShopPageClient() {
     setOrDelete("firmness", filters.firmness, "all");
     setOrDelete("height", filters.heightId, "all");
     setOrDelete("size", filters.sizeId, "all");
+    setOrDelete("min", filters.priceMin.trim(), "");
+    setOrDelete("max", filters.priceMax.trim(), "");
     setOrDelete("sort", sortOrder, "default");
     if (compareIds.length > 0) params.set("ids", compareIds.join(","));
     else params.delete("ids");
