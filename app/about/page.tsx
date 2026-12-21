@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Link from "next/link";
 import { buildWhatsappLink } from "@/lib/config";
 
 export const metadata: Metadata = {
@@ -44,6 +45,19 @@ export default function AboutPage() {
               </li>
             </ul>
           </div>
+
+          <div className="mt-8 grid grid-cols-2 gap-3">
+            {[
+              { src: "/img/showroom-1.webp", alt: "ركن المراتب داخل معرض أبو عرب", w: 1000, h: 677 },
+              { src: "/img/showroom-4.webp", alt: "واجهة معرض أبو عرب من بره", w: 1000, h: 677 },
+            ].map((img) => (
+              <img key={img.src} src={img.src} alt={img.alt} width={img.w} height={img.h} loading="lazy" decoding="async" className="h-40 w-full rounded-2xl object-cover sm:h-52" />
+            ))}
+          </div>
+          <p className="mt-6 text-center leading-8 text-navy/80">
+            تحب تشوف المعرض وانت واقف في مكانك؟{" "}
+            <Link href="/showroom" className={linkClass}>صور المعرض والعنوان والمواعيد</Link>
+          </p>
         </div>
       </main>
       <Footer />
