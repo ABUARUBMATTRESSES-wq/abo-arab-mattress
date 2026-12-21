@@ -10,6 +10,8 @@ const num = (n: number | undefined): n is number => typeof n === "number" && n >
 const widths = Array.from(new Set(allSizesList.map((s) => s.widthCm).filter(num))).sort((a, b) => a - b);
 const lengths = Array.from(new Set(allSizesList.map((s) => s.lengthCm).filter(num))).sort((a, b) => a - b);
 const exists = (w: number, l: number) => allSizesList.some((s) => s.widthCm === w && s.lengthCm === l);
+// الأرقام عربي زي باقي الموقع
+const ar = (n: number) => n.toLocaleString("ar-EG", { useGrouping: false });
 
 const chip = "rounded-full border px-3 py-2 text-sm font-bold transition";
 const chipOn = "border-[#85691a] bg-[#85691a] text-white";
@@ -40,7 +42,7 @@ export default function SizePicker() {
                 aria-pressed={width === w}
                 className={`${chip} ${width === w ? chipOn : chipOff}`}
               >
-                {w}
+                {ar(w)}
               </button>
             ))}
           </div>
@@ -60,7 +62,7 @@ export default function SizePicker() {
                   aria-pressed={length === l}
                   className={`${chip} ${dead ? chipDead : length === l ? chipOn : chipOff}`}
                 >
-                  {l}
+                  {ar(l)}
                 </button>
               );
             })}
@@ -73,7 +75,7 @@ export default function SizePicker() {
               href={`/shop?size=${width}x${length}`}
               className="inline-flex items-center gap-2 rounded-full bg-[#85691a] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-navy"
             >
-              شوف المراتب مقاس {width} × {length}
+              شوف المراتب مقاس {ar(width!)} × {ar(length!)}
             </Link>
           ) : (
             <p className="text-sm text-navy/60">اختار العرض والطول وهنعرضلك المتاح.</p>
