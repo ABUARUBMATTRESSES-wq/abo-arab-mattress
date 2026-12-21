@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { products } from "@/lib/products";
+import { constructionClassLabels, getConstructionClass } from "@/lib/brands";
 import { getVariant } from "@/lib/catalog-helpers";
 import { buildWhatsappLink } from "@/lib/config";
 import CompareTable from "@/components/CompareTable";
@@ -13,7 +14,12 @@ import { versionedImage } from "@/lib/product-images";
 const mattresses = products.filter((p) => p.category === "mattresses");
 const widths = Array.from(new Set(mattresses.flatMap((p) => p.sizes.map((s) => s.widthCm ?? 0)).filter(Boolean))).sort((a, b) => a - b);
 const lengths = Array.from(new Set(mattresses.flatMap((p) => p.sizes.map((s) => s.lengthCm ?? 0)).filter(Boolean))).sort((a, b) => a - b);
-const springOptions = Array.from(new Set(mattresses.map((p) => p.springType).filter(Boolean))) as string[];
+// نفس تصنيف فلتر المتجر بالظبط: ٣ مجموعات بس
+const springOptions = [
+  { id: "connected", label: constructionClassLabels.connected },
+  { id: "pocket", label: constructionClassLabels.pocket },
+  { id: "medical-no-springs", label: constructionClassLabels["medical-no-springs"] },
+] as const;
 
 const selectClass = "w-full rounded-xl border border-navy/20 bg-white px-3 py-3 text-sm font-bold text-navy";
 
@@ -31,7 +37,7 @@ export default function AdvisorClient() {
   const results = useMemo(() => {
     if (!sizeId) return [] as { p: Product; opts: { hId: string; hLabel: string; price: number }[] }[];
     return mattresses
-      .filter((p) => !spring || p.springType === spring)
+      .filter((p) => !spring || getConstructionClass(p) === spring)
       .map((p) => ({
         p,
         opts: p.heights
@@ -76,11 +82,8 @@ export default function AdvisorClient() {
           <label htmlFor="adv-s" className="mb-1 block text-sm font-extrabold text-navy">نوع السوست (اختياري)</label>
           <select id="adv-s" className={selectClass} value={spring} onChange={(e) => { setSpring(e.target.value); setPicked([]); setShown(12); }}>
             <option value="">الكل</option>
-            {springOptions.map((s) => <option key={s} value={s}>{s}</option>)}
+            {springOptions.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
-          <p className="mt-1 text-xs leading-6 text-navy/60">
-            ملحوظة: فلتر المتجر بيجمّع الأنواع دي تحت ٣ مجموعات بس — سوست متصلة، سوست منفصلة، بدون سوست.
-          </p>
         </div>
       </div>
 
@@ -111,16 +114,28 @@ export default function AdvisorClient() {
                       <p className="mt-1 text-xs text-navy/70">{[brand, p.springType].filter(Boolean).join(" · ")}</p>
                     </div>
                   </div>
-                  <ul className="mt-3 space-y-1 text-sm">
-                    {opts.map((o) => (
-                      <li key={o.hId} className="flex items-center justify-between gap-2">
-                        <span className="text-navy/70">ارتفاع {o.hLabel}</span>
-                        <Link href={`/product/${p.slug}?size=${sizeId}&height=${o.hId}`} className="font-bold text-navy hover:text-gold-dark">
-                          {o.price.toLocaleString("ar-EG")} ج.م
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  {(() => {
+                    const cheapest = opts.reduce((a, b) => (a.price <= b.price ? a : b));
+                    const cls = getConstructionClass(p);
+                    const springLabel = cls ? constructionClassLabels[cls] : p.springType;
+                    return (
+                      <div className="mt-3">
+                        <p className="flex items-center justify-between gap-2 text-[13px]">
+                          <span className="text-navy/70">
+                            ارتفاع {cheapest.hLabel}{springLabel ? ` · ${springLabel}` : ""}
+                          </span>
+                          <Link href={`/product/${p.slug}?size=${sizeId}&height=${cheapest.hId}`} className="font-extrabold text-navy hover:text-gold-dark">
+                            {cheapest.price.toLocaleString("ar-EG")} ج.م
+                          </Link>
+                        </p>
+                        {opts.length > 1 && (
+                          <Link href={`/product/${p.slug}?size=${sizeId}`} className="mt-1 inline-block text-[11px] font-bold text-[#85691a] underline underline-offset-4">
+                            باقي الارتفاعات في صفحة المنتج
+                          </Link>
+                        )}
+                      </div>
+                    );
+                  })()}
                   <label className="mt-3 flex items-center gap-2 text-sm font-bold text-navy">
                     <input type="checkbox" checked={checked} disabled={!checked && picked.length >= 3} onChange={() => togglePick(p.id)} className="h-4 w-4" />
                     ضيفه للمقارنة
