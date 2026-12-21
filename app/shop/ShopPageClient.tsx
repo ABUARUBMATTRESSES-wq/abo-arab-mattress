@@ -100,15 +100,26 @@ export default function ShopPageClient() {
     }
   }, [filters, sortOrder, compareIds, hydrated]);
 
-  // لينك «قارن الآن» بيجي بـ#compare-table — ننزل للجدول بعد ما يترسم
+  // لينك «قارن الآن» بيجي بـ#compare-table — ننزل للجدول بعد ما يترسم فعلًا (مش بعد مدة ثابتة)
   useEffect(() => {
-    if (!hydrated || !compareMode || compareIds.length < 2) return;
-    if (window.location.hash !== "#compare-table") return;
-    const timer = window.setTimeout(() => {
-      document.getElementById("compare-table")?.scrollIntoView({ block: "start", behavior: "smooth" });
-    }, 150);
-    return () => window.clearTimeout(timer);
-  }, [hydrated, compareMode, compareIds.length]);
+    let cancelled = false;
+    let tries = 0;
+    const go = () => {
+      if (cancelled) return;
+      if (window.location.hash !== "#compare-table") return;
+      const el = document.getElementById("compare-table");
+      const ready = el && el.querySelector("tbody tr");
+      if (ready) {
+        el.scrollIntoView({ block: "start" });
+        return;
+      }
+      if (tries++ < 180) requestAnimationFrame(go);
+    };
+    go();
+    const onHash = () => { tries = 0; go(); };
+    window.addEventListener("hashchange", onHash);
+    return () => { cancelled = true; window.removeEventListener("hashchange", onHash); };
+  }, []);
 
   // الارتفاع والمقاس بيتقارنوا بالسنتيمتر نفسه مش بكود المنتج، عشان الفلتر يشتغل مع كل الماركات.
   const wantedHeightCm = filters.heightId === "all" ? null : Number(filters.heightId.replace("h", ""));
