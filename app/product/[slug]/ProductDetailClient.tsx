@@ -649,7 +649,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </div>
         </section>
 
-        <section className="mt-16 max-w-3xl">
+        <section id="faq" className="mt-16 max-w-3xl scroll-mt-32">
           <h2 className="section-title mb-6">أسئلة شائعة</h2>
           <div className="space-y-2">
             {productFaq.map((item) => (
@@ -791,7 +791,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           }))}
         />
       </main>
-      <Footer faqNewTab />
+      <Footer faqHref="#faq" />
     </>
   );
 }
