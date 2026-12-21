@@ -379,6 +379,10 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                   وفرت {formatPrice(variant.originalPrice - variant.price)} {siteConfig.currency} ({discountPercent}%)
                 </p>
               )}
+              {/* مصاريف الشحن بالأرقام المنشورة — نفس أرقام صفحة السلة بالظبط */}
+              <p className="mt-1.5 text-[12px] font-bold leading-5 text-navy/60">
+                الشحن: القاهرة والجيزة {formatPrice(siteConfig.shippingFee)} {siteConfig.currency} (مجاني فوق {formatPrice(siteConfig.freeShippingThreshold)} {siteConfig.currency}) · باقي المحافظات {formatPrice(300)} {siteConfig.currency} للمرتبة
+              </p>
             </div>
 
             {/* مقاسات خاصة */}
@@ -493,7 +497,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 </Link>
               </div>
             )}
-            {product.specs.map((spec, i) => (
+            {product.specs.filter((sp) => sp.label !== "عدد الاختيارات").map((spec, i) => (
               <div
                 key={spec.label}
                 className={`flex items-center justify-between p-4 text-sm ${i % 2 === 0 ? "bg-white" : "bg-paper"}`}
@@ -529,7 +533,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           <section className="mt-16">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
               <h2 className="section-title">بدائل بنفس المواصفات وبسعر أقل</h2>
-              <span className="badge-gold">عرض توضيحي</span>
+              <span className="badge-gold">بديل أوفر</span>
             </div>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-navy/70">
               نفس نوع السوست والحشو والتصنيف، وبنفس المقاس والارتفاع — تقدر توفر لحد{" "}
@@ -724,7 +728,7 @@ function AlternativeExitOffer({ items, currentName }: { items: AltOfferItem[]; c
       <div className="mx-auto max-h-[75vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-gold/50 bg-white shadow-2xl">
         <div className="flex items-start gap-3 border-b border-navy/10 bg-[#FBF7EC] p-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-extrabold text-gold-dark">عرض توضيحي</p>
+            <p className="text-[13px] font-extrabold text-gold-dark">بديل أوفر</p>
             <p className="mt-1 text-sm font-extrabold leading-6 text-navy">منتجات بنفس مواصفات {currentName} بسعر أقل</p>
             <p className="mt-1 text-xs leading-5 text-navy/70">
               نفس نوع السوست والحشو والتصنيف، وبنفس المقاس والارتفاع — تقدر توفر لحد {formatPrice(maxSaving)} {siteConfig.currency}.
