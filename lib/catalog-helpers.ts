@@ -15,6 +15,12 @@ export function formatPrice(value: number): string {
   return value.toLocaleString("ar-EG");
 }
 
+// أرقام عربية للعرض بس (مش بيغيّر بيانات الكتالوج)
+export function arabicDigits(text: string): string {
+  const AR = "٠١٢٣٤٥٦٧٨٩";
+  return text.replace(/\d/g, (d) => AR[Number(d)]);
+}
+
 export const faqs = [
   {
     question: "إزاي أختار المقاس؟",
