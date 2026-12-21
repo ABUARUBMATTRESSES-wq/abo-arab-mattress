@@ -394,7 +394,7 @@ export const constructionClassLabels: Record<ConstructionClass, string> = {
 
 // موديلات أكد المالك (23 نوفمبر 2026) إنها طبية بدون سوست؛ الاسم مبيقولش "طبي" فمحتاجة تحديد صريح.
 // تصنيفات أكّدها العميل بنفسه (٢١ ديسمبر): سيتي وريبوند إسفنج مضغوط بدون سوست = طبي بدون سوست.
-const ownerConfirmedMedicalNoSpring = ["comfy", "new-marriott-15-cm", "new-marriott-soft", "city-15", "rebound-mattress"];
+const ownerConfirmedMedicalNoSpring = ["comfy", "new-marriott-15-cm", "new-marriott-soft", "city-15", "rebound-mattress", "neo-deluxe-15"];
 
 export function getConstructionClass(p: Product): ConstructionClass | null {
   if (p.category !== "mattresses") return null;
