@@ -6,7 +6,7 @@ import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler, Ba
 import { Product, VariantPrice } from "@/lib/types";
 import { getVariant, formatPrice, computeDiscountPercent, products } from "@/lib/products";
 import { arabicDigits } from "@/lib/catalog-helpers";
-import { findWonderlandSameClass, getConstructionClass, getProductBrandId } from "@/lib/brands";
+import { findWonderlandSameClass, getConstructionClass, getProductBrandId, hasMemoryFoam } from "@/lib/brands";
 import { sectionOf, sections } from "@/lib/taxonomy";
 import { buildWhatsappLink, siteConfig } from "@/lib/config";
 import { useCart } from "@/context/CartContext";
@@ -193,8 +193,16 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
   // «بيتاخد معاها» حسب نوع المرتبة: بوكيت → ميكرو فايبر + ميموري فوم · متصلة/طبي → فايبر + طبقة تطرية · غير محدد → مفيش اقتراح
   const constructionClass = getConstructionClass(product);
-  const addOnKind: "pocket" | "connected-medical" | "none" =
-    constructionClass === "pocket" ? "pocket" : constructionClass ? "connected-medical" : "none";
+  const addOnKind: "pocket" | "connected" | "medical" | "none" =
+    constructionClass === "pocket"
+      ? "pocket"
+      : constructionClass === "connected"
+        ? "connected"
+        : constructionClass === "medical-no-springs"
+          ? "medical"
+          : "none";
+  const addOnTopper: "memory" | "microfiber" | "fiber" =
+    constructionClass === "medical-no-springs" ? "fiber" : hasMemoryFoam(product) ? "memory" : "microfiber";
 
   const handleAddToCart = () => {
     addItem({
@@ -617,7 +625,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </section>
         )}
 
-        <AddOnsBlock excludeIds={[product.id]} kind={addOnKind} />
+        <AddOnsBlock excludeIds={[product.id]} kind={addOnKind} topperKind={addOnTopper} />
         {/* بدائل بنفس المواصفات وبسعر أقل — بعد المواصفات والوصف */}
         {cheaperAlternatives.length > 0 && (
           <section className="mt-16">
