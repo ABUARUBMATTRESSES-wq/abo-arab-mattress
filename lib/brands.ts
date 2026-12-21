@@ -266,6 +266,8 @@ export function springFamily(p: Product): string | null {
   const s = p.springType ?? "";
   if (s === "سوست متصلة" || s === "مراتب متصلة ألماني" || s === "مراتب متصلة (أمريكي)") return "connected";
   if (s === "سوست منفصلة" || s === "مراتب منفصلة(بوكيت)") return "pocket";
+  // كل المراتب الطبي من غير سوست عيلة واحدة (بدون سوست / فوم / إسفنج مضغوط / رول)
+  if (s === "مراتب بدون سوست" || s === "فوم" || s === "إسفنج مضغوط" || s === "مراتب رول") return "no-springs";
   return s || null;
 }
 
@@ -281,6 +283,51 @@ export interface ClassAlternative {
   heightDiffCm: number;
 }
 
+// بدائل ثابتة حددها العميل بنفسه (٢١ ديسمبر ٢٠٢٦): بتتعرض زي ما هي ومش بتتغير بفلتر الارتفاع أو السعر.
+// المفتاح: id المنتج الحالي، والقيمة: id/slug بديل وندر لاند.
+export const FIXED_ALTERNATIVES: Record<string, string[]> = {
+  pedic: ["comfy"],
+  retro: ["rivera"],
+  "mario-15": ["new-marriott-15-cm", "new-marriott-soft"],
+  "memory-top-mattress": ["imperial"],
+  "romeo-juliet": ["comfy"],
+};
+
+// يبني بديل ثابت لنفس المقاس بأقرب ارتفاع متاح (من غير أي فلتر تاني)
+function fixedAlternatives(
+  current: Product,
+  all: Product[],
+  sizeId: string,
+  currentVariant: VariantPrice,
+  currentCm: number,
+  slugs: string[]
+): ClassAlternative[] {
+  const out: ClassAlternative[] = [];
+  for (const slug of slugs) {
+    const cand = all.find((c) => c.id === slug || c.slug === slug);
+    if (!cand) continue;
+    const options = cand.variantPrices.filter((v) => v.sizeId === sizeId && v.price > 0);
+    if (!options.length) continue;
+    let best = options[0];
+    let bestDiff = Number.POSITIVE_INFINITY;
+    for (const v of options) {
+      const cm = cand.heights.find((h) => h.id === v.heightId)?.cm ?? 0;
+      const diff = cm > 0 && currentCm > 0 ? Math.abs(cm - currentCm) : 0;
+      if (diff < bestDiff) { bestDiff = diff; best = v; }
+    }
+    const h = cand.heights.find((x) => x.id === best.heightId);
+    out.push({
+      product: cand,
+      variant: best,
+      currentPrice: currentVariant.price,
+      sizeLabel: cand.sizes.find((sz) => sz.id === sizeId)?.label ?? sizeId,
+      heightLabel: h?.label ?? best.heightId,
+      heightDiffCm: Number.isFinite(bestDiff) ? bestDiff : 0,
+    });
+  }
+  return out;
+}
+
 export function findWonderlandSameClass(
   current: Product,
   all: Product[],
@@ -293,6 +340,9 @@ export function findWonderlandSameClass(
   if (!currentVariant) return [];
   const cc = getConstructionClass(current);
   const currentCm = current.heights.find((h) => h.id === heightId)?.cm ?? 0;
+  // بدائل العميل الثابتة بتتقدّم على أي فلتر
+  const fixedSlugs = FIXED_ALTERNATIVES[current.id];
+  if (fixedSlugs) return fixedAlternatives(current, all, sizeId, currentVariant, currentCm, fixedSlugs).slice(0, max);
   const rows: ClassAlternative[] = [];
 
   for (const cand of all) {
@@ -343,7 +393,8 @@ export const constructionClassLabels: Record<ConstructionClass, string> = {
 };
 
 // موديلات أكد المالك (23 نوفمبر 2026) إنها طبية بدون سوست؛ الاسم مبيقولش "طبي" فمحتاجة تحديد صريح.
-const ownerConfirmedMedicalNoSpring = ["comfy", "new-marriott-15-cm", "new-marriott-soft"];
+// تصنيفات أكّدها العميل بنفسه (٢١ ديسمبر): سيتي وريبوند إسفنج مضغوط بدون سوست = طبي بدون سوست.
+const ownerConfirmedMedicalNoSpring = ["comfy", "new-marriott-15-cm", "new-marriott-soft", "city-15", "rebound-mattress"];
 
 export function getConstructionClass(p: Product): ConstructionClass | null {
   if (p.category !== "mattresses") return null;
