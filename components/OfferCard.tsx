@@ -63,7 +63,7 @@ export default function OfferCard() {
           type="button"
           onClick={dismiss}
           aria-label="إغلاق كارت العروض"
-          className="shrink-0 rounded-full p-1 text-navy/70 transition hover:bg-navy/5 hover:text-navy"
+          className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-navy/70 transition hover:bg-navy/5 hover:text-navy"
         >
           <X size={16} aria-hidden="true" />
         </button>
