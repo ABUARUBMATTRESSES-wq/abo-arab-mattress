@@ -740,7 +740,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           }))}
         />
       </main>
-      <Footer />
+      <Footer faqNewTab />
     </>
   );
 }
