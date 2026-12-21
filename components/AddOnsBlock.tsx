@@ -10,16 +10,15 @@ import type { Product } from "@/lib/types";
 
 // «بيتاخد معاها»: واقي مرتبة + مخدة من الكتالوج نفسه، بزرار واحد بيضيف الاتنين للسلة.
 // السعر المعروض هو سعر الكتالوج كما هو، ومفيش أي خصم أو سعر محسوب هنا.
-function pickCheapest(category: Product["category"]): Product | null {
-  const list = products
+function candidatesOf(category: Product["category"]): Product[] {
+  return products
     .filter((p) => p.category === category && p.variantPrices.length > 0 && p.sizes.length > 0 && p.heights.length > 0)
     .slice()
     .sort((a, b) => a.variantPrices[0].price - b.variantPrices[0].price);
-  return list[0] ?? null;
 }
 
-const protector = pickCheapest("protectors");
-const pillow = pickCheapest("pillows");
+const protectorList = candidatesOf("protectors");
+const pillowList = candidatesOf("pillows");
 
 function firstVariant(p: Product) {
   const v = p.variantPrices[0];
@@ -28,11 +27,15 @@ function firstVariant(p: Product) {
   return { variant: v, size, height };
 }
 
-export default function AddOnsBlock({ compact = false }: { compact?: boolean }) {
-  const { addItem } = useCart();
+export default function AddOnsBlock({ compact = false, excludeIds = [] }: { compact?: boolean; excludeIds?: string[] }) {
+  const { addItem, items } = useCart();
   const [added, setAdded] = useState(false);
 
-  const picks = [protector, pillow].filter((p): p is Product => Boolean(p));
+  // مفيش اقتراح للمنتج اللي العميل واقف عليه ولا لأي حاجة في السلة أصلًا
+  const excluded = new Set([...excludeIds, ...items.map((item) => item.productId)]);
+  const picks = [protectorList, pillowList]
+    .map((list) => list.find((p) => !excluded.has(p.id)) ?? null)
+    .filter((p): p is Product => Boolean(p));
   if (picks.length === 0) return null;
 
   const total = picks.reduce((sum, p) => sum + firstVariant(p).variant.price, 0);
