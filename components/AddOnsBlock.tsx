@@ -98,7 +98,7 @@ export default function AddOnsBlock({ compact = false, excludeIds = [] }: { comp
         onClick={addBoth}
         className="mt-3 w-full rounded-full border border-[#85691a] px-4 py-2.5 text-sm font-extrabold text-[#85691a] transition hover:bg-[#85691a] hover:text-white"
       >
-        ضيف الاتنين للسلة — {formatPrice(total)} {siteConfig.currency}
+        {picks.length === 1 ? "ضيفه للسلة" : "ضيف الاتنين للسلة"} — {formatPrice(total)} {siteConfig.currency}
       </button>
       {added && (
         <p className="mt-2 text-center text-[12px] font-bold text-emerald-700" aria-live="polite">
