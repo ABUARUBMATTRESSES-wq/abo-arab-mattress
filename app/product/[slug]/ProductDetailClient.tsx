@@ -527,7 +527,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             {/* شريط ثابت على الموبايل: السعر الإجمالي وزر الإضافة للسلة (نفس الدالة والتتبع الموجودين) */}
             <div className={`fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-navy/10 bg-white px-4 py-2 transition-transform ${showSticky ? "translate-y-0" : "pointer-events-none translate-y-full"}`}>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-navy/70">الإجمالي</p>
+                <p className="text-xs font-bold text-navy/70">السعر</p>
                 <p className="truncate text-lg font-extrabold text-navy">
                   {formatPrice(variant.price * quantity)} {siteConfig.currency}
                 </p>
