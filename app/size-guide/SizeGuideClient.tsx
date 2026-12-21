@@ -41,6 +41,9 @@ export default function SizeGuideClient() {
         <p className="mt-3 text-navy/70">قيس سريرك صح قبل ما تختار، وشوف المرتبة هتاخد قد إيه من الأوضة.</p>
       </div>
 
+      <div className="mb-4 flex justify-center">
+        <a href="#calculator" className="btn-gold inline-flex items-center gap-2">احسب مقاس أوضتك</a>
+      </div>
       <section className="card p-6">
         <h2 className="text-lg font-extrabold text-navy">إزاي تقيس؟</h2>
         <ol className="mt-4 list-decimal space-y-3 pr-6 leading-8 text-navy/80">
@@ -51,7 +54,7 @@ export default function SizeGuideClient() {
         <p className="mt-4 text-sm text-navy/70">العرض × الطول بالسنتيمتر، وارتفاع كل موديل بيظهر في صفحته.</p>
       </section>
 
-      <section className="card mt-8 p-6">
+      <section id="calculator" className="card mt-8 p-6">
         <h2 className="text-lg font-extrabold text-navy">حاسبة المرتبة داخل الأوضة</h2>
         <p className="mt-1 text-sm text-navy/70">المقاسات الظاهرة مثال. اكتب مقاسات أوضتك والمرتبة الفعلية (بالسنتيمتر).</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
