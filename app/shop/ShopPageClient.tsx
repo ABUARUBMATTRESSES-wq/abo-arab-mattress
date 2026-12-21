@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useEffect } from "react";
+import Link from "next/link";
 import { Scale } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -9,6 +10,7 @@ import CompareBar from "@/components/CompareBar";
 import CompareTable from "@/components/CompareTable";
 import ShopFilters, { defaultFilters, FilterState } from "@/components/ShopFilters";
 import { products, getDefaultVariant } from "@/lib/products";
+import { buildWhatsappLink } from "@/lib/config";
 import { getProductBrandId, BrandId, getConstructionClass, ConstructionClass } from "@/lib/brands";
 import { sectionOf, type SectionSlug } from "@/lib/taxonomy";
 
@@ -249,7 +251,24 @@ export default function ShopPageClient() {
               </p>
             )}
             {filteredProducts.length === 0 ? (
-              <div className="card p-10 text-center text-navy/70">لا توجد منتجات مطابقة لهذه الفلاتر</div>
+              <div className="card p-8 text-center">
+                {searchTerm.trim() ? (
+                  <>
+                    <p className="text-lg font-extrabold text-navy">مفيش نتائج لـ «{searchTerm.trim()}»</p>
+                    <p className="mt-2 text-sm text-navy/70">جرّب كلمة تانية، أو اختار من دول:</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-lg font-extrabold text-navy">مفيش منتجات مطابقة للفلاتر دي</p>
+                    <p className="mt-2 text-sm text-navy/70">جرّب تشيل فلتر أو اتنين، أو اختار من دول:</p>
+                  </>
+                )}
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <Link href="/shop" className="rounded-full border border-navy/15 px-4 py-2 text-sm font-bold text-navy hover:border-navy/40">شوف كل المراتب</Link>
+                  <Link href="/medical-mattresses" className="rounded-full border border-navy/15 px-4 py-2 text-sm font-bold text-navy hover:border-navy/40">المراتب الطبية</Link>
+                  <a href={buildWhatsappLink("السلام عليكم، بدور على مرتبة ومحتاج مساعدة في الاختيار")} target="_blank" rel="noreferrer" className="rounded-full bg-[#188741] px-4 py-2 text-sm font-bold text-white">كلمنا واتساب</a>
+                </div>
+              </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
                 {visibleProducts.map((p, i) => (
