@@ -26,6 +26,16 @@ export default function ShowroomPage() {
             <h1 className="section-title">معرض أبو عرب للمراتب في مدينة نصر</h1>
             <p className="mt-3 leading-8 text-navy/75">مول فرنتشر تاون، شارع حسن المأمون، قدام النادي الأهلي.</p>
           </div>
+          <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { src: "/img/showroom-1.webp", alt: "ركن المراتب داخل معرض أبو عرب", w: 1000, h: 677 },
+              { src: "/img/showroom-2.webp", alt: "عرض المراتب على الحوامل في المعرض", w: 1000, h: 506 },
+              { src: "/img/showroom-3.webp", alt: "مدخل المعرض والنباتات الداخلية", w: 1000, h: 677 },
+              { src: "/img/showroom-4.webp", alt: "واجهة معرض أبو عرب الزجاجية من بره", w: 1000, h: 677 },
+            ].map((img) => (
+              <img key={img.src} src={img.src} alt={img.alt} width={img.w} height={img.h} loading="lazy" decoding="async" className="h-40 w-full rounded-2xl object-cover sm:h-44" />
+            ))}
+          </div>
           <div className="card space-y-6 p-6 sm:p-8">
             <div className="flex gap-3">
               <MapPin className="mt-1 shrink-0 text-gold-dark" size={22} aria-hidden="true" />
