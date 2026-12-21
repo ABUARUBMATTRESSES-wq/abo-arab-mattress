@@ -21,6 +21,22 @@ export function arabicDigits(text: string): string {
   return text.replace(/\d/g, (d) => AR[Number(d)]);
 }
 
+// المقاسات المتاحة مجمّعة بالعرض بدل سطر أرقام ملزوقة: عرض ٩٠: أطوال ١٩٠ / ١٩٥ / ٢٠٠
+export function groupSizesByWidth(sizes: { label: string }[]): { width: number; lengths: number[] }[] {
+  const groups = new Map<number, Set<number>>();
+  for (const s of sizes) {
+    const nums = (s.label.match(/\d+/g) || []).map(Number);
+    if (nums.length < 2) continue;
+    const width = Math.min(nums[0], nums[1]);
+    const length = Math.max(nums[0], nums[1]);
+    if (!groups.has(width)) groups.set(width, new Set());
+    groups.get(width)!.add(length);
+  }
+  return [...groups.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([width, lengths]) => ({ width, lengths: [...lengths].sort((a, b) => a - b) }));
+}
+
 export const faqs = [
   {
     question: "إزاي أختار المقاس؟",
