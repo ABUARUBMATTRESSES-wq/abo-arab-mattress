@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MessageCircle } from "lucide-react";
 import { Product } from "@/lib/types";
 import { getDefaultVariant, getVariant } from "@/lib/catalog-helpers";
 import PriceTag from "./PriceTag";
@@ -50,9 +51,19 @@ export default function CompareTable({ items, sizeId: forcedSizeId }: { items: P
     (row) => !(activeSize && (row.label === "المقاسات المتاحة"))
   );
 
+  // لينك المقارنة اللي يتبعت على واتساب: نفس الموديلات ونفس المقاس المختار.
+  const shareOnWhatsapp = () => {
+    const params = new URLSearchParams({ compare: "1", ids: items.map((p) => p.id).join(",") });
+    if (activeSizeId) params.set("size", activeSizeId);
+    const link = `${window.location.origin}/shop?${params.toString()}#compare-table`;
+    const text = `مقارنة المراتب من أبو عرب:\n${link}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  };
+
   return (
     <>
-    {forcedSizeId === undefined && commonSizes.length > 0 && (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      {forcedSizeId === undefined && commonSizes.length > 0 ? (
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <label htmlFor="compare-size" className="text-sm font-bold text-navy">قارن على نفس المقاس:</label>
         <select
@@ -67,7 +78,17 @@ export default function CompareTable({ items, sizeId: forcedSizeId }: { items: P
           ))}
         </select>
       </div>
-    )}
+      ) : (
+        <span />
+      )}
+      <button
+        type="button"
+        onClick={shareOnWhatsapp}
+        className="flex items-center gap-2 rounded-full border border-navy/15 px-4 py-2 text-sm font-bold text-navy transition hover:border-gold hover:text-gold-dark"
+      >
+        <MessageCircle size={16} aria-hidden="true" /> ابعت المقارنة على واتساب
+      </button>
+    </div>
     <div id="compare-table" className="overflow-x-auto rounded-2xl border border-navy/10">
       <table className="w-full min-w-[600px] border-collapse text-sm">
         <thead>
