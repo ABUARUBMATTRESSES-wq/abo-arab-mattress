@@ -632,7 +632,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               <span className="badge-gold">بديل أوفر</span>
             </div>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-navy/70">
-              نفس نوع السوست والحشو والتصنيف، وبنفس المقاس والارتفاع — تقدر توفر لحد{" "}
+              نفس نوع السوست والحشو والتصنيف، وبنفس المقاس، وبأقرب ارتفاع متاح — تقدر توفر لحد{" "}
               {formatPrice(Math.max(...cheaperAlternatives.map((alt) => alt.currentPrice - alt.variant.price)))}{" "}
               {siteConfig.currency}.
             </p>
@@ -653,8 +653,18 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-extrabold text-navy">{alt.product.name}</span>
+                      <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className="rounded-full bg-[#F6F1E6] px-2 py-0.5 text-[11px] font-extrabold text-navy">
+                          ارتفاع {alt.heightLabel}
+                        </span>
+                        {alt.heightDiffCm > 0 && (
+                          <span className="text-[11px] font-bold text-navy/60">
+                            فرق {arabicDigits(String(alt.heightDiffCm))} سم عن اللي اخترته
+                          </span>
+                        )}
+                      </span>
                       <span className="mt-0.5 block text-[11px] text-navy/60">
-                        {alt.sizeLabel} / {alt.heightLabel}
+                        مقاس {alt.sizeLabel}
                       </span>
                       <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
                         <span className="text-sm font-extrabold text-navy">
