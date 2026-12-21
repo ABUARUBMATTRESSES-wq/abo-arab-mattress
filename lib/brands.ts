@@ -110,6 +110,18 @@ export function hasMemoryFoam(p: Product): boolean {
   return /ميموري/.test(text);
 }
 
+// نفس فكرة بصمة الحشو: هل المنتج فيه لاتكس؟ (المقارنة بتحصل على نفس البصمة)
+function hasLatex(p: Product): boolean {
+  const text = [
+    p.name,
+    p.shortDescription,
+    p.readableDescription?.intro ?? "",
+    ...(p.readableDescription?.points ?? []),
+    ...p.specs.map((s) => s.label + " " + s.value),
+  ].join(" ");
+  return /لاتكس/.test(text);
+}
+
 // «الخطوة اللي بعدها»: أقرب موديل أعلى سعرًا من نفس الماركة وبنفس البناء والمقاس والارتفاع.
 // الفرق المعروض هو فرق السعر الموجود في الكتالوج نفسه — مفيش أي رقم سعر بيتحسب أو بيتغيّر هنا.
 export interface UpgradeStep {
@@ -277,6 +289,7 @@ export function findWonderlandSameClass(
     if (cc && getConstructionClass(cand) !== cc) continue;
     if (!current.springType || cand.springType !== current.springType) continue;
     if (hasMemoryFoam(current) !== hasMemoryFoam(cand)) continue;
+    if (hasLatex(current) !== hasLatex(cand)) continue;
     for (const v of cand.variantPrices) {
       if (v.sizeId !== sizeId || v.price <= 0 || v.price >= currentVariant.price) continue;
       const h = cand.heights.find((x) => x.id === v.heightId);
