@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { arabicDigits } from "@/lib/catalog-helpers";
 import { products, getDefaultVariant } from "@/lib/products";
 import { formatPrice } from "@/lib/catalog-helpers";
 import { isPromoActive, promoCategoryFor } from "@/lib/promotions";
@@ -40,12 +41,15 @@ function buildSection(category: string): Item[] {
     if (!variant || variant.price <= 0 || variant.originalPrice <= variant.price) continue;
     const size = p.sizes.find((s) => s.id === variant.sizeId);
     const height = p.heights.find((h) => h.id === variant.heightId);
-    const sizeLabel = [size?.label, height?.label].filter(Boolean).join(" / ");
+    // المقاس الحقيقي بالسنتيمتر؛ «قياسي» مش مقاس فبيتكتب «مقاس واحد» مرة واحدة
+    const sizeText = size && size.widthCm && size.lengthCm ? `${size.widthCm} × ${size.lengthCm} سم` : size?.label && size.label !== "قياسي" ? size.label : "";
+    const heightText = height?.label && height.label !== "قياسي" ? height.label : "";
+    const sizeLabel = [sizeText, heightText].filter(Boolean).join(" / ") || "مقاس واحد";
     items.push({
       slug: p.slug,
       name: p.name,
       image: p.images[0],
-      sizeLabel,
+      sizeLabel: arabicDigits(sizeLabel),
       price: variant.price,
       originalPrice: variant.originalPrice,
       rate: promo.rate,
