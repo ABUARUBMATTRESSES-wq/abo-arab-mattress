@@ -70,7 +70,7 @@ export default function CartPage() {
   const [customer, setCustomer] = useState<CustomerInfo>({
     name: "",
     phone: "",
-    governorate: governorates[0],
+    governorate: "",
     address: "",
     notes: "",
   });
@@ -119,7 +119,7 @@ export default function CartPage() {
   const showPhoneError = customer.phone.trim().length > 0 && !phoneIsValid;
 
   const canSubmit = useMemo(
-    () => Boolean(items.length > 0 && customer.name.trim() && isValidPhone(customer.phone) && customer.address.trim()),
+    () => Boolean(items.length > 0 && customer.name.trim() && isValidPhone(customer.phone) && customer.governorate.trim() && customer.address.trim()),
     [items, customer]
   );
 
@@ -442,6 +442,7 @@ export default function CartPage() {
                   onChange={(e) => setCustomer((c) => ({ ...c, governorate: e.target.value }))}
                   className="w-full rounded-xl border border-navy/15 px-3 py-2.5 text-sm outline-none focus:border-gold"
                 >
+                  <option value="" disabled>اختر المحافظة</option>
                   {governorates.map((g) => (
                     <option key={g} value={g}>
                       {g}
