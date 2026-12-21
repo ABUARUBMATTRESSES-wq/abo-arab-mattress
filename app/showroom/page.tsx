@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ShowroomBooking from "@/components/ShowroomBooking";
 
 export const metadata: Metadata = {
   title: "معرض مراتب في مدينة نصر | مول فرنتشر تاون",
@@ -46,6 +47,7 @@ export default function ShowroomPage() {
                 <li><Link href="/mattress-guide/cairo-delivery" className={linkClass}>توصيل للبيت في القاهرة والجيزة</Link></li>
               </ul>
             </section>
+            <ShowroomBooking />
             <p className="border-t border-navy/10 pt-4 text-sm text-navy/70">
               للتواصل: <Link href="/contact" className={linkClass}>صفحة تواصل معنا</Link>
             </p>
