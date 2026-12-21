@@ -19,6 +19,21 @@ import AddOnsBlock from "@/components/AddOnsBlock";
 import ProductCard from "@/components/ProductCard";
 import { productImageAtWidth, productImageSrcSet } from "@/lib/product-images";
 
+// نص مقاس العميل: الأبعاد لو موجودة، وإلا اسم الاختيار زي ما هو (مثال: «١٠٠ سم» أو «١٠٠٠ جرام»)
+function sizeTextOf(size?: { label: string; widthCm?: number; lengthCm?: number }): string {
+  if (!size) return "";
+  const hasDims = typeof size.widthCm === "number" && typeof size.lengthCm === "number";
+  const raw = hasDims ? `${size.widthCm} × ${size.lengthCm} سم` : size.label ?? "";
+  return raw.trim() ? arabicDigits(raw) : "";
+}
+
+// نصوص الكتالوج اللي بتحيل على «أعلى الصفحة» بتتحول لتعليمات واضحة — عرض بس، مش تعديل بيانات
+function cleanSpecText(text: string): string {
+  if (!text.includes("حسب الاختيار المتاح أعلى الصفحة")) return text;
+  const replacement = text.includes("الوزن") ? "اختار الوزن من قائمة المقاسات فوق" : "اختار من قائمة المقاسات فوق";
+  return text.replace(/حسب الاختيار المتاح أعلى الصفحة\.?/, replacement);
+}
+
 export default function ProductDetailClient({ product }: { product: Product }) {
   const [activeImage, setActiveImage] = useState(0);
   const [sizeId, setSizeId] = useState(product.sizes[0]?.id);
@@ -70,6 +85,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
   const selectedSize = product.sizes.find((s) => s.id === sizeId);
   const selectedHeight = product.heights.find((h) => h.id === heightId);
+  const sizeText = sizeTextOf(selectedSize);
 
   // القسم اللي المنتج تابع له في المتجر (نفس قاعدة الفلترة) + سطر حقائق تحت الاسم
   const sectionSlug = sectionOf(product);
@@ -139,7 +155,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       .map((sz) => {
         const v = getVariant(product, sz.id, heightId);
         if (!v) return null;
-        return { sizeId: sz.id, label: `${sz.widthCm} × ${sz.lengthCm} سم`, price: v.price };
+        return { sizeId: sz.id, label: sizeTextOf(sz), price: v.price };
       })
       .filter((row): row is { sizeId: string; label: string; price: number } => row !== null)
       .sort((a, b) => a.price - b.price);
@@ -294,8 +310,8 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     <span className="text-[11px] font-bold text-navy/55">يبدأ من</span>
                   )}
                   <PriceTag price={variant.price} originalPrice={variant.originalPrice} />
-                  {selectedSize && (
-                    <span className="text-[11px] font-bold text-navy/55">مقاس {arabicDigits(`${selectedSize.widthCm} × ${selectedSize.lengthCm}`)} سم</span>
+                  {sizeText && (
+                    <span className="text-[11px] font-bold text-navy/55">مقاس {sizeText}</span>
                   )}
                 </div>
               )}
@@ -422,9 +438,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
             {/* السعر بيظهر بعد ما المقاس يتحدد */}
             <div className="mt-5 border-t border-navy/10 pt-5">
-              {selectedSize && (
+              {sizeText && (
                 <p className="mb-1 text-[13px] font-bold text-navy/55">
-                  المقاس المختار: {arabicDigits(`${selectedSize.widthCm} × ${selectedSize.lengthCm}`)} سم
+                  المقاس المختار: {sizeText}
                 </p>
               )}
               {/* السعر معروض مرة واحدة فوق الصورة على الموبايل؛ هنا بيظهر على الديسكتوب بس */}
@@ -438,7 +454,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               )}
               {/* مصاريف الشحن بالأرقام المنشورة — نفس أرقام صفحة السلة بالظبط */}
               <p className="mt-1.5 text-[12px] font-bold leading-5 text-navy/60">
-                الشحن: القاهرة والجيزة {formatPrice(siteConfig.shippingFee)} {siteConfig.currency} (مجاني فوق {formatPrice(siteConfig.freeShippingThreshold)} {siteConfig.currency}) · باقي المحافظات {formatPrice(300)} {siteConfig.currency} للمرتبة
+                الشحن: القاهرة والجيزة {formatPrice(siteConfig.shippingFee)} {siteConfig.currency} (مجاني فوق {formatPrice(siteConfig.freeShippingThreshold)} {siteConfig.currency}) · باقي المحافظات {formatPrice(300)} {siteConfig.currency} {product.category === "mattresses" ? "للمرتبة" : "للقطعة"}
               </p>
             </div>
 
@@ -469,7 +485,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </p>
             )}
 
-            <AddOnsBlock />
+            <AddOnsBlock excludeIds={[product.id]} />
 
             {/* الكمية */}
             <div className="mt-5 flex items-center gap-3">
@@ -594,7 +610,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               >
                 <span className="font-bold text-navy/70">{spec.label}</span>
                 <span className="font-extrabold text-navy">
-                  {spec.value && spec.value.trim() ? spec.value : "يُؤكد مع المعرض قبل الطلب"}
+                  {spec.value && spec.value.trim() ? cleanSpecText(spec.value) : "يُؤكد مع المعرض قبل الطلب"}
                 </span>
               </div>
             ))}
@@ -602,16 +618,16 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         </section>
 
         {/* موديلات تانية بنفس المقاس — آخر الصفحة عشان للعميل يبقى فيه مخرج */}
-        {sameSizePicks.length > 0 && (
+        {sameSizePicks.length > 0 && sizeText && (
           <section className="mt-16">
-            <h2 className="section-title mb-2">موديلات تانية بمقاس {arabicDigits(`${selectedSize.widthCm} × ${selectedSize.lengthCm}`)} سم</h2>
+            <h2 className="section-title mb-2">موديلات تانية بمقاس {sizeText}</h2>
             <p className="mb-6 text-center text-sm text-navy/70">نفس المقاس اللي اختارته، من موديلات تانية في الكتالوج.</p>
             <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
               {sameSizePicks.map((p) => <ProductCard key={p.id} product={p} compact />)}
             </div>
             <p className="mt-6 text-center">
               <Link href={`/shop?size=${sizeId}`} className="text-sm font-extrabold text-[#85691a] underline underline-offset-4">
-                شوف كل الموديلات بمقاس {arabicDigits(`${selectedSize.widthCm} × ${selectedSize.lengthCm}`)} سم
+                شوف كل الموديلات بمقاس {sizeText}
               </Link>
             </p>
           </section>
@@ -626,7 +642,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 {product.readableDescription.points.map((point) => (
                   <li key={point} className="flex items-start gap-3 leading-7">
                     <Check size={18} className="mt-1 shrink-0 text-gold-dark" />
-                    <span>{point}</span>
+                    <span>{cleanSpecText(point)}</span>
                   </li>
                 ))}
               </ul>
