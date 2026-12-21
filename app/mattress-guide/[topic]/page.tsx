@@ -11,6 +11,10 @@ import { siteConfig } from "@/lib/config";
 import type { Product } from "@/lib/types";
 
 const displayDimensions = (text: string) => text.replace(/\d+ × \d+/g, (size) => `\u2066${size}\u2069`);
+
+// أرقام الشحن والتوصيل بتتكتب عربي زي باقي الموقع
+const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const toArabicDigits = (text: string) => text.replace(/\d/g, (d) => AR_DIGITS[Number(d)]);
 const linkClass = "font-bold text-[#795f19] underline underline-offset-4";
 const list: Record<string, string[]> = {
   examples: ["almany", "on-bed-mattress", "pocket-cotton-27"],
@@ -71,7 +75,7 @@ export default function MattressGuide({params}: {params: {topic: string}}) {
         <p className="mt-3 max-w-3xl text-base leading-8 text-white/90">{displayDimensions(guide.intro)}</p>
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        {guide.sections.map(([heading, text]) => <section key={heading} className="card p-5 sm:p-6"><h2 className="text-lg font-extrabold text-navy">{heading}</h2><p className="mt-2 leading-8 text-navy/80">{displayDimensions(guide.slug === "cairo-delivery" && heading === "التوصيل بيتحسب إزاي؟" ? text.replace("500", String(siteConfig.shippingFee)).replace("20,000", siteConfig.freeShippingThreshold.toLocaleString("en-EG")) : text)}</p></section>)}
+        {guide.sections.map(([heading, text]) => <section key={heading} className="card p-5 sm:p-6"><h2 className="text-lg font-extrabold text-navy">{heading}</h2><p className="mt-2 leading-8 text-navy/80">{displayDimensions(guide.slug === "cairo-delivery" && heading === "التوصيل بيتحسب إزاي؟" ? toArabicDigits(text) : text)}</p></section>)}
       </div>
       {guide.groups?.map(([name, key]) => { const rows = items(key, guide); return rows.length > 0 && <section className="mt-10" key={key}>
         <h2 className="mb-3 text-xl font-extrabold text-navy">{displayDimensions(name)}</h2>
@@ -81,7 +85,7 @@ export default function MattressGuide({params}: {params: {topic: string}}) {
             {p.images[0] && <img src={versionedImage(p.images[0])} alt="" width={72} height={72} loading="lazy" className="h-[72px] w-[72px] shrink-0 rounded-lg bg-navy/5 object-contain" />}
             <span className={`${linkClass} leading-7`}>{p.name}</span>
           </Link>
-          <p className="mt-3 text-sm leading-7 text-navy/80">{type && <span className="block">{type}</span>}{sizes.length > 0 && <span className="block">{guide.prices ? "المقاس" : "أمثلة مقاسات"}: {sizes.map((s) => <bdi key={s} className="me-2" dir="ltr">{s}</bdi>)} سم</span>}{heights.length > 0 && <span className="block">الارتفاع: {heights.join("، ")}</span>}</p>
+          <p className="mt-3 text-sm leading-7 text-navy/80">{type && <span className="block">{type}</span>}{sizes.length > 0 && <span className="block">{guide.prices ? "المقاس" : "أمثلة مقاسات"}: {sizes.map((s, i) => <span key={s}>{i > 0 && <span className="text-navy/40"> · </span>}<bdi dir="ltr">{s}</bdi></span>)} سم</span>}{heights.length > 0 && <span className="block">الارتفاع: {heights.join("، ")}</span>}</p>
           {guide.prices && <p className="mt-2 font-extrabold text-navy">{formatPrice(best.price)} {siteConfig.currency}</p>}
         </li>)}</ul>
       </section>; })}
