@@ -3,7 +3,7 @@ import { Phone, MapPin, MessageCircle } from "lucide-react";
 import SocialLinks from "@/components/SocialLinks";
 import { siteConfig, buildWhatsappLink } from "@/lib/config";
 
-export default function Footer({ faqNewTab = false }: { faqNewTab?: boolean }) {
+export default function Footer({ faqNewTab = false, faqHref = "/#faq" }: { faqNewTab?: boolean; faqHref?: string }) {
   return (
     <footer className="mt-16 bg-navy text-white">
       <div className="container-app grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:py-14">
@@ -46,7 +46,7 @@ export default function Footer({ faqNewTab = false }: { faqNewTab?: boolean }) {
             <li><Link href="/contact" className="inline-flex min-h-11 items-center px-2 -mx-2 transition hover:text-white">تواصل معنا</Link></li>
             <li><Link href="/cart" className="inline-flex min-h-11 items-center px-2 -mx-2 transition hover:text-white">سلة المشتريات</Link></li>
             <li><Link href="/contact" className="inline-flex min-h-11 items-center px-2 -mx-2 transition hover:text-white">استفسارات الضمان والاستبدال</Link></li>
-            <li><Link href="/#faq" {...(faqNewTab ? { target: "_blank", rel: "noreferrer" } : {})} className="inline-flex min-h-11 items-center px-2 -mx-2 transition hover:text-white">الأسئلة الشائعة</Link></li>
+            <li><Link href={faqHref} {...(faqNewTab ? { target: "_blank", rel: "noreferrer" } : {})} className="inline-flex min-h-11 items-center px-2 -mx-2 transition hover:text-white">الأسئلة الشائعة</Link></li>
             <li><Link href="/returns-policy" className="inline-flex min-h-11 items-center px-2 -mx-2 transition hover:text-white">سياسة الاستبدال والاسترجاع</Link></li>
             <li><Link href="/shipping-policy" className="inline-flex min-h-11 items-center px-2 -mx-2 transition hover:text-white">الشحن والتوصيل</Link></li>
             <li><Link href="/warranty-policy" className="inline-flex min-h-11 items-center px-2 -mx-2 transition hover:text-white">الضمان</Link></li>
