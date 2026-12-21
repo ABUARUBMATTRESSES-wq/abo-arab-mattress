@@ -6,7 +6,7 @@ import { Star, MessageCircle, ShoppingCart, ShieldCheck, Truck, Check, Ruler, Ba
 import { Product, VariantPrice } from "@/lib/types";
 import { getVariant, formatPrice, computeDiscountPercent, products } from "@/lib/products";
 import { arabicDigits } from "@/lib/catalog-helpers";
-import { findCheaperAlternatives, findUpgradeStep } from "@/lib/brands";
+import { findCheaperAlternatives, getConstructionClass, getProductBrandId } from "@/lib/brands";
 import { sectionOf, sections } from "@/lib/taxonomy";
 import { buildWhatsappLink, siteConfig } from "@/lib/config";
 import { useCart } from "@/context/CartContext";
@@ -128,38 +128,29 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       product.sizes.find((s) => getVariant(product, s.id, heightId))
     );
   };
-  const cheaperAlternatives = useMemo(
-    () => findCheaperAlternatives(product, products, sizeId, heightId),
-    [product, sizeId, heightId]
-  );
-  // «الخطوة اللي بعدها» — أقرب موديل أعلى من نفس الماركة والبناء، وفرق السعر من الكتالوج
-  const upgradeStep = useMemo(
-    () => findUpgradeStep(product, products, sizeId, heightId),
-    [product, sizeId, heightId]
-  );
+  // البدائل وندر لاند بس — ما عدا المنتجات اللي لسه مستنية قرار صاحب المتجر
+  const HOLD_ALTERNATIVES = ["almany", "cataract-27", "seasonal", "lady", "on-bed-mattress", "grand-mattress"];
+  const cheaperAlternatives = useMemo(() => {
+    const all = findCheaperAlternatives(product, products, sizeId, heightId);
+    if (HOLD_ALTERNATIVES.includes(product.slug)) return all;
+    return all.filter((alt) => alt.isWonderlandMatch);
+  }, [product, sizeId, heightId]);
   // كل المقاسات المتاحة بنفس الارتفاع المختار، بأسعار الكتالوج زي ما هي
   // ٣ موديلات تانية بنفس المقاس، الأقرب سعرًا للموديل الحالي
+  // موديلات تانية بنفس المقاس: وندر لاند الأول، ولو وندر لاند مش عندها المقاس ده نجيب من باقي البراندات
   const sameSizePicks = useMemo(() => {
-    if (!variant) return [];
-    return products
+    const withSize = products
       .filter((p) => p.id !== product.id && p.category === "mattresses")
-      .map((p) => ({ p, v: getVariant(p, sizeId, heightId) ?? p.variantPrices.find((v) => v.sizeId === sizeId) }))
-      .filter((x): x is { p: Product; v: VariantPrice } => Boolean(x.v))
-      .sort((a, b) => Math.abs(a.v.price - variant.price) - Math.abs(b.v.price - variant.price))
+      .map((p) => ({ p, v: p.variantPrices.find((v) => v.sizeId === sizeId && v.price > 0) }))
+      .filter((x): x is { p: Product; v: VariantPrice } => Boolean(x.v));
+    const wonderland = withSize.filter((x) => getProductBrandId(x.p.name) === "wonderland");
+    const list = wonderland.length > 0 ? wonderland : withSize;
+    const base = variant?.price ?? list[0]?.v.price ?? 0;
+    return list
+      .sort((a, b) => Math.abs(a.v.price - base) - Math.abs(b.v.price - base))
       .slice(0, 3)
       .map((x) => x.p);
-  }, [product.id, sizeId, heightId, variant]);
-
-  const sizePriceRows = useMemo(() => {
-    return product.sizes
-      .map((sz) => {
-        const v = getVariant(product, sz.id, heightId);
-        if (!v) return null;
-        return { sizeId: sz.id, label: sizeTextOf(sz), price: v.price };
-      })
-      .filter((row): row is { sizeId: string; label: string; price: number } => row !== null)
-      .sort((a, b) => a.price - b.price);
-  }, [product, heightId]);
+  }, [product.id, sizeId, variant]);
 
   useEffect(() => {
     // Report the variant the visitor actually opened (from the URL), not the default.
@@ -198,6 +189,11 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   if (!variant || !selectedSize || !selectedHeight) return null;
 
   const discountPercent = computeDiscountPercent(variant.originalPrice, variant.price);
+
+  // «بيتاخد معاها» حسب نوع المرتبة: بوكيت → ميكرو فايبر + ميموري فوم · متصلة/طبي → فايبر + طبقة تطرية · غير محدد → مفيش اقتراح
+  const constructionClass = getConstructionClass(product);
+  const addOnKind: "pocket" | "connected-medical" | "none" =
+    constructionClass === "pocket" ? "pocket" : constructionClass ? "connected-medical" : "none";
 
   const handleAddToCart = () => {
     addItem({
@@ -410,32 +406,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               )}
             </div>
 
-            {/* جدول كل المقاسات وأسعارها — نفس أسعار الكتالوج، بيتحسب على الارتفاع المختار */}
-            {sizePriceRows.length > 1 && (
-              <details className="mt-3 rounded-2xl border border-navy/10 bg-white px-4 py-3">
-                <summary className="cursor-pointer list-none text-[13px] font-extrabold text-[#85691a]">
-                  كل المقاسات والأسعار ({sizePriceRows.length} مقاس)
-                </summary>
-                <div className="mt-3 divide-y divide-navy/[0.07]">
-                  {sizePriceRows.map((row) => (
-                    <div key={row.sizeId} className="flex items-center justify-between gap-3 py-2 text-[13px]">
-                      <span className="font-bold text-navy/70">{row.label}</span>
-                      <span className="flex items-center gap-2">
-                        <span className="font-extrabold text-navy">{row.price.toLocaleString("ar-EG")} ج.م</span>
-                        <button
-                          type="button"
-                          onClick={() => setSizeId(row.sizeId)}
-                          className="rounded-full border border-navy/15 px-2.5 py-1 text-[11px] font-bold text-navy transition hover:border-gold hover:text-gold-dark"
-                        >
-                          اختار
-                        </button>
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </details>
-            )}
-
             {/* السعر بيظهر بعد ما المقاس يتحدد */}
             <div className="mt-5 border-t border-navy/10 pt-5">
               {sizeText && (
@@ -452,6 +422,10 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                   وفرت {formatPrice(variant.originalPrice - variant.price)} {siteConfig.currency} ({discountPercent}%)
                 </p>
               )}
+              {/* مصاريف الشحن بالأرقام المنشورة — نفس أرقام صفحة السلة بالظبط */}
+              <p className="mt-1.5 text-[12px] font-bold leading-5 text-navy/60">
+                الشحن: القاهرة والجيزة {formatPrice(siteConfig.shippingFee)} {siteConfig.currency} (مجاني فوق {formatPrice(siteConfig.freeShippingThreshold)} {siteConfig.currency}) · باقي المحافظات {formatPrice(300)} {siteConfig.currency} {product.category === "mattresses" ? "للمرتبة" : "للقطعة"}
+              </p>
             </div>
 
             {/* حاسبة المقاس */}
@@ -538,61 +512,6 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </div>
         </section>
 
-        {/* الضمان — بعد المواصفات مباشرة */}
-        {product.warrantyYears > 0 && (
-          <section className="mt-16 max-w-3xl">
-            <h2 className="section-title mb-6">الضمان</h2>
-            <div className="card p-6">
-              <p className="flex items-start gap-2 text-[15px] font-extrabold leading-8 text-navy">
-                <ShieldCheck size={20} className="mt-1 shrink-0 text-gold-dark" aria-hidden="true" />
-                ضمان {arabicDigits(String(product.warrantyYears))} سنوات على المرتبة ضد عيوب الصناعة
-              </p>
-              <ul className="mt-4 space-y-2 text-[13px] leading-7 text-navy/75">
-                <li>الضمان بيغطي عيوب الصناعة في السوست والإسفنج، وأي عيب في التصنيع يظهر مع الاستخدام الطبيعي.</li>
-                <li>مش بيغطي الاستهلاك الطبيعي زي طبع الجسم وخشونة القماش، ولا البقع والحرق والقطع، ولا سوء الاستخدام، ولا المقاسات الخاصة.</li>
-              </ul>
-              <p className="mt-4 text-[13px] font-bold leading-7 text-navy/70">
-                للمطالبة بالضمان كلّمنا على واتساب ومعاك فاتورة الشراء.{" "}
-                <Link href="/warranty-policy" className="text-[#85691a] underline underline-offset-4">تفاصيل الضمان</Link>
-              </p>
-            </div>
-          </section>
-        )}
-
-        {/* التوصيل */}
-        <section className="mt-16 max-w-3xl">
-          <h2 className="section-title mb-6">التوصيل</h2>
-          <div className="card p-6">
-            <p className="flex items-start gap-2 text-[15px] font-extrabold leading-8 text-navy">
-              <Truck size={20} className="mt-1 shrink-0 text-gold-dark" aria-hidden="true" />
-              التوصيل من {arabicDigits("24")} لـ{arabicDigits("72")} ساعة من تأكيد الطلب، وبنكلمك قبل التسليم لتحديد الميعاد
-            </p>
-            <ul className="mt-4 space-y-2 text-[13px] leading-7 text-navy/75">
-              <li>القاهرة والجيزة: {formatPrice(siteConfig.shippingFee)} {siteConfig.currency} للطلب، ومجاني لو قيمة المنتجات {formatPrice(siteConfig.freeShippingThreshold)} {siteConfig.currency} أو أكتر.</li>
-              <li>باقي المحافظات: {formatPrice(300)} {siteConfig.currency} عن كل مرتبة، و{formatPrice(300)} {siteConfig.currency} للطلب اللي من غير مراتب.</li>
-              <li>الاستلام من المعرض في مدينة نصر، يوميًا من {arabicDigits("12")} ظهرًا لحد {arabicDigits("10")} مساءً.</li>
-            </ul>
-            <p className="mt-4 text-[13px] font-bold leading-7 text-navy/70">
-              <Link href="/shipping-policy" className="text-[#85691a] underline underline-offset-4">تفاصيل الشحن والتوصيل</Link>
-            </p>
-          </div>
-        </section>
-
-        {/* الدفع */}
-        <section className="mt-16 max-w-3xl">
-          <h2 className="section-title mb-6">الدفع</h2>
-          <div className="card p-6">
-            <p className="flex items-start gap-2 text-[15px] font-extrabold leading-8 text-navy">
-              <Banknote size={20} className="mt-1 shrink-0 text-gold-dark" aria-hidden="true" />
-              الدفع عند الاستلام كاش للمندوب
-            </p>
-            <ul className="mt-4 space-y-2 text-[13px] leading-7 text-navy/75">
-              <li>مفيش دفع أونلاين على الموقع، وبتدفع للمندوب وقت التسليم.</li>
-              <li>بنكلمك قبل التسليم لتأكيد الطلب والميعاد.</li>
-            </ul>
-          </div>
-        </section>
-
         {/* الشراء — أضف للسلة والطلب السريع بعد المواصفات والضمان والتوصيل والدفع */}
         <section className="mt-16 max-w-3xl">
           <h2 className="section-title mb-6">اطلب المنتج</h2>
@@ -646,6 +565,19 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                 <Check size={16} /> تمت الإضافة إلى السلة بنجاح
               </p>
             )}
+            <div className="mt-5 grid grid-cols-2 gap-2 text-[12px] font-bold text-navy/70">
+              {product.warrantyYears > 0 && (
+                <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
+                  <ShieldCheck size={16} className="shrink-0 text-gold-dark" /> ضمان {product.warrantyYears} سنوات
+                </div>
+              )}
+              <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
+                <Truck size={16} className="shrink-0 text-gold-dark" /> توصيل لكل المحافظات في ٢٤–٧٢ ساعة
+              </div>
+              <div className="flex items-center gap-2 rounded-xl bg-[#F6F1E6] px-3 py-2.5">
+                <Banknote size={16} className="shrink-0 text-gold-dark" /> الدفع عند الاستلام
+              </div>
+            </div>
           </div>
         </section>
 
@@ -684,21 +616,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           </section>
         )}
 
-            {/* الخطوة اللي بعدها — فرق السعر من الكتالوج، مفيش رقم بيتحسب هنا */}
-            {upgradeStep && (
-              <p className="mt-4 rounded-xl bg-[#85691a]/10 px-3 py-2.5 text-[13px] font-bold leading-6 text-navy">
-                لو زوّدت {formatPrice(upgradeStep.priceDiff)} {siteConfig.currency} تاخد{" "}
-                <Link
-                  href={`/product/${upgradeStep.product.slug}?size=${sizeId}&height=${heightId}`}
-                  className="text-[#85691a] underline underline-offset-4"
-                >
-                  {upgradeStep.product.name}
-                </Link>
-                {upgradeStep.warrantyDiff > 0 ? ` — وضمان ${upgradeStep.warrantyDiff} سنة أكتر` : ""}
-              </p>
-            )}
-
-            <AddOnsBlock excludeIds={[product.id]} />
+        <AddOnsBlock excludeIds={[product.id]} kind={addOnKind} />
         {/* موديلات تانية بنفس المقاس — آخر الصفحة عشان للعميل يبقى فيه مخرج */}
         {sameSizePicks.length > 0 && sizeText && (
           <section className="mt-16">
