@@ -7,7 +7,7 @@ const features: { icon: LucideIcon; title: string; desc: string; href?: string }
   {
     icon: Truck,
     title: "الشحن",
-    desc: `مجاني للقاهرة والجيزة للطلبات من ${siteConfig.freeShippingThreshold.toLocaleString("ar-EG")} ${siteConfig.currency}`,
+    desc: `مجاني للقاهرة والجيزة للطلبات ${siteConfig.freeShippingThreshold.toLocaleString("ar-EG")} ${siteConfig.currency} أو أكثر`,
     href: "/shipping-policy",
   },
   { icon: RefreshCw, title: "الاستبدال", desc: "حسب سياسة الاستبدال والاسترجاع", href: "/returns-policy" },
