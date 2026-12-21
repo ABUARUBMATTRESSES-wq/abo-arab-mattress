@@ -130,8 +130,10 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   };
   // البدائل: وندر لاند + نفس الفئة (نوع السوست والحشو) + نفس المقاس + نفس الارتفاع أو أقربه + أرخص.
   // لو مفيش بديل يستوفي الخمسة، مفيش بدائل خالص.
+  // المقاسات اللي وندر لاند مش عندها: البدائل تبقى من أي براند بنفس الشروط
+  const WONDERLAND_MISSING_SIZES = ["200x190", "200x195", "80x190", "80x195"];
   const cheaperAlternatives = useMemo(
-    () => findWonderlandSameClass(product, products, sizeId, heightId),
+    () => findWonderlandSameClass(product, products, sizeId, heightId, 3, WONDERLAND_MISSING_SIZES.includes(sizeId)),
     [product, sizeId, heightId]
   );
   // كل المقاسات المتاحة بنفس الارتفاع المختار، بأسعار الكتالوج زي ما هي
@@ -661,7 +663,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                   </span>
                   {alt.product.warrantyYears > 0 && (
                     <span className="mt-2 block rounded-lg bg-[#F6F1E6] px-2.5 py-1.5 text-[11px] font-extrabold text-navy">
-                      ضمان وندر لاند {arabicDigits(String(alt.product.warrantyYears))} سنين استبدال
+                      {getProductBrandId(alt.product.name) === "wonderland"
+                        ? `ضمان وندر لاند ${arabicDigits(String(alt.product.warrantyYears))} سنين استبدال`
+                        : `ضمان ${arabicDigits(String(alt.product.warrantyYears))} سنين`}
                     </span>
                   )}
                 </Link>
