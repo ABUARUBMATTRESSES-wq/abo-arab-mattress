@@ -295,7 +295,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                   )}
                   <PriceTag price={variant.price} originalPrice={variant.originalPrice} />
                   {selectedSize && (
-                    <span className="text-[11px] font-bold text-navy/55">مقاس {selectedSize.widthCm} × {selectedSize.lengthCm} سم</span>
+                    <span className="text-[11px] font-bold text-navy/55">مقاس {arabicDigits(`${selectedSize.widthCm} × ${selectedSize.lengthCm}`)} سم</span>
                   )}
                 </div>
               )}
