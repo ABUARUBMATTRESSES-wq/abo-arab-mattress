@@ -35,7 +35,7 @@ export default function ProductCard({
       : product.heights[0]?.label;
     const cls = getConstructionClass(product);
     const springLabel = cls ? constructionClassLabels[cls] : product.springType;
-    const line = [heightLabel ? `ارتفاع ${arabicDigits(heightLabel)}` : null, springLabel].filter(Boolean).join(" · ");
+    const line = [heightLabel ? arabicDigits(heightLabel) : null, springLabel].filter(Boolean).join(" · ");
     return (
       <Link
         href={`/product/${product.slug}`}
@@ -54,8 +54,8 @@ export default function ProductCard({
         </span>
         <span className="flex flex-1 flex-col gap-1 border-t border-navy/[0.07] p-3.5">
           <span className="line-clamp-2 text-[14px] font-extrabold leading-6 text-navy">{product.name}</span>
-          <span className="mt-auto flex items-center justify-between gap-2 pt-1 text-[12px]">
-            <span className="text-navy/70">{line}</span>
+          <span className="mt-auto flex items-center justify-between gap-1.5 pt-1 text-[11px]">
+            <span className="min-w-0 truncate text-navy/70">{line}</span>
             {defaultVariant && (
               <span className="shrink-0 font-extrabold text-navy">
                 {defaultVariant.price.toLocaleString("ar-EG")} ج.م
