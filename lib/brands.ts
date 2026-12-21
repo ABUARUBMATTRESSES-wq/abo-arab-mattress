@@ -110,6 +110,53 @@ function hasMemoryFoam(p: Product): boolean {
   return /ميموري/.test(text);
 }
 
+// «الخطوة اللي بعدها»: أقرب موديل أعلى سعرًا من نفس الماركة وبنفس البناء والمقاس والارتفاع.
+// الفرق المعروض هو فرق السعر الموجود في الكتالوج نفسه — مفيش أي رقم سعر بيتحسب أو بيتغيّر هنا.
+export interface UpgradeStep {
+  product: Product;
+  price: number;
+  priceDiff: number;
+  warrantyDiff: number;
+  sizeLabel: string;
+  heightLabel: string;
+}
+
+export function findUpgradeStep(
+  current: Product,
+  all: Product[],
+  sizeId: string,
+  heightId: string
+): UpgradeStep | null {
+  if (current.category !== "mattresses") return null;
+  const currentBrand = getProductBrandId(current.name);
+  const currentVariant = current.variantPrices.find((v) => v.sizeId === sizeId && v.heightId === heightId);
+  if (!currentBrand || !currentVariant || currentVariant.price <= 0) return null;
+
+  let best: UpgradeStep | null = null;
+  for (const candidate of all) {
+    if (candidate.id === current.id) continue;
+    if (candidate.category !== "mattresses") continue;
+    if (getProductBrandId(candidate.name) !== currentBrand) continue;
+    if (!current.springType || !candidate.springType || current.springType !== candidate.springType) continue;
+    if (hasMemoryFoam(current) !== hasMemoryFoam(candidate)) continue;
+
+    const cv = candidate.variantPrices.find((v) => v.sizeId === sizeId && v.heightId === heightId);
+    if (!cv || cv.price <= currentVariant.price) continue;
+
+    const diff = cv.price - currentVariant.price;
+    if (best && best.priceDiff <= diff) continue;
+    best = {
+      product: candidate,
+      price: cv.price,
+      priceDiff: diff,
+      warrantyDiff: (candidate.warrantyYears ?? 0) - (current.warrantyYears ?? 0),
+      sizeLabel: candidate.sizes.find((s) => s.id === sizeId)?.label ?? sizeId,
+      heightLabel: candidate.heights.find((h) => h.id === heightId)?.label ?? heightId,
+    };
+  }
+  return best;
+}
+
 export function findCheaperAlternatives(
   current: Product,
   all: Product[],
