@@ -9,7 +9,7 @@ export default function AnnouncementBar() {
   const items = [
     {
       href: "/shipping-policy",
-      text: `الشحن مجاني للقاهرة والجيزة من ${siteConfig.freeShippingThreshold.toLocaleString("ar-EG")} ${siteConfig.currency}`,
+      text: `الشحن مجاني للقاهرة والجيزة للطلبات ${siteConfig.freeShippingThreshold.toLocaleString("ar-EG")} ${siteConfig.currency} أو أكثر`,
     },
     { href: "/warranty-policy", text: "ضمان 10 سنوات على المراتب" },
     { href: "/shipping-policy", text: "استلام من المعرض مباشرة" },
