@@ -7,7 +7,7 @@ import { siteConfig } from "@/lib/config";
 
 // خط Cairo متخزّن على الموقع نفسه (public/fonts) ومعرّف في globals.css، من غير طلب لجوجل.
 const SITE_URL = "https://abo-arab-mattress.pages.dev";
-const SITE_DESCRIPTION = "أبوعرب للمراتب والمفروشات في مدينة نصر. مراتب يانسن، انجلندر، تاكي، فوربد، سليب هاي ووندر لاند، توصيل لكل المحافظات وضمان 10 سنين.";
+const SITE_DESCRIPTION = "أبوعرب للمراتب والمفروشات في مدينة نصر. مراتب يانسن، انجلندر، تاكي، فوربد، وندر لاند، سليب هاي ودروم، توصيل لكل المحافظات وضمان 10 سنين.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
