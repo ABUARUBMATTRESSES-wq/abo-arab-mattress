@@ -604,14 +604,14 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         {/* موديلات تانية بنفس المقاس — آخر الصفحة عشان للعميل يبقى فيه مخرج */}
         {sameSizePicks.length > 0 && (
           <section className="mt-16">
-            <h2 className="section-title mb-2">موديلات تانية بمقاس {selectedSize.widthCm} × {selectedSize.lengthCm} سم</h2>
+            <h2 className="section-title mb-2">موديلات تانية بمقاس {arabicDigits(`${selectedSize.widthCm} × ${selectedSize.lengthCm}`)} سم</h2>
             <p className="mb-6 text-center text-sm text-navy/70">نفس المقاس اللي اختارته، من موديلات تانية في الكتالوج.</p>
             <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
               {sameSizePicks.map((p) => <ProductCard key={p.id} product={p} compact />)}
             </div>
             <p className="mt-6 text-center">
               <Link href={`/shop?size=${sizeId}`} className="text-sm font-extrabold text-[#85691a] underline underline-offset-4">
-                شوف كل الموديلات بمقاس {selectedSize.widthCm} × {selectedSize.lengthCm} سم
+                شوف كل الموديلات بمقاس {arabicDigits(`${selectedSize.widthCm} × ${selectedSize.lengthCm}`)} سم
               </Link>
             </p>
           </section>
