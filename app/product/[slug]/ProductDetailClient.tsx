@@ -385,6 +385,13 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               </p>
             </div>
 
+            {/* حاسبة المقاس */}
+            <p className="mt-3">
+              <Link href="/size-guide#calculator" className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#85691a] underline underline-offset-4">
+                <Ruler size={15} aria-hidden="true" /> احسب مقاس أوضتك
+              </Link>
+            </p>
+
             {/* مقاسات خاصة */}
             <p className="mt-4 flex items-start gap-2 text-[13px] font-bold leading-6 text-navy/70">
               <Ruler size={16} className="mt-1 shrink-0 text-gold-dark" aria-hidden="true" />
