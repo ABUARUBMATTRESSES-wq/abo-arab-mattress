@@ -4,6 +4,8 @@ import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import FeaturesBar from "@/components/FeaturesBar";
 import Categories from "@/components/Categories";
+import NeedCards from "@/components/NeedCards";
+import SizePicker from "@/components/SizePicker";
 import BrandsSection from "@/components/BrandsSection";
 import FeaturedProducts from "@/components/FeaturedProducts";
 import Testimonials from "@/components/Testimonials";
@@ -84,6 +86,8 @@ export default function HomePage() {
           ]}
         />
         <Categories />
+        <NeedCards />
+        <SizePicker />
         <BrandsSection />
         <FeaturedProducts />
         <Testimonials />
