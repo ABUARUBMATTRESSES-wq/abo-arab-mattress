@@ -258,8 +258,20 @@ export function findCheaperAlternatives(
     .slice(0, max);
 }
 
-// بديل من نفس الفئة: وندر لاند، نفس نوع السوست والحشو، نفس المقاس، نفس الارتفاع أو أقربه، وبسعر أقل.
-// لو مفيش بديل يستوفي الخمسة → مفيش بديل خالص (مفيش أرخص من فئة تانية ولا أغلى).
+
+// عائلة نوع السوست بعائلات الكتالوج نفسه (نفس تقسيم lib/taxonomy):
+// «سوست منفصلة» و«مراتب منفصلة(بوكيت)» عيلة واحدة، وكل أنواع المتصلة عيلة واحدة.
+// المقارنة بتتم على العيلة مش على نص الاسم، وإلا نفس النوع بنصين مختلفين كان بيتحسب مختلف.
+export function springFamily(p: Product): string | null {
+  const s = p.springType ?? "";
+  if (s === "سوست متصلة" || s === "مراتب متصلة ألماني" || s === "مراتب متصلة (أمريكي)") return "connected";
+  if (s === "سوست منفصلة" || s === "مراتب منفصلة(بوكيت)") return "pocket";
+  return s || null;
+}
+
+// بديل من نفس الفئة: وندر لاند، نفس نوع السوست والحشو، نفس المقاس، أقرب ارتفاع متاح، وبسعر أقل.
+// مفيش حد لفرق الارتفاع (قرار العميل): بنقبل أقرب ارتفاع موجود ونكتبه على الكارت.
+// لو مفيش بديل يستوفي الشروط → مفيش بديل خالص (مفيش أرخص من فئة تانية ولا أغلى).
 export interface ClassAlternative {
   product: Product;
   variant: VariantPrice;
@@ -287,22 +299,22 @@ export function findWonderlandSameClass(
     if (cand.id === current.id || cand.category !== current.category) continue;
     if (!allowAnyBrand && getProductBrandId(cand.name) !== "wonderland") continue;
     if (cc && getConstructionClass(cand) !== cc) continue;
-    if (!current.springType || cand.springType !== current.springType) continue;
+    if (!current.springType || springFamily(cand) !== springFamily(current)) continue;
     if (hasMemoryFoam(current) !== hasMemoryFoam(cand)) continue;
     if (hasLatex(current) !== hasLatex(cand)) continue;
     for (const v of cand.variantPrices) {
       if (v.sizeId !== sizeId || v.price <= 0 || v.price >= currentVariant.price) continue;
       const h = cand.heights.find((x) => x.id === v.heightId);
-      // الارتفاع لازم يكون قريب: ±٢ سم. لو ارتفاع أي طرف غير معروف، بنسيبها من غير فلتر ارتفاع.
+      // فرق الارتفاع بيتحسب بس لو ارتفاع الطرفين معروف؛ الارتفاع «قياسي» مالوش رقم فمش بنخترع فرق
       const candCm = h?.cm ?? 0;
-      if (candCm > 0 && currentCm > 0 && Math.abs(candCm - currentCm) > 2) continue;
+      const diff = candCm > 0 && currentCm > 0 ? Math.abs(candCm - currentCm) : 0;
       rows.push({
         product: cand,
         variant: v,
         currentPrice: currentVariant.price,
         sizeLabel: cand.sizes.find((sz) => sz.id === sizeId)?.label ?? sizeId,
         heightLabel: h?.label ?? v.heightId,
-        heightDiffCm: Math.abs((h?.cm ?? 0) - currentCm),
+        heightDiffCm: diff,
       });
     }
   }
