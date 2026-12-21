@@ -255,7 +255,7 @@ export default function ShopPageClient() {
         {compareProducts.length >= 2 && (
           <div className="mt-16">
             <h2 className="section-title mb-6">مقارنة الموديلات</h2>
-            <CompareTable items={compareProducts} />
+            <CompareTable items={compareProducts} sizeId={filters.sizeId === "all" ? undefined : filters.sizeId} />
           </div>
         )}
       </main>
