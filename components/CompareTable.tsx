@@ -1,16 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { Product } from "@/lib/types";
 import { getDefaultVariant, getVariant, arabicDigits, groupSizesByWidth } from "@/lib/catalog-helpers";
 import PriceTag from "./PriceTag";
+import { useCart } from "@/context/CartContext";
 import { versionedImage } from "@/lib/product-images";
 
 export default function CompareTable({ items, sizeId: forcedSizeId }: { items: Product[]; sizeId?: string }) {
   // Sizes that every compared product really offers, so the same-size comparison never invents a price.
   const commonSizes = items.length === 0 ? [] : items[0].sizes.filter((s) => items.every((p) => p.sizes.some((x) => x.id === s.id)));
   const [pickedSize, setPickedSize] = useState("");
+  const { addItem } = useCart();
   if (items.length === 0) return null;
   const activeSizeId = forcedSizeId ?? (commonSizes.some((s) => s.id === pickedSize) ? pickedSize : "");
   const activeSize = commonSizes.find((s) => s.id === activeSizeId);
@@ -39,23 +42,61 @@ export default function CompareTable({ items, sizeId: forcedSizeId }: { items: P
       return <div className="space-y-2"><PriceTag price={v.price} originalPrice={v.originalPrice} size="sm" /><p className="text-xs leading-6 text-navy/70">المقاس: {size?.label}، الارتفاع: {height?.label}</p></div>;
     }},
     { label: "نوع السوست", render: (p) => p.springType ?? "—" },
-    { label: "درجة الصلابة", render: (p) => p.firmness ?? "—" },
     { label: "الضمان", render: (p) => (p.warrantyYears > 0 ? `${p.warrantyYears} سنوات` : "—") },
+    { label: "درجة الصلابة", render: (p) => p.firmness ?? "—" },
+    { label: "الارتفاعات المتاحة", render: (p) => p.heights.map((h) => h.label).join(" / ") },
     { label: "المقاسات المتاحة", render: (p) => {
       const groups = groupSizesByWidth(p.sizes);
       if (groups.length === 0) return arabicDigits(p.sizes.map((s) => s.label).join(" / "));
       return (
-        <ul className="space-y-1">
-          {groups.map((g) => (
-            <li key={g.width} className="whitespace-nowrap text-xs leading-6">
-              <span className="font-bold text-navy">عرض {arabicDigits(String(g.width))}:</span>{" "}
-              أطوال {g.lengths.map((n) => arabicDigits(String(n))).join(" / ")}
-            </li>
-          ))}
-        </ul>
+        <details className="text-xs">
+          <summary className="cursor-pointer list-none font-bold text-[#85691a] underline underline-offset-4">+ كل المقاسات</summary>
+          <ul className="mt-1 space-y-1">
+            {groups.map((g) => (
+              <li key={g.width} className="whitespace-nowrap leading-6">
+                <span className="font-bold text-navy">عرض {arabicDigits(String(g.width))}:</span>{" "}
+                أطوال {g.lengths.map((n) => arabicDigits(String(n))).join(" / ")}
+              </li>
+            ))}
+          </ul>
+        </details>
       );
     } },
-    { label: "الارتفاعات المتاحة", render: (p) => p.heights.map((h) => h.label).join(" / ") },
+    { label: "الطلب", render: (p) => {
+      const v = getDefaultVariant(p);
+      const size = v ? p.sizes.find((s) => s.id === v.sizeId) : undefined;
+      const height = v ? p.heights.find((h) => h.id === v.heightId) : undefined;
+      return (
+        <div className="flex flex-col items-stretch gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (!v || !size || !height) return;
+              addItem({
+                productId: p.id,
+                category: p.category,
+                productName: p.name,
+                slug: p.slug,
+                image: p.images[0],
+                sizeLabel: size.label,
+                heightLabel: height.label,
+                sizeId: size.id,
+                heightId: height.id,
+                unitPrice: v.price,
+                originalUnitPrice: v.originalPrice,
+                quantity: 1,
+              });
+            }}
+            className="btn-primary !min-h-[40px] !px-4 !text-[13px]"
+          >
+            أضف إلى السلة
+          </button>
+          <Link href={`/product/${p.slug}`} className="text-center text-[12px] font-extrabold text-[#85691a] underline underline-offset-4">
+            افتح المنتج
+          </Link>
+        </div>
+      );
+    } },
   ];
 
   // Hide a row that would be empty for every compared product.
