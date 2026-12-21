@@ -262,7 +262,8 @@ export function findWonderlandSameClass(
   all: Product[],
   sizeId: string,
   heightId: string,
-  max = 3
+  max = 3,
+  allowAnyBrand = false
 ): ClassAlternative[] {
   const currentVariant = current.variantPrices.find((v) => v.sizeId === sizeId && v.heightId === heightId);
   if (!currentVariant) return [];
@@ -272,7 +273,7 @@ export function findWonderlandSameClass(
 
   for (const cand of all) {
     if (cand.id === current.id || cand.category !== current.category) continue;
-    if (getProductBrandId(cand.name) !== "wonderland") continue;
+    if (!allowAnyBrand && getProductBrandId(cand.name) !== "wonderland") continue;
     if (cc && getConstructionClass(cand) !== cc) continue;
     if (!current.springType || cand.springType !== current.springType) continue;
     if (hasMemoryFoam(current) !== hasMemoryFoam(cand)) continue;
