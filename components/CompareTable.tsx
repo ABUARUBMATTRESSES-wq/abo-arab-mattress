@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { Product } from "@/lib/types";
-import { getDefaultVariant, getVariant } from "@/lib/catalog-helpers";
+import { getDefaultVariant, getVariant, arabicDigits, groupSizesByWidth } from "@/lib/catalog-helpers";
 import PriceTag from "./PriceTag";
 import { versionedImage } from "@/lib/product-images";
 
@@ -41,7 +41,20 @@ export default function CompareTable({ items, sizeId: forcedSizeId }: { items: P
     { label: "نوع السوست", render: (p) => p.springType ?? "—" },
     { label: "درجة الصلابة", render: (p) => p.firmness ?? "—" },
     { label: "الضمان", render: (p) => (p.warrantyYears > 0 ? `${p.warrantyYears} سنوات` : "—") },
-    { label: "المقاسات المتاحة", render: (p) => p.sizes.map((s) => s.label).join(" / ") },
+    { label: "المقاسات المتاحة", render: (p) => {
+      const groups = groupSizesByWidth(p.sizes);
+      if (groups.length === 0) return arabicDigits(p.sizes.map((s) => s.label).join(" / "));
+      return (
+        <ul className="space-y-1">
+          {groups.map((g) => (
+            <li key={g.width} className="whitespace-nowrap text-xs leading-6">
+              <span className="font-bold text-navy">عرض {arabicDigits(String(g.width))}:</span>{" "}
+              أطوال {g.lengths.map((n) => arabicDigits(String(n))).join(" / ")}
+            </li>
+          ))}
+        </ul>
+      );
+    } },
     { label: "الارتفاعات المتاحة", render: (p) => p.heights.map((h) => h.label).join(" / ") },
   ];
 
