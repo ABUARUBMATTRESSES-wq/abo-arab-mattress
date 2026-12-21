@@ -12,7 +12,6 @@ import type { Product } from "@/lib/types";
 // السعر المعروض هو سعر الكتالوج كما هو، ومفيش أي خصم أو سعر محسوب هنا.
 // النوع بيتحدد من نوع المرتبة: بوكيت → ميكرو فايبر + ميموري فوم · متصلة/طبي → فايبر + طبقة تطرية.
 export type AddOnKind = "pocket" | "connected" | "medical" | "none";
-export type TopperKind = "memory" | "microfiber" | "fiber";
 
 function priced(category: Product["category"]): Product[] {
   return products
@@ -24,29 +23,20 @@ function priced(category: Product["category"]): Product[] {
 const protectorList = priced("protectors");
 const pillowList = priced("pillows");
 const topperList = priced("toppers");
-const isMemoryTopper = (p: Product) => /ميموري/.test(p.name);
-const isMicrofiberTopper = (p: Product) => /(ميكرو|مايكرو)\s*فيبر|مايكروفايبر/.test(p.name) && !/ميموري/.test(p.name);
-const isFiberTopper = (p: Product) => /فايبر/.test(p.name) && !/ميكرو|مايكرو/.test(p.name);
-
-// التطريه من نفس نوع المرتبة: وندر لاند الأول، ولو مش عندها النوع ده نجيب أرخص واحد من أي براند
-function topperFor(kind: TopperKind): Product[] {
-  const match =
-    kind === "memory" ? isMemoryTopper : kind === "microfiber" ? isMicrofiberTopper : isFiberTopper;
-  const all = topperList.filter(match);
-  const wonderland = all.filter((p) => /وندر لاند/.test(p.name));
-  return wonderland.length > 0 ? wonderland : all;
-}
+// التطريه المقترحة: ميموري فوم وندر لاند بس — وبتظهر مع الطبي والسوست المتصلة فقط
+const memoryTopper = topperList.filter((p) => /ميموري/.test(p.name) && /وندر لاند/.test(p.name));
 
 const microfiberPillows = pillowList.filter((p) => /ميكرو\s*فيبر/.test(p.name));
 const memoryPillows = pillowList.filter((p) => /ميموري/.test(p.name));
 const fiberPillows = pillowList.filter((p) => /فايبر/.test(p.name) && !/ميكرو/.test(p.name));
 
 // كل نوع بيتحدد بقايمة المنتجات اللي تناسبه؛ والترتيب هو ترتيب العرض
-function listsFor(kind?: AddOnKind, topperKind?: TopperKind): Product[][] {
+function listsFor(kind?: AddOnKind): Product[][] {
   if (kind === "none") return [];
-  if (kind === "pocket") return [microfiberPillows, memoryPillows, topperFor(topperKind ?? "microfiber")];
-  if (kind === "connected") return [fiberPillows, topperFor(topperKind ?? "microfiber")];
-  if (kind === "medical") return [fiberPillows, topperFor(topperKind ?? "fiber")];
+  // بوكيت: مخدة ميكرو فايبر + مخدة ميموري فوم، ومن غير تطريه
+  if (kind === "pocket") return [microfiberPillows, memoryPillows];
+  // طبي + سوست متصلة: مخدة فيبر + تطريه ميموري فوم وندر لاند
+  if (kind === "connected" || kind === "medical") return [fiberPillows, memoryTopper];
   return [protectorList, pillowList];
 }
 
@@ -57,13 +47,13 @@ function firstVariant(p: Product) {
   return { variant: v, size, height };
 }
 
-export default function AddOnsBlock({ compact = false, excludeIds = [], kind, topperKind }: { compact?: boolean; excludeIds?: string[]; kind?: AddOnKind; topperKind?: TopperKind }) {
+export default function AddOnsBlock({ compact = false, excludeIds = [], kind }: { compact?: boolean; excludeIds?: string[]; kind?: AddOnKind }) {
   const { addItem, items } = useCart();
   const [added, setAdded] = useState(false);
 
   // مفيش اقتراح للمنتج اللي العميل واقف عليه ولا لأي حاجة في السلة أصلًا
   const excluded = new Set([...excludeIds, ...items.map((item) => item.productId)]);
-  const picks = listsFor(kind, topperKind)
+  const picks = listsFor(kind)
     .map((list) => list.find((p) => !excluded.has(p.id)) ?? null)
     .filter((p): p is Product => Boolean(p));
   if (picks.length === 0) return null;
