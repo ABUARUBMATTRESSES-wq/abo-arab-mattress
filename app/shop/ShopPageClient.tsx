@@ -18,6 +18,9 @@ import { sectionOf, type SectionSlug } from "@/lib/taxonomy";
 
 const PAGE_SIZE = 24;
 
+// اختيار المقارنة بيفضل محفوظ لحد ما العميل يمسحه بنفسه
+const COMPARE_STORAGE_KEY = "abo_arab_compare_v1";
+
 export default function ShopPageClient() {
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   const [compareMode, setCompareMode] = useState(false);
@@ -85,11 +88,30 @@ export default function ShopPageClient() {
     const sort = searchParams.get("sort");
     if (sort === "asc" || sort === "desc") setSortOrder(sort);
     if (compareParam === "1") setCompareMode(true);
-    if (idsParam) setCompareIds(idsParam.split(",").filter(Boolean).slice(0, 3));
+    if (idsParam) {
+      setCompareIds(idsParam.split(",").filter(Boolean).slice(0, 3));
+    } else {
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(COMPARE_STORAGE_KEY) ?? "[]");
+        if (Array.isArray(saved)) setCompareIds(saved.filter((id): id is string => typeof id === "string").slice(0, 3));
+      } catch {
+        // قيمة قديمة/تالفة: نبدأ من غير مقارنة
+      }
+    }
     if (q) setSearchTerm(q);
     setHydrated(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // حفظ اختيار المقارنة عشان يفضل بعد التنقل بين الصفحات
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify(compareIds));
+    } catch {
+      // التخزين مقفول في المتصفح: المقارنة بتفضل شغالة في الصفحة الحالية بس
+    }
+  }, [compareIds, hydrated]);
 
   // كتابة الفلاتر والترتيب في الرابط (بدون إضافة خطوة في سجل المتصفح)
   useEffect(() => {
