@@ -25,6 +25,11 @@ export default function ProductCard({
   compact?: boolean;
 }) {
   const defaultVariant = getDefaultVariant(product);
+  // نطاق السعر من نفس بيانات المتغيرات الموجودة (مفيش رقم محسوب)
+  const prices = product.variantPrices.map((v) => v.price).filter((n) => n > 0);
+  const priceRange = prices.length > 1 && Math.min(...prices) !== Math.max(...prices)
+    ? { min: Math.min(...prices), max: Math.max(...prices) }
+    : null;
   // ملخص الكارت من readable-description الخاص بالمنتج نفسه، بدون اختراع مواصفات.
   const cardSummary = getCardSummary(product);
 
@@ -112,7 +117,14 @@ export default function ProductCard({
           </div>
         )}
         <div className="mt-auto pt-2.5">
-          {defaultVariant && <PriceTag price={defaultVariant.price} originalPrice={defaultVariant.originalPrice} />}
+          {priceRange ? (
+            <p className="text-[12px] font-bold text-navy/60">
+              من <span className="text-[14px] font-extrabold text-navy">{priceRange.min.toLocaleString("ar-EG")}</span> لـ{" "}
+              <span className="text-[14px] font-extrabold text-navy">{priceRange.max.toLocaleString("ar-EG")}</span> ج.م
+            </p>
+          ) : (
+            defaultVariant && <PriceTag price={defaultVariant.price} originalPrice={defaultVariant.originalPrice} />
+          )}
         </div>
         <Link
           href={`/product/${product.slug}`}
