@@ -133,7 +133,7 @@ export default function ExitOfferCard() {
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Link
             href="/offers"
-            className="inline-flex items-center rounded-full bg-gold px-4 py-1.5 text-xs font-extrabold text-navy transition hover:bg-gold/90 sm:text-sm"
+            className="inline-flex min-h-11 items-center rounded-full bg-gold px-4 py-1.5 text-xs font-extrabold text-navy transition hover:bg-gold/90 sm:text-sm"
           >
             شوف العروض
           </Link>
@@ -141,7 +141,7 @@ export default function ExitOfferCard() {
             href={whatsapp}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center rounded-full border border-white/30 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-white/10 sm:text-sm"
+            className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-white/10 sm:text-sm"
           >
             كلمنا واتساب
           </a>
@@ -151,7 +151,7 @@ export default function ExitOfferCard() {
         type="button"
         onClick={dismiss}
         aria-label="إغلاق كارت العرض"
-        className="shrink-0 rounded-full p-1.5 text-white/70 transition hover:bg-white/10 hover:text-white"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
       >
         <X size={18} aria-hidden="true" />
       </button>
