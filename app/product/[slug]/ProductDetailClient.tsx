@@ -17,7 +17,7 @@ import Footer from "@/components/Footer";
 import PriceTag from "@/components/PriceTag";
 import AddOnsBlock from "@/components/AddOnsBlock";
 import ProductCard from "@/components/ProductCard";
-import { productImageAtWidth, productImageSrcSet } from "@/lib/product-images";
+import { productImageAtWidth, productImageSrcSet, productThumbnail } from "@/lib/product-images";
 
 // نص مقاس العميل: الأبعاد لو موجودة، وإلا اسم الاختيار زي ما هو (مثال: «١٠٠ سم» أو «١٠٠٠ جرام»)
 function sizeTextOf(size?: { label: string; widthCm?: number; lengthCm?: number }): string {
@@ -36,8 +36,15 @@ function cleanSpecText(text: string): string {
 
 export default function ProductDetailClient({ product }: { product: Product }) {
   const [activeImage, setActiveImage] = useState(0);
+  // الصورة الكبيرة (1000 بكسل) بتتحمّل بس لما العميل يدوس على صورة، عشان صفحة المنتج تفتح أسرع.
+  const [hiRes, setHiRes] = useState(false);
   const [sizeId, setSizeId] = useState(product.sizes[0]?.id);
   const [heightId, setHeightId] = useState(product.heights[0]?.id);
+
+  // على الشاشات الكبيرة الصورة الكاملة بتظهر من الأول (الجودة أهم هناك)، وعلى الموبايل بتتحمّل بالدوس.
+  useEffect(() => {
+    if (window.matchMedia("(min-width: 1024px)").matches) setHiRes(true);
+  }, []);
 
   // Pre-select the variant passed in the URL (e.g. from a cheaper-alternative card).
   useEffect(() => {
@@ -275,7 +282,16 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
             <div className="relative overflow-hidden rounded-2xl border border-navy/10 bg-white">
               <div className="aspect-[4/3]">
-                <img src={productImageAtWidth(product.images[activeImage], 960)} srcSet={productImageSrcSet(product.images[activeImage])} sizes="(min-width: 1024px) 560px, 100vw" decoding="async" fetchPriority="high" alt={product.name} className="h-full w-full object-contain" />
+                <img
+                  src={hiRes ? productImageAtWidth(product.images[activeImage], 960) : productThumbnail(product.images[activeImage])}
+                  srcSet={hiRes ? productImageSrcSet(product.images[activeImage]) : undefined}
+                  sizes={hiRes ? "(min-width: 1024px) 560px, 100vw" : undefined}
+                  decoding="async"
+                  fetchPriority="high"
+                  onClick={() => setHiRes(true)}
+                  alt={product.name}
+                  className="h-full w-full object-contain"
+                />
               </div>
               {product.imageNote && (
                 <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-navy/80">
@@ -290,12 +306,12 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                     type="button"
                     aria-label={`صورة ${i + 1} لمنتج ${product.name}`}
                     key={img}
-                    onClick={() => setActiveImage(i)}
+                    onClick={() => { setActiveImage(i); setHiRes(true); }}
                     className={`aspect-[4/3] w-20 shrink-0 overflow-hidden rounded-xl border transition ${
                       activeImage === i ? "border-gold" : "border-navy/10 hover:border-navy/30"
                     }`}
                   >
-                    <img src={productImageAtWidth(img, 160)} loading="lazy" decoding="async" alt="" className="h-full w-full object-cover" />
+                    <img src={productThumbnail(img)} width={80} height={60} loading="lazy" decoding="async" alt="" className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -333,7 +349,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             {sectionName && sectionSlug && (
               <Link
                 href={`/shop?section=${sectionSlug}`}
-                className="mt-3 inline-flex items-center gap-1 rounded-full bg-navy/[0.05] px-3 py-1 text-[12px] font-extrabold text-navy transition hover:bg-gold/20"
+                className="mt-3 inline-flex min-h-11 items-center gap-1 rounded-full bg-navy/[0.05] px-3 text-[12px] font-extrabold text-navy transition hover:bg-gold/20"
               >
                 القسم: {sectionName}
               </Link>
@@ -437,7 +453,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
             {/* حاسبة المقاس */}
             <p className="mt-3">
-              <Link href="/size-guide#calculator" className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#85691a] underline underline-offset-4">
+              <Link href="/size-guide#calculator" className="-my-3 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-bold text-[#85691a] underline underline-offset-4">
                 <Ruler size={15} aria-hidden="true" /> احسب مقاس أوضتك
               </Link>
             </p>
@@ -500,7 +516,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             {sectionName && sectionSlug && (
               <div className="flex items-center justify-between bg-white p-4 text-sm">
                 <span className="font-bold text-navy/70">القسم</span>
-                <Link href={`/shop?section=${sectionSlug}`} className="font-extrabold text-navy hover:text-gold-dark">
+                <Link href={`/shop?section=${sectionSlug}`} className="-my-3 inline-flex min-h-11 items-center font-extrabold text-navy hover:text-gold-dark">
                   {sectionName}
                 </Link>
               </div>
@@ -593,7 +609,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
           <div className="space-y-2">
             {productFaq.map((item) => (
               <details key={item.q} className="card p-4 open:bg-white">
-                <summary className="cursor-pointer list-none font-extrabold text-navy marker:hidden">{item.q}</summary>
+                <summary className="-my-2 flex min-h-11 cursor-pointer list-none items-center font-extrabold text-navy marker:hidden">{item.q}</summary>
                 <p className="mt-2 leading-7 text-navy/75">{item.a}</p>
               </details>
             ))}
@@ -701,7 +717,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
               {sameSizePicks.map((p) => <ProductCard key={p.id} product={p} compact />)}
             </div>
             <p className="mt-6 text-center">
-              <Link href={`/shop?size=${sizeId}`} className="text-sm font-extrabold text-[#85691a] underline underline-offset-4">
+              <Link href={`/shop?size=${sizeId}`} className="inline-flex min-h-11 items-center text-sm font-extrabold text-[#85691a] underline underline-offset-4">
                 شوف كل الموديلات بمقاس {sizeText}
               </Link>
             </p>
@@ -709,7 +725,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
         )}
 
         <div className="mt-10">
-          <Link href="/shop" className="font-bold text-navy hover:text-gold-dark">
+          <Link href="/shop" className="inline-flex min-h-11 items-center font-bold text-navy hover:text-gold-dark">
             ← الرجوع للمتجر
           </Link>
         </div>
@@ -851,7 +867,7 @@ function AlternativeExitOffer({ items, currentName }: { items: AltOfferItem[]; c
             type="button"
             onClick={dismiss}
             aria-label="إغلاق العرض التوضيحي"
-            className="shrink-0 rounded-full p-2.5 text-navy/60 transition hover:bg-navy/5 hover:text-navy"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-navy/60 transition hover:bg-navy/5 hover:text-navy"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -887,7 +903,7 @@ function AlternativeExitOffer({ items, currentName }: { items: AltOfferItem[]; c
         </ul>
 
         <div className="border-t border-navy/10 p-3">
-          <button type="button" onClick={dismiss} className="w-full rounded-full border border-navy/15 py-2.5 text-[13px] font-bold text-navy/70">
+          <button type="button" onClick={dismiss} className="min-h-11 w-full rounded-full border border-navy/15 py-2.5 text-[13px] font-bold text-navy/70">
             لأ شكراً، كمل في المنتج
           </button>
         </div>
