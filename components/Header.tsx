@@ -113,14 +113,14 @@ export default function Header() {
             aria-label="بحث"
             aria-expanded={searchOpen}
             onClick={() => setSearchOpen((v) => !v)}
-            className="relative flex h-10 w-9 items-center justify-center rounded-full text-navy transition after:absolute after:-inset-1.5 after:content-[''] hover:bg-navy/[0.05] sm:w-10"
+            className="relative flex h-11 w-11 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05]"
           >
             {searchOpen ? <X size={20} /> : <Search size={20} />}
           </button>
           <Link
             href="/cart"
             aria-label="السلة"
-            className="relative flex h-10 w-9 items-center justify-center rounded-full text-navy transition after:absolute after:-inset-1.5 after:content-[''] hover:bg-navy/[0.05] sm:w-10"
+            className="relative flex h-11 w-11 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05]"
           >
             <ShoppingCart size={20} />
             {itemsCount > 0 && (
@@ -134,7 +134,7 @@ export default function Header() {
             aria-label="القائمة"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="relative flex h-10 w-9 items-center justify-center rounded-full text-navy transition after:absolute after:-inset-1.5 after:content-[''] hover:bg-navy/[0.05] sm:w-10 lg:hidden"
+            className="relative flex h-11 w-11 items-center justify-center rounded-full text-navy transition hover:bg-navy/[0.05] lg:hidden"
           >
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
