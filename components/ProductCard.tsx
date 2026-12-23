@@ -52,6 +52,8 @@ export default function ProductCard({
             srcSet={productImageSrcSet(product.images[0])}
             sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 50vw"
             alt={product.name}
+            width={1000}
+            height={750}
             loading={eager ? "eager" : "lazy"}
             decoding="async"
             className="h-full w-full object-cover object-bottom transition duration-500 group-hover:scale-[1.03]"
@@ -80,6 +82,8 @@ export default function ProductCard({
           srcSet={productImageSrcSet(product.images[0])}
           sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 50vw"
           alt={product.name}
+          width={1000}
+          height={750}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
           className="h-full w-full object-cover object-bottom transition duration-500 group-hover:scale-[1.03]"
