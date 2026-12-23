@@ -13,8 +13,18 @@
 /brands/*
   Cache-Control: public, max-age=2592000
 
+# Site logo and icon are served on every page, so they must not be revalidated each visit.
+/brand-mark.svg
+  Cache-Control: public, max-age=2592000
+
+/icon.svg
+  Cache-Control: public, max-age=2592000
+
 /favicon.ico
   Cache-Control: public, max-age=2592000
 
 /1-og-share.png
   Cache-Control: public, max-age=2592000
+
+# HTML pages keep Cloudflare Pages' short cache (public, max-age=0, must-revalidate)
+# so a new deploy shows up on the next visit.
