@@ -286,6 +286,8 @@ export default function ProductDetailClient({ product }: { product: Product }) {
                   src={hiRes ? productImageAtWidth(product.images[activeImage], 960) : productThumbnail(product.images[activeImage])}
                   srcSet={hiRes ? productImageSrcSet(product.images[activeImage]) : undefined}
                   sizes={hiRes ? "(min-width: 1024px) 560px, 100vw" : undefined}
+                  width={1000}
+                  height={750}
                   decoding="async"
                   fetchPriority="high"
                   onClick={() => setHiRes(true)}
