@@ -4,7 +4,7 @@ import { getProductBrand } from "@/lib/brands";
 import { getCardSummary } from "@/lib/card-summary";
 import { absUrl, productMetaDescription, type Crumb } from "@/lib/seo";
 import { siteConfig } from "@/lib/config";
-import { versionedImage } from "@/lib/product-images";
+import { versionedImage, productThumbnail } from "@/lib/product-images";
 import ProductDetailClient from "./ProductDetailClient";
 
 export function generateStaticParams() {
@@ -126,6 +126,10 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
         "@type": "BreadcrumbList",
         itemListElement: crumbs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: absUrl(c.path) })),
       }).replace(/</g, "\\u003c") }} />
+      {/* الصورة اللي بتظهر أول حاجة: بنقول للمتصفح يبدأ تحميلها بدري (نفس رابط الصورة المعروض) */}
+      {product.images[0] && (
+        <link rel="preload" as="image" href={productThumbnail(product.images[0])} fetchPriority="high" />
+      )}
       <ProductDetailClient product={product} />
     </>
   );
