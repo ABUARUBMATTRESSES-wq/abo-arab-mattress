@@ -74,6 +74,8 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
+      {/* صورة الهيرو أول حاجة بتظهر في الرئيسية: تحميلها يبدأ بدري */}
+      <link rel="preload" as="image" href="/img/15-5-hero-bedroom-600.webp" imageSrcSet="/img/15-5-hero-bedroom-600.webp 600w, /img/5-hero-bedroom.webp 900w" imageSizes="100vw" fetchPriority="high" />
       <Header />
       <main>
         <Hero />
