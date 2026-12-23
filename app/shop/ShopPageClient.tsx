@@ -315,7 +315,7 @@ export default function ShopPageClient() {
                   )}
                   <Link href="/shop" className="rounded-full border border-navy/15 px-4 py-2 text-sm font-bold text-navy hover:border-navy/40">شوف كل المراتب</Link>
                   <Link href="/medical-mattresses" className="rounded-full border border-navy/15 px-4 py-2 text-sm font-bold text-navy hover:border-navy/40">المراتب الطبية</Link>
-                  <a href={buildWhatsappLink("السلام عليكم، بدور على مرتبة ومحتاج مساعدة في الاختيار")} target="_blank" rel="noreferrer" className="rounded-full bg-[#188741] px-4 py-2 text-sm font-bold text-white">كلمنا واتساب</a>
+                  <a href={buildWhatsappLink("السلام عليكم، بدور على مرتبة ومحتاج مساعدة في الاختيار")} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#188741] px-4 py-2 text-sm font-bold text-white">كلمنا واتساب</a>
                 </div>
               </div>
             ) : (
