@@ -116,7 +116,7 @@ export default function AddOnsBlock({ compact = false, excludeIds = [], kind }: 
       <button
         type="button"
         onClick={addBoth}
-        className="mt-3 w-full rounded-full border border-[#85691a] px-4 py-2.5 text-sm font-extrabold text-[#85691a] transition hover:bg-[#85691a] hover:text-white"
+        className="mt-3 min-h-11 w-full rounded-full border border-[#85691a] px-4 py-2.5 text-sm font-extrabold text-[#85691a] transition hover:bg-[#85691a] hover:text-white"
       >
         {picks.length === 1 ? "ضيفه للسلة" : "ضيف الاتنين للسلة"} — {formatPrice(total)} {siteConfig.currency}
       </button>
