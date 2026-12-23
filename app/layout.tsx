@@ -38,6 +38,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ar" dir="rtl">
       <head>
         <link rel="preload" href="/fonts/1-cairo-arabic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        {/* اتصال بدري بنفس النطاق اللي بيتم عليه طلب البيكسل — مفيش أي تحميل إضافي */}
+        <link rel="preconnect" href="https://connect.facebook.net" crossOrigin="anonymous" />
       </head>
       <body className="pb-14 font-cairo antialiased md:pb-0">
         <MetaPixelScript />
