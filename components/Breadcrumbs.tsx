@@ -18,7 +18,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
               {index === items.length - 1 ? (
                 <span className="font-bold text-navy/80">{item.name}</span>
               ) : (
-                <Link href={item.path} className="hover:text-gold-dark hover:underline">
+                <Link href={item.path} className="-my-3 inline-flex min-h-11 items-center hover:text-gold-dark hover:underline">
                   {item.name}
                 </Link>
               )}
