@@ -4,7 +4,7 @@ import { getProductBrand } from "@/lib/brands";
 import { getCardSummary } from "@/lib/card-summary";
 import { absUrl, productMetaDescription, type Crumb } from "@/lib/seo";
 import { siteConfig } from "@/lib/config";
-import { versionedImage, productThumbnail } from "@/lib/product-images";
+import { versionedImage, productImageAtWidth } from "@/lib/product-images";
 import ProductDetailClient from "./ProductDetailClient";
 
 export function generateStaticParams() {
@@ -128,7 +128,7 @@ export default function ProductPage({ params }: { params: { slug: string } }) {
       }).replace(/</g, "\\u003c") }} />
       {/* الصورة اللي بتظهر أول حاجة: بنقول للمتصفح يبدأ تحميلها بدري (نفس رابط الصورة المعروض) */}
       {product.images[0] && (
-        <link rel="preload" as="image" href={productThumbnail(product.images[0])} fetchPriority="high" />
+        <link rel="preload" as="image" href={productImageAtWidth(product.images[0], 480)} fetchPriority="high" />
       )}
       <ProductDetailClient product={product} />
     </>
