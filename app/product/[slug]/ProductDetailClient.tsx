@@ -283,7 +283,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
             <div className="relative overflow-hidden rounded-2xl border border-navy/10 bg-white">
               <div className="aspect-[4/3]">
                 <img
-                  src={hiRes ? productImageAtWidth(product.images[activeImage], 960) : productThumbnail(product.images[activeImage])}
+                  src={hiRes ? productImageAtWidth(product.images[activeImage], 960) : productImageAtWidth(product.images[activeImage], 480)}
                   srcSet={hiRes ? productImageSrcSet(product.images[activeImage]) : undefined}
                   sizes={hiRes ? "(min-width: 1024px) 560px, 100vw" : undefined}
                   width={1000}
