@@ -31,6 +31,7 @@ function isShopifyCdn(src: string): boolean {
 export function productImageAtWidth(src: string, width: number): string {
   // الصور المحلية: بنختار أقرب نسخة موجودة بدل ما نحمّل الأصل 1000 بكسل في مربع صغير.
   if (LOCAL_BRANDED.test(src)) {
+    if (width <= 200) return versionedImage(localVariant(src, "-200"));
     return versionedImage(width <= 480 ? localVariant(src, "-480") : src);
   }
   if (isShopifyCdn(src)) {
@@ -54,5 +55,5 @@ export function productImageSrcSet(src: string): string | undefined {
 
 // مصغّرة المعرض والسلة: نسخة 480 بكسل بدل الأصل.
 export function productThumbnail(src: string): string {
-  return productImageAtWidth(src, 480);
+  return productImageAtWidth(src, 200);
 }
