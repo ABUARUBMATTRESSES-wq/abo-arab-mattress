@@ -342,7 +342,7 @@ export default function ShopPageClient({ initialPage = 1 }: { initialPage?: numb
               <div className="mt-8 flex items-center justify-center gap-3">
                 {initialPage > 1 && (
                   <Link
-                    href={initialPage - 1 === 1 ? "/shop" : `/shop?page=${initialPage - 1}`}
+                    href={initialPage - 1 === 1 ? "/shop" : `/shop/page/${initialPage - 1}`}
                     className="rounded-xl border border-navy/20 px-5 py-3 text-sm font-bold text-navy transition hover:border-gold"
                   >
                     الصفحة السابقة
@@ -351,7 +351,7 @@ export default function ShopPageClient({ initialPage = 1 }: { initialPage?: numb
                 <span className="text-sm font-bold text-navy/60">صفحة {initialPage}</span>
                 {remaining > 0 && (
                   <Link
-                    href={`/shop?page=${initialPage + 1}`}
+                    href={`/shop/page/${initialPage + 1}`}
                     className="rounded-xl border border-navy/20 px-5 py-3 text-sm font-bold text-navy transition hover:border-gold"
                   >
                     الصفحة التالية
