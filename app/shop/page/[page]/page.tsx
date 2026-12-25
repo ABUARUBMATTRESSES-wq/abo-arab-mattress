@@ -1,7 +1,8 @@
 import ShopPageClient from "../../ShopPageClient";
 
 // المشروع بيتبني static export، فالترقيم لازم صفحات ثابتة: /shop/page/2 ... /shop/page/12
-const PAGES = Array.from({ length: 11 }, (_, i) => String(i + 2));
+// ١٢١ منتج ÷ ٢٤ في الصفحة = ٦ صفحات، فمفيش صفحات فاضية
+const PAGES = Array.from({ length: 5 }, (_, i) => String(i + 2));
 
 export function generateStaticParams() {
   return PAGES.map((page) => ({ page }));
