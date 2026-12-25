@@ -21,7 +21,9 @@ const PAGE_SIZE = 24;
 // اختيار المقارنة بيفضل محفوظ لحد ما العميل يمسحه بنفسه
 const COMPARE_STORAGE_KEY = "abo_arab_compare_v1";
 
-export default function ShopPageClient() {
+export default function ShopPageClient({ initialPage = 1 }: { initialPage?: number }) {
+  // لما يكون فيه رقم صفحة: عرض صفحة واحدة بس بلينكات تنقّل حقيقية (تشتغل من غير جافاسكريبت)
+  const paginated = initialPage > 1;
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   const [compareMode, setCompareMode] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
@@ -222,8 +224,12 @@ export default function ShopPageClient() {
     });
   }, [filteredProducts, sortOrder]);
 
-  const visibleProducts = sortedProducts.slice(0, visibleCount);
-  const remaining = filteredProducts.length - visibleProducts.length;
+  const visibleProducts = paginated
+    ? sortedProducts.slice((initialPage - 1) * PAGE_SIZE, initialPage * PAGE_SIZE)
+    : sortedProducts.slice(0, visibleCount);
+  const remaining = paginated
+    ? Math.max(0, sortedProducts.length - initialPage * PAGE_SIZE)
+    : filteredProducts.length - visibleProducts.length;
 
   const [compareLimitHit, setCompareLimitHit] = useState(false);
 
@@ -332,7 +338,27 @@ export default function ShopPageClient() {
                 ))}
               </div>
             )}
-            {remaining > 0 && (
+            {paginated ? (
+              <div className="mt-8 flex items-center justify-center gap-3">
+                {initialPage > 1 && (
+                  <Link
+                    href={initialPage - 1 === 1 ? "/shop" : `/shop?page=${initialPage - 1}`}
+                    className="rounded-xl border border-navy/20 px-5 py-3 text-sm font-bold text-navy transition hover:border-gold"
+                  >
+                    الصفحة السابقة
+                  </Link>
+                )}
+                <span className="text-sm font-bold text-navy/60">صفحة {initialPage}</span>
+                {remaining > 0 && (
+                  <Link
+                    href={`/shop?page=${initialPage + 1}`}
+                    className="rounded-xl border border-navy/20 px-5 py-3 text-sm font-bold text-navy transition hover:border-gold"
+                  >
+                    الصفحة التالية
+                  </Link>
+                )}
+              </div>
+            ) : remaining > 0 && (
               <div className="mt-8 text-center">
                 <p className="mb-3 text-sm text-navy/70">
                   معروض {visibleProducts.length} من {filteredProducts.length} منتج
