@@ -7,11 +7,11 @@ import ShowroomBooking from "@/components/ShowroomBooking";
 
 export const metadata: Metadata = {
   title: "معرض مراتب في مدينة نصر | مول فرنتشر تاون",
-  description: "زور معرض أبو عرب للمراتب في مول فرنتشر تاون بشارع حسن المأمون أمام النادي الأهلي بمدينة نصر، أو اطلب توصيل للقاهرة والجيزة.",
+  description: "زور معرض أبو عرب للمراتب في مول فرنتشر تاون، الدور الرابع، بشارع حسن المأمون أمام النادي الأهلي بمدينة نصر، أو اطلب توصيل للقاهرة والجيزة.",
   alternates: { canonical: "/showroom" },
 };
 
-const ADDRESS = "123 حسن المأمون أمام النادي الاهلي مول فرنتشر تاون معرض ابوعرب للمراتب مدينه نصر";
+const ADDRESS = "123 حسن المأمون أمام النادي الأهلي مول فرنتشر تاون - الدور الرابع معرض ابوعرب للمراتب مدينة نصر";
 const MAPS_URL = "https://maps.app.goo.gl/SLcSHpZFfDi7EJq49";
 
 const linkClass = "font-bold text-[#85691a] underline underline-offset-4";
@@ -24,7 +24,7 @@ export default function ShowroomPage() {
         <div className="mx-auto max-w-3xl">
           <div className="mb-10 text-center">
             <h1 className="section-title">معرض أبو عرب للمراتب في مدينة نصر</h1>
-            <p className="mt-3 leading-8 text-navy/75">مول فرنتشر تاون، شارع حسن المأمون، قدام النادي الأهلي.</p>
+            <p className="mt-3 leading-8 text-navy/75">مول فرنتشر تاون، الدور الرابع، شارع حسن المأمون، قدام النادي الأهلي.</p>
           </div>
           <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
